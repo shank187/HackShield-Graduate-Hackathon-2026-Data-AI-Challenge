@@ -49,7 +49,7 @@ The image confidence and area in it are hand-written examples, not measurements.
 | `ev-pdf-estimate-amount` | `amount_eur`, `currency` |
 | `ev-pdf-estimate-date` | `date` |
 | `ev-pdf-estimate-zone` | `zone` |
-| `ev-image-<view>-damage` or `-clear` | `view`, `damage_detected`, `bbox`, `area_ratio`, `method` |
+| `ev-image-<view>-damage` or `-clear` | `view`, `damage_detected`, `bbox`, `area_ratio`, `method`; a real photo may add `model`, `model_threshold`, `detections` or `detections_state` (suggestions only, no rule reads them; client in `specialists/damage_model.py`, added by Aymane) |
 | `ev-policy-coverage`, `-collision-coverage`, `-deductible`, `-dates` | policy fields |
 | `ev-error-<file-name>` (confidence 0, never citable) | `error_state`, `file`, `detail` |
 

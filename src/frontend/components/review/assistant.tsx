@@ -15,6 +15,25 @@ const STARTERS: Record<Route, string[]> = {
 
 type Turn = { question: string; answer: Answer | null };
 
+// Sentences taken word for word from the saved records.
+function Quotes({ parts }: { parts: Answer["parts"] }) {
+  return (
+    <ul className="mt-2 divide-y divide-line">
+      {parts.map((part, i) => (
+        <li key={i} className="py-2 text-sm break-words">
+          <p>{part.text}</p>
+          {part.citations.length > 0 && (
+            <p className="mt-1.5 flex flex-wrap items-center gap-1 text-soft">
+              Source:
+              {part.citations.map((id) => <Ref key={id} id={id} />)}
+            </p>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export function Assistant({ claimId, route }: { claimId: string; route: Route }) {
   const [open, setOpen] = useState(false);
   const [turns, setTurns] = useState<Turn[]>([]);
@@ -70,7 +89,7 @@ export function Assistant({ claimId, route }: { claimId: string; route: Route })
         <header className="flex items-start justify-between gap-3 border-b border-line px-4 py-3">
           <div>
             <h2 id="assistant" className="font-semibold">Ask about this claim</h2>
-            <p className="text-sm text-soft">Quotes the saved records and links each source. It cannot change a decision.</p>
+            <p className="text-sm text-soft">Answers from this claim's saved records and links each source. It cannot change a decision.</p>
           </div>
           <button type="button" onClick={close} aria-label="Close the assistant" className="cursor-pointer rounded p-1">
             <X aria-hidden="true" className="size-5" />
@@ -90,31 +109,30 @@ export function Assistant({ claimId, route }: { claimId: string; route: Route })
           {turns.map((turn, index) => (
             <article key={index} ref={index === turns.length - 1 && !pending ? latest : undefined} className="mb-5">
               <h3 className="ml-auto w-fit max-w-[85%] rounded-2xl bg-primary px-3 py-2 text-sm text-primary-foreground">{turn.question}</h3>
-              {turn.answer ? (
-                <ul className="mt-2 divide-y divide-line">
-                  {turn.answer.parts.map((part, i) => (
-                    <li key={i} className="py-2 text-sm break-words">
-                      <p>{part.text}</p>
-                      {part.citations.length > 0 && (
-                        <p className="mt-1.5 flex flex-wrap items-center gap-1 text-soft">
-                          Source:
-                          {part.citations.map((id) => <Ref key={id} id={id} />)}
-                        </p>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              ) : (
+              {!turn.answer ? (
                 <p className="mt-2 text-sm text-flag">
                   Could not load an answer.{" "}
                   <button type="button" disabled={busy} onClick={() => ask(turn.question)} className="cursor-pointer font-semibold underline">Retry</button>
                 </p>
-              )}
-              {turn.answer?.summary && (
-                <details className="mt-2 rounded-lg bg-desk p-3 text-sm">
-                  <summary className="cursor-pointer">Reworded by {turn.answer.summary.model} on this machine</summary>
-                  <p className="mt-2 break-words">{turn.answer.summary.text.replace(/\s*\[[^\]]*\]/g, "")}</p>
-                </details>
+              ) : turn.answer.summary ? (
+                <>
+                  <div className="mt-2 rounded-lg bg-desk p-3 text-sm">
+                    <p className="break-words whitespace-pre-line">{turn.answer.summary.text.replace(/\s*\[[^\]]*\]/g, "")}</p>
+                    <p className="mt-2 flex flex-wrap items-center gap-1 text-soft">
+                      Source:
+                      {turn.answer.summary.citations.map((id) => <Ref key={id} id={id} />)}
+                    </p>
+                    <p className="mt-2 text-xs text-soft">
+                      Written by {turn.answer.summary.model} {turn.answer.summary.local ? "on this machine" : "(the records were sent to Google)"}. Check the sources before you rely on it.
+                    </p>
+                  </div>
+                  <details className="mt-2 text-sm">
+                    <summary className="cursor-pointer text-soft">Quoted records</summary>
+                    <Quotes parts={turn.answer.parts} />
+                  </details>
+                </>
+              ) : (
+                <Quotes parts={turn.answer.parts} />
               )}
             </article>
           ))}

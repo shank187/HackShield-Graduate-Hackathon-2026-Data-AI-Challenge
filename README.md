@@ -17,7 +17,8 @@ Mean time per claim is under 0.1 s on one laptop, with no paid API. **There is n
 - The photo reader marks red areas on the synthetic drawings. It is not a damage detector: a PNG or JPEG never leads to an automatic payment.
 - The estimate reader needs the labelled lines of the sample estimate (text or PDF).
 - Whether the damaged area matches the description is not checked.
-- Damage is not located on real photos. A trial of YOLO-World (an organizer-listed model) on 4 openly licensed photos gave confidences of 0.15 or less and boxes covering large parts of the car, so it is not used. This was a look at 4 photos, not an evaluation.
+- By default damage is not located on real photos. YOLO-World (an organizer-listed model) was tried on 4 openly licensed photos and did not locate damage, so it is not used.
+- Optional damage model for real photos, as a suggestion to the reviewer that changes no decision: set `VISION_URL=http://vision:9000` in `.env`, then `docker compose --profile vision up -d --build`. It is [AUTOPS YOLO11s-seg](https://huggingface.co/abdullahg7/AUTOPS-yolo_models) (AGPL-3.0, see `src/vision/NOTICE`), trained on CarDD (not cleared for commercial use). Its author reports 62.7 box AP on CarDD; we have not measured it. By eye on about 20 web photos of cars it marked several clear lamp, glass and scratch damages, missed some heavy crash and smashed-window damage, called a cracked windscreen a dent, and once reported shattered glass on a windscreen that looked intact. It does not know missing or torn-off parts. The 0.40 threshold was chosen by eye.
 - The decision uses fixed rules; no language model is involved. Confidence values are fixed, not calibrated.
 
 ## Run the claims
@@ -40,7 +41,9 @@ cp .env.example .env       # set POSTGRES_PASSWORD (letters and digits) and
 make up                    # http://127.0.0.1:3000, API on :8000/health
 ```
 
-Claimants use "Send a claim" and "Follow a claim"; reviewers sign in with `REVIEWER_PASSWORD`. The review screens show the deciding rule, dates, amounts and pictures for each claim, and answer questions by quoting the claim's saved records with their sources. This is retrieval, with no language model by default; an optional local one (`LLM_BASE_URL` and `LLM_MODEL`, an Ollama server) can reword an answer, and it is off and not evaluated.
+Claimants use "Send a claim" and "Follow a claim"; reviewers sign in with `REVIEWER_PASSWORD`. The review screens show the deciding rule, dates, amounts and pictures for each claim, and answer questions by quoting the claim's saved records with their sources. By default this is retrieval with no language model. Optionally a model answers from all of the claim's records: set `LLM_MODEL` with `LLM_BASE_URL` (a local Ollama server) or with `LLM_API_KEY` (Google's Gemini API, tried with `gemini-3.5-flash-lite`). With Gemini the claim's records and the question are sent to Google, whose free tier may use and review them, so use fictional data only. An answer that cites an unknown record or states a number the records do not hold is discarded; the check does not prove the rest is right, and answers are not evaluated. No model touches a decision, score or amount.
+
+Uploaded photos must be JPG or PNG (drawings are refused), pictures above 50 megapixels are not decoded, and estimate lines over 300 characters are ignored. There is no automatic-payment ceiling, duplicate detection or per-client rate limit yet.
 
 Without `make`:
 

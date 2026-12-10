@@ -9,7 +9,7 @@ export type Answer = {
   topic: string;
   parts: { text: string; citations: string[] }[];
   // Worded by a local model from the parts, when one is configured and the check accepted it.
-  summary: { text: string; model: string } | null;
+  summary: { text: string; model: string; local: boolean; citations: string[] } | null;
 };
 
 export async function askClaim(claimId: string, question: string): Promise<Answer | null> {

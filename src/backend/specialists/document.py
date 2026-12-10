@@ -21,6 +21,8 @@ from pypdf import PdfReader
 from models import Evidence
 
 _MAX_PAGES = 10
+# The labelled lines are short. Longer ones are dropped: they can stall the patterns below.
+_MAX_LINE = 300
 # label in the file (accents removed) -> pattern for the rest of its line
 _AMOUNT = re.compile(
     r"^[ \t]*Montant total TTC[ \t]*:[ \t]*(\d[\d .,]*?)[ \t]*(€|[A-Za-z]{3})[ \t]*$",
@@ -41,7 +43,7 @@ def extract_document(path: Path) -> list[Evidence]:
         text = _read_text(path)
     except Exception:
         return [_failed(path, "extraction_failed", "the file cannot be read as text or PDF")]
-    text = _plain(text)
+    text = "\n".join(line for line in _plain(text).split("\n") if len(line) <= _MAX_LINE)
 
     amounts = {(_amount(number), _currency(unit)) for number, unit in _AMOUNT.findall(text)}
     dates = {_day(value) for value in _DATE.findall(text)}

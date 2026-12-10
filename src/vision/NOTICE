@@ -1,0 +1,7 @@
+This service uses third-party work, both under the GNU AGPL-3.0:
+
+- Ultralytics (https://github.com/ultralytics/ultralytics), version 8.4.233.
+- Car damage weights V3.0.8.4.226/best.pt from https://huggingface.co/abdullahg7/AUTOPS-yolo_models,
+  commit a20e620aa749c3edee56713cdde174919c1f3c2b. Downloaded when the image is built, not stored
+  in this repository. Trained on the CarDD dataset, whose photos come from Flickr and Shutterstock:
+  not cleared for commercial use.

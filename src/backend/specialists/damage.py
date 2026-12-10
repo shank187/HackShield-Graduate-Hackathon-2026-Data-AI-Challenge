@@ -9,15 +9,20 @@ pay automatically and a person decides.
 
 from __future__ import annotations
 
+import os
 import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
+
+# A small file can unpack into a huge picture. OpenCV refuses to decode one above this size.
+os.environ.setdefault("OPENCV_IO_MAX_IMAGE_PIXELS", "50000000")
 
 import cv2
 import numpy as np
 import resvg_py
 
 from models import Evidence
+from specialists import damage_model
 
 _METHOD = "hsv-threshold"
 _MIN_AREA_RATIO = 0.005
@@ -53,6 +58,14 @@ def extract_damage(path: Path) -> list[Evidence]:
     if is_photo:  # a colour match on a real photo is paint or a lamp: claim nothing about damage
         seen_view = view.replace("-", " ")
         text = f"Photo of the {seen_view} view. Damage on a real photo is not located."
+    suggestion = damage_model.detect(content) if is_photo else {}
+    if suggestion.get("detections") is not None:
+        names = sorted({found["label"].replace("_", " ") for found in suggestion["detections"]})
+        text = f"Photo of the {view.replace('-', ' ')} view. " + (
+            f"A damage model suggests: {', '.join(names)}. A person must confirm."
+            if names
+            else "A damage model marked nothing, which does not mean there is no damage."
+        )
     return [
         Evidence(
             evidence_id=f"ev-image-{view}-{'damage' if damaged else 'clear'}",
@@ -67,6 +80,7 @@ def extract_damage(path: Path) -> list[Evidence]:
                 "area_ratio": area_ratio,
                 "image_size": [image.shape[1], image.shape[0]],
                 "method": _METHOD,
+                **suggestion,
             },
         )
     ]

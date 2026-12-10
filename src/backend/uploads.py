@@ -17,7 +17,8 @@ from intake.validate import MAX_ATTACHMENT_BYTES, detect_type
 
 # One photo per view, so at most six photos, and no two share an evidence id.
 PHOTO_VIEWS = ("front", "rear", "left-side", "right-side", "close-up", "other")
-PHOTO_TYPES = ("jpg", "png", "svg")
+# No drawings from the web: a claimant could draw the damage mark the reader looks for.
+PHOTO_TYPES = ("jpg", "png")
 ESTIMATE_TYPES = ("pdf", "txt")
 
 

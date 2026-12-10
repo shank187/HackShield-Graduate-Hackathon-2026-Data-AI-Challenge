@@ -159,10 +159,10 @@ function Fields({ policies }: { policies: Policy[] }) {
 
         <fieldset>
           <legend className="text-lg font-semibold">Photos of the damage</legend>
-          <p className="mb-3 text-sm text-soft">At least one, one per view, 5 MB each at most: JPG, PNG or SVG.</p>
+          <p className="mb-3 text-sm text-soft">At least one, one per view, 5 MB each at most: JPG or PNG.</p>
           <div className="grid gap-4 sm:grid-cols-2">
             {PHOTO_SLOTS.map(([name, label]) => (
-              <div key={name}>{upload(name, label, ".jpg,.jpeg,.png,.svg")}</div>
+              <div key={name}>{upload(name, label, ".jpg,.jpeg,.png")}</div>
             ))}
           </div>
         </fieldset>

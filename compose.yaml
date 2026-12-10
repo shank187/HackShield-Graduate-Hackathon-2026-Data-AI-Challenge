@@ -52,9 +52,13 @@ services:
       DATABASE_URL: postgresql://${POSTGRES_USER:-vericlaim}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/${POSTGRES_DB:-vericlaim}
       # Reviewer sign-in. Empty or shorter than 12 characters: the review pages stay closed.
       REVIEWER_PASSWORD: ${REVIEWER_PASSWORD:-}
-      # Optional local model for the reviewer's assistant. Empty: answers are quoted records only.
+      # Optional model for the reviewer's assistant: LLM_MODEL with LLM_BASE_URL (local Ollama) or
+      # LLM_API_KEY (Gemini). Empty: answers are quoted records only.
       LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
       LLM_MODEL: ${LLM_MODEL:-}
+      # Optional damage model (the vision service below). Empty: real photos are not analysed.
+      VISION_URL: ${VISION_URL:-}
       # No .pyc files in the mounted source folder.
       PYTHONDONTWRITEBYTECODE: "1"
     ports:
@@ -71,6 +75,26 @@ services:
       - ./db:/app/db:ro
       - ./RESULTS_EXPECTATIONS.md:/app/RESULTS_EXPECTATIONS.md:ro
       - runs:/app/runs
+    networks: [default, vision]
+    restart: unless-stopped
+
+  # Optional: docker compose --profile vision up -d --build, with VISION_URL=http://vision:9000 in .env
+  vision:
+    profiles: ["vision"]
+    build:
+      context: ./src/vision
+    # No published port and no way out: only the backend reaches it.
+    networks: [vision]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 3g
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:9000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
     restart: unless-stopped
 
   frontend:
@@ -96,6 +120,10 @@ services:
       - ./src/frontend/postcss.config.mjs:/app/postcss.config.mjs
       - ./src/frontend/next.config.ts:/app/next.config.ts
     restart: unless-stopped
+
+networks:
+  vision:
+    internal: true
 
 volumes:
   pgdata:

@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import io
 import json
 import re
 from pathlib import Path
 
 import pytest
 
+import llm
 import pipeline
 from adjudication.adjudicator import RULES
 from output.assistant import answer, grounded
@@ -93,6 +95,37 @@ def test_a_model_that_fails_leaves_the_records(review, monkeypatch):
     monkeypatch.setenv("LLM_MODEL", "none")
     reply = answer(review, "Why this route?")
     assert reply["summary"] is None and reply["parts"]
+
+
+def test_a_model_answers_from_all_the_records_and_cites_them(review, monkeypatch):
+    monkeypatch.delenv("LLM_BASE_URL", raising=False)
+    monkeypatch.setenv("LLM_API_KEY", "test-key")
+    monkeypatch.setenv("LLM_MODEL", "some-model")
+    prompts = []
+    clause = review["clauses"][0]["clause_id"]
+    monkeypatch.setattr(
+        llm, "complete", lambda p: prompts.append(p) or f"A person decides [{clause}]."
+    )
+    reply = answer(review, "capital of Peru zzz")
+    assert reply["summary"]["citations"] == [clause] and reply["summary"]["local"] is False
+    assert all(e["evidence_id"] in prompts[0] for e in review["evidences"])
+
+
+def test_the_gemini_key_travels_in_a_header(monkeypatch):
+    monkeypatch.delenv("LLM_BASE_URL", raising=False)
+    monkeypatch.setenv("LLM_API_KEY", "test-key")
+    monkeypatch.setenv("LLM_MODEL", "some-model")
+    sent = []
+
+    def reply(request, timeout):
+        sent.append(request)
+        body = {"candidates": [{"content": {"parts": [{"text": "hi"}]}}]}
+        return io.BytesIO(json.dumps(body).encode())
+
+    monkeypatch.setattr(llm.urllib.request, "urlopen", reply)
+    assert llm.complete("question") == "hi"
+    assert "test-key" not in sent[0].full_url
+    assert sent[0].get_header("X-goog-api-key") == "test-key"
 
 
 def test_the_screen_lists_the_rules_the_adjudicator_runs():
