@@ -62,6 +62,10 @@ def load_claim(path: Path, claim_id: str | None = None) -> Claim:
         raise InvalidInput(f"missing field: {error.args[0]}") from error
     except (TypeError, AttributeError, ValidationError) as error:
         raise InvalidInput(f"malformed claim: {error}") from error
+    try:
+        claim.model_dump_json()  # JSON can escape half a character, which cannot be written back
+    except ValueError as error:
+        raise InvalidInput("the claim holds text that is not valid") from error
 
     names = [attachment.path.name for attachment in claim.attachments]
     if len(names) != len(set(names)):
@@ -201,7 +205,7 @@ def _inspect(path: Path) -> dict[str, str]:
             return _unusable("file not found")
         if path.stat().st_size > MAX_ATTACHMENT_BYTES:
             return _unusable("file is larger than 5 MB")
-        detected = _detect_type(path.read_bytes())
+        detected = detect_type(path.read_bytes())
     except OSError:
         return _unusable("file cannot be read")
     if detected is None:
@@ -213,7 +217,7 @@ def _unusable(problem: str, state: ErrorState = "extraction_failed") -> dict[str
     return {"problem": problem, "problem_state": state}
 
 
-def _detect_type(content: bytes) -> str | None:
+def detect_type(content: bytes) -> str | None:
     """The type comes from the bytes, never from the file name."""
     if content.startswith(b"%PDF"):
         return "pdf"

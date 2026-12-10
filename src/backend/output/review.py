@@ -1,0 +1,58 @@
+"""One claim as the reviewer screen shows it (src/frontend/lib/types.ts, `Review`).
+
+Owner: Aymane.
+"""
+
+from __future__ import annotations
+
+import re
+from pathlib import Path
+from typing import Any
+
+from models import Claim, EvidenceStore, Finding, Result
+
+_CLAUSE_HEADING = re.compile(r"^## Clause (C-[0-9]+) - (.+)$")
+
+
+def build_review(
+    claim: Claim | None,
+    store: EvidenceStore,
+    findings: list[Finding],
+    result: Result,
+    contract: Path,
+) -> dict[str, Any]:
+    """`claim` is None when the claim could not be read. Attachment paths are left out."""
+    summary = None
+    if claim is not None:
+        summary = {
+            "incident_date": claim.incident.date.isoformat(),
+            "incident_type": claim.incident.type,
+            "description": claim.incident.description,
+            "declared_amount_eur": claim.declared_amount_eur,
+            "policy_id": claim.policy.policy_id,
+        }
+    return {
+        "claim": summary,
+        "result": result.model_dump(mode="json"),
+        "evidences": store.to_schema_dict()["evidences"],
+        "findings": [f.model_dump(mode="json") for f in findings],
+        "clauses": cited_clauses(result.citations, contract),
+    }
+
+
+def cited_clauses(citations: list[str], contract: Path) -> list[dict[str, str]]:
+    """Title, exact text and line of each clause the decision cites."""
+    clauses: list[dict[str, Any]] = []
+    current: dict[str, Any] | None = None
+    for number, line in enumerate(contract.read_text("utf-8").splitlines(), 1):
+        if line.startswith("## "):
+            heading = _CLAUSE_HEADING.match(line)
+            current = None
+            if heading and heading[1] in citations:
+                source = f"{contract.name}:{number}"
+                current = {"clause_id": heading[1], "title": heading[2], "text": ""}
+                current["source_ref"] = source
+                clauses.append(current)
+        elif current is not None and line.strip():
+            current["text"] = f"{current['text']} {line.strip()}".strip()
+    return clauses

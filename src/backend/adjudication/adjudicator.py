@@ -38,6 +38,39 @@ from settings import AUTOMATIC_MIN_CONFIDENCE, load_fraud_config
 _REVIEW_THRESHOLD = load_fraud_config().review_threshold
 
 
+def _attr(store: EvidenceStore, evidence_id: str, key: str) -> Any:
+    evidence = store.get(evidence_id)
+    return None if evidence is None else evidence.attributes.get(key)
+
+
+def _estimate_eur(store: EvidenceStore) -> float | None:
+    amount = _attr(store, "ev-pdf-estimate-amount", "amount_eur")
+    is_number = isinstance(amount, int | float) and not isinstance(amount, bool)
+    return amount if is_number and 0 <= amount < float("inf") else None
+
+
+def missing_inputs(store: EvidenceStore, findings: list[Finding]) -> list[str]:
+    """What the claim still needs, checked on the store and on the findings."""
+    try:
+        date.fromisoformat(_attr(store, "ev-form-incident-date", "value"))
+        has_date = True
+    except (TypeError, ValueError):
+        has_date = False
+    description = _attr(store, "ev-form-incident-description", "value")
+    absent = {
+        "date": not has_date,
+        "description": not str(description or "").strip(),
+        "image": not any(e.source_type == "image" and not e.is_error for e in store.evidences),
+        "estimate": _estimate_eur(store) is None,
+    }
+    missing = [name for name, is_absent in absent.items() if is_absent]
+    for finding in findings:
+        name = finding.code.removeprefix("MISSING_").lower()
+        if finding.kind == "missing" and name not in missing:
+            missing.append(name)
+    return missing
+
+
 @dataclass(frozen=True)
 class RuleContext:
     store: EvidenceStore
@@ -47,20 +80,10 @@ class RuleContext:
     fraud: Fraud
 
     def attr(self, evidence_id: str, key: str) -> Any:
-        evidence = self.store.get(evidence_id)
-        return None if evidence is None else evidence.attributes.get(key)
+        return _attr(self.store, evidence_id, key)
 
     def estimate_eur(self) -> float | None:
-        amount = self.attr("ev-pdf-estimate-amount", "amount_eur")
-        is_number = isinstance(amount, int | float) and not isinstance(amount, bool)
-        return amount if is_number and 0 <= amount < float("inf") else None
-
-    def has_incident_date(self) -> bool:
-        try:
-            date.fromisoformat(self.attr("ev-form-incident-date", "value"))
-        except (TypeError, ValueError):
-            return False
-        return True
+        return _estimate_eur(self.store)
 
     def images(self) -> list[Evidence]:
         return [e for e in self.store.evidences if e.source_type == "image" and not e.is_error]
@@ -78,20 +101,7 @@ class RuleContext:
         return [e for e in self.store.evidences if e.is_error]
 
     def missing(self) -> list[str]:
-        """What the claim still needs. Checked on the store and on the findings."""
-        description = self.attr("ev-form-incident-description", "value")
-        absent = {
-            "date": not self.has_incident_date(),
-            "description": not str(description or "").strip(),
-            "image": not self.images(),
-            "estimate": self.estimate_eur() is None,
-        }
-        missing = [name for name, is_absent in absent.items() if is_absent]
-        for finding in self.findings:
-            name = finding.code.removeprefix("MISSING_").lower()
-            if finding.kind == "missing" and name not in missing:
-                missing.append(name)
-        return missing
+        return missing_inputs(self.store, self.findings)
 
     def decide(
         self,
@@ -211,8 +221,25 @@ def _contradiction(ctx: RuleContext) -> Decision | None:
     )
 
 
+def _dated_outside_policy(store: EvidenceStore) -> bool:
+    try:
+        day, start, end = (
+            date.fromisoformat(_attr(store, evidence_id, key))
+            for evidence_id, key in (
+                ("ev-form-incident-date", "value"),
+                ("ev-policy-dates", "effective_from"),
+                ("ev-policy-dates", "effective_to"),
+            )
+        )
+    except (TypeError, ValueError):  # no policy period to compare with
+        return False
+    return not start <= day <= end
+
+
 def _outside_policy_dates(ctx: RuleContext) -> Decision | None:
-    if not any(f.code == "OUT_OF_POLICY_DATES" for f in ctx.findings):
+    """Read from the store too: a claim is never paid because a consistency check missed this."""
+    flagged = any(f.code == "OUT_OF_POLICY_DATES" for f in ctx.findings)
+    if not flagged and not _dated_outside_policy(ctx.store):
         return None
     return ctx.decide(
         "undetermined",

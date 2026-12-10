@@ -41,6 +41,8 @@ Storage: runs/<claim_id>/ (files, trace) and Postgres (web records)
 - **Result:** claim ID, decision, route, fraud score and risk, signals, eligible amount, citations, confidence, explanation, error state.
 - **Postgres** (`db/schema.sql`): users, policies, claims, attachments, decisions, reviews. A reviewer's decision is a new row; the system decision is never overwritten.
 
+- **Run records** (`runs/<claim_id>/`): `evidence-store.json`, `result.json`, `review.json` (what `GET /api/reviews/{id}` returns), `trace.jsonl`.
+
 ## 4. Decision rules (first match wins)
 
 | # | Condition | Coverage | Route | Clauses |
