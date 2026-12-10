@@ -21,6 +21,9 @@ CONTRACT_FILE = DATA_DIR / "synthetic-dataset" / "contracts" / "auto-policy-synt
 FRAUD_CONFIG_FILE = BACKEND_DIR / "config" / "fraud.json"
 RUNS_DIR = REPO_ROOT / "runs"
 
+# Below this, a claim that would be paid goes to a person instead.
+AUTOMATIC_MIN_CONFIDENCE = 0.5
+
 
 class FraudConfig(BaseModel):
     model_config = ConfigDict(extra="forbid")

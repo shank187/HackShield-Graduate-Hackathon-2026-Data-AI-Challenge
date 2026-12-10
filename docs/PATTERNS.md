@@ -29,3 +29,12 @@ A step takes models and returns models. Only intake and the extractors open clai
 - Name tests after the behaviour: `test_<result>_when_<condition>` or a plain sentence.
 - Several cases of one behaviour: `@pytest.mark.parametrize`.
 - Test your module without the other person's code: start from `tests/fixtures/`.
+
+## 6. Rule list
+
+Used when the first matching case wins (`adjudication/adjudicator.py`).
+
+- One small function per rule: it takes the context and returns an answer, or `None` to pass.
+- A tuple holds the rules in order; the last one always answers.
+- Shared work (citations, risk, confidence) lives once in the context, not in each rule.
+- A new rule is one function, one line in the tuple, one row in the design table, one test.

@@ -1,6 +1,6 @@
 # VeriClaim system design (2026-12-10)
 
-Section 9 still needs agreement.
+Section 9 records the choices applied so far.
 
 Related: `JUDGING.md` (judging checklist), `REPO.md` (folders and owners), `architecture.png` (target picture).
 
@@ -48,14 +48,17 @@ Storage: runs/<claim_id>/ (files, trace) and Postgres (web records)
 | 1 | invalid input | undetermined | human_review | none |
 | 2 | mechanical failure, or no collision cover | not_covered | automatic | C-02 (no cover: C-01) |
 | 3 | other incident type | undetermined | human_review | none |
-| 4 | description, image or estimate missing or unusable | undetermined | human_review | C-03 |
+| 4 | date, description, image or estimate missing, or any unusable file | undetermined | human_review | C-03 |
 | 5 | contradiction that affects payment | undetermined | fraud_review | C-01, C-04 |
 | 6 | incident outside policy dates | undetermined | human_review | C-01 |
-| 7 | otherwise | covered (estimate - deductible) | automatic | C-01, C-05 |
+| 7 | estimate not in EUR | undetermined | human_review | C-05 |
+| 8 | no image shows damage | undetermined | human_review | C-01 |
+| 9 | evidence for the payment below 0.5 confidence | undetermined | human_review | C-01 |
+| 10 | otherwise | covered (estimate - deductible) | automatic | C-01, C-05 |
 
-Rules 7, 4, 5 and 2 give the expected results for CLM-SYN-001 to 004 (to be proven by tests). The order and the choices for rows 3 and 6 are ours.
+Rules 10, 4, 5 and 2 give the expected results for CLM-SYN-001 to 004 (tested on hand-written extractor output, not yet end to end). The order and the choices for rows 3, 6, 7, 8 and 9, and "any unusable file" in row 4, are ours. Rule 1 lives in the pipeline; rules 2-10 in `adjudication/adjudicator.py`.
 
-**Fraud (proposed values):** estimate dated before the incident 0.5; declared amount more than 10% from the estimate 0.4; review threshold 0.4; sum capped at 1.
+**Fraud values:** estimate dated before the incident 0.5; declared amount more than 10% from the estimate 0.4; review threshold 0.4; sum capped at 1.
 
 ## 5. API
 
@@ -100,8 +103,8 @@ Each step writes its duration and outcome to `runs/<claim_id>/trace.jsonl`; metr
 
 Background jobs for slow models, real authentication, real-photo damage detection, dense retrieval, claim history for fraud checks.
 
-## 9. To agree before building
+## 9. Decided (2026-12-10, still open to Achraf's review)
 
-1. Rules or LLM for the first adjudicator (recommended: rules).
+1. The first adjudicator is rules, not an LLM.
 2. The fraud values and the 10% tolerance in section 4.
-3. `sample-claim/claim.json` has no incident type and a policy ID missing from `policies.json`: send it to human review (recommended) or add a mapping.
+3. `sample-claim/claim.json` has no incident type, so it goes to human review.

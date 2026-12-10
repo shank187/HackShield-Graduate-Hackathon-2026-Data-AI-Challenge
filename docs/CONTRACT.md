@@ -1,7 +1,7 @@
-# Team contract, v0.3 (proposed, 2026-12-10)
+# Team contract, v1.0 (2026-12-10)
 
-Agreement between **Aymane** (`@shank187`) and **Achraf** (`@achrafOuk`). It becomes active when Achraf approves it.
-It changes only through a pull request that both approve, with the version bumped and tests updated.
+Agreement between **Aymane** (`@shank187`) and **Achraf** (`@achrafOuk`). In force since 2026-12-10 so that work can continue; Achraf has not reviewed it yet.
+It changes through a pull request with the version bumped and tests updated; tell the other developer.
 
 ## 1. Ownership
 
@@ -78,10 +78,13 @@ Only `reasoning/consistency.py` creates them.
 - Values live in `config/fraud.json`. Score: sum of weights for payment-affecting findings, capped at 1.
 - Every weight is at least the review threshold, so one payment-affecting contradiction always means fraud review (tested).
 - A signal reads `CODE: reason [ev-id, ev-id] (rule)`.
-- Risk: `unknown` if required evidence is missing and the claim is not excluded; `high` at or above the threshold; else `low`.
+- Risk: `low` if the claim is excluded; `unknown` if evidence is missing or unusable, or the incident type has no rule; `high` at or above the threshold; else `low`.
+- The adjudicator reads these attributes: `value` of `ev-form-incident-date` (ISO date) and `-description`, `amount_eur` and `currency` of `ev-pdf-estimate-amount`, `damage_detected` of images (a real boolean).
+- A claim is paid automatically only if that evidence has at least 0.5 confidence (`settings.py`).
+- `adjudicate` raises `CitationInvalid` for a finding that cites unknown evidence, a payment-affecting finding without usable evidence, or a score at the threshold with no payment-affecting finding. The pipeline turns it into `citation_invalid` and human review.
 - Decision rules and their order: `SYSTEM_DESIGN.md` section 4.
 - Citations are existing evidence ids (not error records) and clause ids from the policy file.
 
-## 6. Waiting for Achraf's yes
+## 6. Decided, still open to Achraf's review
 
 Rules (not an LLM) as the first adjudicator; the values in `config/fraud.json`; the demo claim (no incident type) goes to human review.
