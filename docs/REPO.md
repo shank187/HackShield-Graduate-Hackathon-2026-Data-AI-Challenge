@@ -12,6 +12,7 @@ src/backend/
   models.py          shared types                                 shared
   store.py           builds and validates the EvidenceStore       A
   errors.py          shared exceptions                            shared
+  settings.py        shared paths and fraud values                shared
   llm.py             the only place that calls an LLM (later)     A
   intake/            validate.py (A), router.py (H, later)
   specialists/       form.py, document.py, damage.py              H

@@ -31,7 +31,7 @@ The other person reviews, then squash-merges and deletes the branch. Keep pull r
 
 ## No conflicts
 
-- One owner per file (`CONTRACT.md` section 1).
+- One owner per file (`CONTRACT.md` section 1). Write code the way `PATTERNS.md` shows.
 - Before pushing: `git fetch && git rebase origin/BRANCH_Leetdata`.
 - New dependency: tell the other first, then `uv add <name>` and push that change alone.
 - Conflict in `uv.lock`: never edit it by hand. Take the team branch's file, then run `uv lock`.

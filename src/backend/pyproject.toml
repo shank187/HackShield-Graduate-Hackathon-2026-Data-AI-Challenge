@@ -47,5 +47,5 @@ select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
 [tool.ruff.lint.isort]
 known-first-party = [
     "adjudication", "cli", "errors", "evaluation", "intake", "llm", "main", "models", "output",
-    "pipeline", "reasoning", "specialists", "store",
+    "pipeline", "reasoning", "settings", "specialists", "store",
 ]

@@ -1,4 +1,4 @@
-# Team contract, v0.1 (proposed, 2026-12-10)
+# Team contract, v0.2 (proposed, 2026-12-10)
 
 Agreement between **Aymane** (`@shank187`) and **Achraf** (`@achrafOuk`). It becomes active when Achraf approves it.
 It changes only through a pull request that both approve, with the version bumped and tests updated.
@@ -9,7 +9,7 @@ It changes only through a pull request that both approve, with the version bumpe
 | --- | --- | --- |
 | `main.py`, `cli.py`, `pipeline.py`, `store.py`, `llm.py` | `specialists/`, `reasoning/` | `models.py`, `errors.py` |
 | `intake/validate.py`, `adjudication/`, `output/` | `intake/router.py`, `evaluation/`, `config/` | this file, `pyproject.toml`, `uv.lock` |
-| `src/frontend/`, `db/`, `compose.yaml`, Dockerfiles | tests of Achraf's modules | `README.md`, `results/` |
+| `src/frontend/`, `db/`, `compose.yaml`, Dockerfiles | tests of Achraf's modules | `settings.py`, `README.md`, `results/` |
 
 Edit only your files. Need a change in the other's file? Ask, or open a pull request for the owner to review.
 
@@ -49,10 +49,14 @@ The image confidence and area in it are hand-written examples, not measurements.
 | `ev-pdf-estimate-zone` | `zone` |
 | `ev-image-<view>-damage` or `-clear` | `view`, `damage_detected`, `bbox`, `area_ratio`, `method` |
 | `ev-policy-coverage`, `-collision-coverage`, `-deductible`, `-dates` | policy fields |
-| `ev-error-<file-stem>` (confidence 0, never citable) | `error_state`, `file`, `detail` |
+| `ev-error-<file-name>` (confidence 0, never citable) | `error_state`, `file`, `detail` |
 
-- `source_ref` is `<file>#<location>`.
-- A failed input becomes an error record; nothing is dropped. A missing attachment has no record: the checks report it.
+- `source_ref` is `<file>#<location>`. For form fields use `f"{claim.source_ref}/incident/date"`.
+- A failed input becomes an error record; nothing is dropped. Make it with `Evidence.error(file_name, source_type, error_state, detail)`.
+- A listed attachment that is missing on disk gets an `extraction_failed` record from the pipeline (`Attachment.detected_type` is `None`).
+- An error record's `source_type` is what the file would have produced: estimate -> `pdf`, image -> `image`. For a missing file use `declared_type`, else the extension (it only labels the error, it never picks a parser).
+- Build test claims with `load_claim(CLAIMS_FILE, "CLM-SYN-001")`, not `Claim(...)`.
+- Paths and fraud values come from `settings.py` (`CONTRACT_FILE`, `load_fraud_config()`); do not rebuild them.
 
 ## 4. Findings
 
@@ -70,6 +74,7 @@ Only `reasoning/consistency.py` creates them.
 ## 5. Fraud and decisions
 
 - Values live in `config/fraud.json`. Score: sum of weights for payment-affecting findings, capped at 1.
+- Every weight is at least the review threshold, so one payment-affecting contradiction always means fraud review (tested).
 - A signal reads `CODE: reason [ev-id, ev-id] (rule)`.
 - Risk: `unknown` if required evidence is missing and the claim is not excluded; `high` at or above the threshold; else `low`.
 - Decision rules and their order: `SYSTEM_DESIGN.md` section 4.

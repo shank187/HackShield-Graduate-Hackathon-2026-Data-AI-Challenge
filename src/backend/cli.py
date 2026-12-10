@@ -7,11 +7,9 @@ from __future__ import annotations
 
 import argparse
 import json
-from pathlib import Path
 
 from pipeline import run_claim
-
-CLAIMS = Path(__file__).resolve().parents[2] / "data" / "synthetic-dataset" / "claims.json"
+from settings import CLAIMS_FILE
 
 
 def main() -> None:
@@ -20,13 +18,13 @@ def main() -> None:
     parser.add_argument("--all", action="store_true")
     args = parser.parse_args()
     if args.all:
-        ids = [c["claim_id"] for c in json.loads(CLAIMS.read_text("utf-8"))]
+        ids = [c["claim_id"] for c in json.loads(CLAIMS_FILE.read_text("utf-8"))]
     elif args.claim_id:
         ids = [args.claim_id]
     else:
         parser.error("give a claim id or --all")
     for claim_id in ids:
-        print(run_claim(CLAIMS, claim_id).model_dump_json(indent=2))
+        print(run_claim(CLAIMS_FILE, claim_id).model_dump_json(indent=2))
 
 
 if __name__ == "__main__":

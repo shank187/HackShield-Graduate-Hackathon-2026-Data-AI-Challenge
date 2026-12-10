@@ -16,6 +16,7 @@ Design notes
 from __future__ import annotations
 
 import datetime as dt
+import re
 from pathlib import Path
 from typing import Annotated, Any, Literal
 
@@ -69,6 +70,19 @@ class Evidence(_Model):
     source_ref: str | None = None  # "<file>#<location>", always filled by our extractors
     attributes: dict[str, Any] = Field(default_factory=dict)
 
+    @classmethod
+    def error(cls, file: str, source_type: SourceType, state: ErrorState, detail: str) -> Evidence:
+        """The record for an input that could not be used. Kept, shown, never cited."""
+        slug = re.sub(r"[^a-z0-9]+", "-", file.lower()).strip("-")
+        return cls(
+            evidence_id=f"{ERROR_EVIDENCE_PREFIX}{slug}",
+            source_type=source_type,
+            claim=f"{file} could not be used: {detail}",
+            confidence=0.0,
+            source_ref=file,
+            attributes={"error_state": state, "file": file, "detail": detail},
+        )
+
     @property
     def is_error(self) -> bool:
         return self.evidence_id.startswith(ERROR_EVIDENCE_PREFIX)
@@ -118,6 +132,7 @@ class Policy(_Model):
     product: str | None = None
     effective_from: dt.date | None = None  # the demo policy has no dates: the date rule is skipped
     effective_to: dt.date | None = None
+    source_ref: str = "policy#"  # where the policy was read from
 
 
 class Incident(_Model):
@@ -136,6 +151,7 @@ class Attachment(_Model):
 
 class Claim(_Model):
     claim_id: str = Field(min_length=1)
+    source_ref: str  # prefix for form evidence: f"{source_ref}/incident/date"
     policy: Policy
     incident: Incident
     declared_amount_eur: Money
