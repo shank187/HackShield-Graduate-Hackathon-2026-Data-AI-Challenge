@@ -81,14 +81,20 @@ def classify(claim: Claim) -> Classification:
 def _read_json(path: Path) -> Any:
     try:
         return json.loads(path.read_text("utf-8"))
-    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
-        raise InvalidInput(f"cannot read {path.name}: {error}") from error
+    # ValueError covers bad JSON, bad encoding and over-long numbers.
+    except (OSError, ValueError, RecursionError) as error:
+        # An OSError prints the full server path, and a reviewer reads this message.
+        reason = error.strerror if isinstance(error, OSError) else error
+        raise InvalidInput(f"cannot read {path.name}: {reason}") from error
 
 
 def _from_list(path: Path, records: list[Any], claim_id: str | None) -> Claim:
-    record = next((r for r in records if r["claim_id"] == claim_id), None)
-    if record is None:
+    matches = [r for r in records if r["claim_id"] == claim_id]
+    if not matches:
         raise InvalidInput(f"claim {claim_id!r} is not in {path.name}")
+    if len(matches) > 1:
+        raise InvalidInput(f"claim {claim_id!r} appears {len(matches)} times in {path.name}")
+    record = matches[0]
     return Claim(
         claim_id=record["claim_id"],
         source_ref=f"{path.name}#/{record['claim_id']}",
@@ -112,8 +118,8 @@ def _from_object(path: Path, record: dict[str, Any], claim_id: str | None) -> Cl
             coverage=_coverage(policy["coverage"]),
             deductible_eur=policy["deductible_eur"],
             product=policy.get("product"),
-            effective_from=policy.get("effective_from"),
-            effective_to=policy.get("effective_to"),
+            effective_from=_date_text(policy.get("effective_from")),
+            effective_to=_date_text(policy.get("effective_to")),
             source_ref=f"{path.name}#/policy",
         ),
         incident=_incident(incident),
@@ -145,10 +151,17 @@ def _attachment_list(record: dict[str, Any]) -> list[Any]:
 
 def _incident(raw: dict[str, Any]) -> Incident:
     return Incident(
-        date=raw["date"],
+        date=_date_text(raw["date"]),
         type=raw.get("type", "unknown"),
         description=raw.get("description"),
     )
+
+
+def _date_text(value: Any) -> Any:
+    """Dates are written as text. Pydantic alone would read the number 0 as 1970-01-01."""
+    if value is not None and not isinstance(value, str):
+        raise InvalidInput(f"a date must be written as YYYY-MM-DD, not {value!r}")
+    return value
 
 
 def _find_policy(claim_file: Path, policy_id: str) -> Policy:
@@ -163,8 +176,8 @@ def _find_policy(claim_file: Path, policy_id: str) -> Policy:
         product=raw.get("product"),
         coverage=_coverage(raw["coverage"]),
         deductible_eur=raw["deductible_eur"],
-        effective_from=raw.get("effective_from"),
-        effective_to=raw.get("effective_to"),
+        effective_from=_date_text(raw.get("effective_from")),
+        effective_to=_date_text(raw.get("effective_to")),
         source_ref=f"{policies_file.name}#/{policy_id}",
     )
 

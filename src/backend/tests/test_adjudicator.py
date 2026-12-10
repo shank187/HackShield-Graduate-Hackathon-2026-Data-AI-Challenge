@@ -243,7 +243,10 @@ def test_unknown_incident_type_goes_to_a_person():
 
 
 def test_collision_without_collision_cover_is_refused_under_c01():
-    decision = decide_and_validate(case(4)[:1] + case(1)[1:])
+    claim = load_claim(CLAIMS_FILE, "CLM-SYN-001")
+    claim.policy.coverage = ["third_party_liability"]
+    store = build_store(claim, extracted(1))
+    decision = decide_and_validate((store, classify(claim), [], [], NO_FRAUD))
     assert decision.coverage_decision == "not_covered"
     assert "C-01" in decision.citations
 

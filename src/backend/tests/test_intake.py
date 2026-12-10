@@ -62,6 +62,7 @@ def test_classify_maps_incident_type(tmp_path, incident_type, category):
         ({"policy_id": "POL-NOPE"}, "unknown policy"),
         ({"incident": {"type": "collision"}}, "missing field: date"),
         ({"incident": {"date": "not-a-date"}}, "malformed claim"),
+        ({"incident": {"date": 0}}, "a date must be written"),
         ({"estimated_amount_eur": -1}, "malformed claim"),
         ({"attachments": ["../../etc/passwd"]}, "outside the allowed folders"),
         ({"attachments": ["a\x00b"]}, "invalid attachment path"),
@@ -146,12 +147,25 @@ def test_cover_label_ignores_case_and_spacing(tmp_path, label):
     [
         ({"coverage": "collison"}, "unknown policy cover"),
         ({"effective_from": "2026-01-01"}, "both effective dates"),
+        ({"effective_from": 0, "effective_to": "2026-12-31"}, "a date must be written"),
         ({"effective_from": "2026-12-31", "effective_to": "2026-01-01"}, "is after"),
     ],
 )
 def test_invalid_policy_is_rejected(tmp_path, policy, message):
     with pytest.raises(InvalidInput, match=message):
         load_claim(write_demo(tmp_path, **policy))
+
+
+@pytest.mark.parametrize(
+    "content",
+    ["[" * 100_000 + "]" * 100_000, '{"claim_id": ' + "9" * 5000 + "}"],
+    ids=["too-deep", "number-too-long"],
+)
+def test_a_hostile_claim_file_is_rejected_not_a_crash(tmp_path, content):
+    path = tmp_path / "claim.json"
+    path.write_text(content, "utf-8")
+    with pytest.raises(InvalidInput, match="cannot read"):
+        load_claim(path)
 
 
 @pytest.mark.parametrize("claim_id", ["../../x", "a/b", "CLM 1"])
@@ -175,3 +189,17 @@ def test_svg_is_detected_by_its_first_tag(tmp_path, content, detected):
     (tmp_path / "file.dat").write_text(content, "utf-8")
     claim = load_claim(write_claim(tmp_path, attachments=["file.dat"]), "CLM-T-1")
     assert claim.attachments[0].detected_type == detected
+
+
+def test_a_claim_listed_twice_is_rejected(tmp_path):
+    path = write_claim(tmp_path)
+    record = json.loads(path.read_text("utf-8"))[0]
+    path.write_text(json.dumps([record, record]), "utf-8")
+    with pytest.raises(InvalidInput, match="appears 2 times"):
+        load_claim(path, "CLM-T-1")
+
+
+def test_a_read_error_does_not_show_server_folders(tmp_path):
+    with pytest.raises(InvalidInput) as caught:
+        load_claim(tmp_path / "claims.json", "CLM-T-1")
+    assert str(tmp_path) not in str(caught.value)

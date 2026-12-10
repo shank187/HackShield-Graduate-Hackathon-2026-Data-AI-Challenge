@@ -135,6 +135,25 @@ class RuleContext:
 Rule = Callable[[RuleContext], Decision | None]
 
 
+def _unproven_type(ctx: RuleContext) -> Decision | None:
+    """Paying and refusing both depend on the incident type, so the store has to show it."""
+    record = ctx.store.get("ev-form-incident-type")
+    if (
+        record is not None
+        and record.confidence >= AUTOMATIC_MIN_CONFIDENCE
+        and record.attributes.get("value") == ctx.classification.incident_type
+    ):
+        return None
+    return ctx.decide(
+        "undetermined",
+        "human_review",
+        [],
+        ["ev-form-incident-type"],
+        "The evidence does not establish the type of incident.",
+        risk="unknown",
+    )
+
+
 def _excluded(ctx: RuleContext) -> Decision | None:
     category = ctx.classification.category
     evidence = ["ev-form-incident-type", "ev-policy-coverage"]
@@ -259,6 +278,7 @@ def _covered(ctx: RuleContext) -> Decision:
 
 
 RULES: tuple[Rule, ...] = (
+    _unproven_type,
     _excluded,
     _unknown_incident,
     _incomplete,
