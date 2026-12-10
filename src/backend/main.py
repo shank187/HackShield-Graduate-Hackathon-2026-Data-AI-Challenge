@@ -27,9 +27,10 @@ import access
 import records
 import settings
 from intake.validate import MAX_ATTACHMENT_BYTES
-from output import assistant
+from output import assistant, second_opinion
 from output.claimant import claimant_view
 from pipeline import run_claim
+from precheck import precheck
 from uploads import (
     ESTIMATE_TYPES,
     PHOTO_TYPES,
@@ -89,6 +90,29 @@ def policies() -> list[dict[str, str]]:
 
 
 # --- Claimant -----------------------------------------------------------------------------------
+
+
+@app.post("/api/claims/precheck")
+def check_files(
+    photo_front: Photo = None,
+    photo_rear: Photo = None,
+    photo_left_side: Photo = None,
+    photo_right_side: Photo = None,
+    photo_close_up: Photo = None,
+    photo_other: Photo = None,
+    estimate: Annotated[UploadFile | None, File()] = None,
+) -> dict[str, Any]:
+    """What is missing or unreadable, before the claim is sent. Nothing is kept."""
+    if not access.prechecks.take():
+        raise HTTPException(429, "Too many checks at once. You can still send your claim.")
+    uploads = (photo_front, photo_rear, photo_left_side, photo_right_side, photo_close_up)
+    photos = [
+        (f"photo_{view.replace('-', '_')}", view, photo.file.read(MAX_ATTACHMENT_BYTES + 1))
+        for view, photo in zip(PHOTO_VIEWS, (*uploads, photo_other), strict=True)
+        if photo is not None
+    ]
+    document = None if estimate is None else estimate.file.read(MAX_ATTACHMENT_BYTES + 1)
+    return precheck(photos, document)
 
 
 @app.post("/api/claims", status_code=201)
@@ -213,23 +237,26 @@ review_api = APIRouter(prefix="/api/reviews", dependencies=[Depends(reviewer_ses
 @review_api.get("")
 def reviews() -> list[dict[str, Any]]:
     """Every run, newest first."""
-    return records.all_reviews(settings.RUNS_DIR)
+    return [_with_opinions(r) for r in records.all_reviews(settings.RUNS_DIR)]
 
 
 @review_api.get("/{claim_id}")
 def review(claim_id: str) -> dict[str, Any]:
-    return records.load_review(_folder(claim_id))
+    return _with_opinions(records.load_review(_folder(claim_id)))
 
 
 class Question(BaseModel):
     model_config = ConfigDict(extra="forbid")
     question: str = Field(min_length=1, max_length=300)
+    asked: list[Annotated[str, Field(max_length=300)]] = Field(default=[], max_length=30)
 
 
 @review_api.post("/{claim_id}/ask")
 def ask(claim_id: str, body: Question) -> dict[str, Any]:
     """Answer from this claim's saved records only. Nothing is changed."""
-    return assistant.answer(records.load_review(_folder(claim_id)), body.question)
+    saved = _with_opinions(records.load_review(_folder(claim_id)))
+    following = assistant.suggest(saved, (*body.asked, body.question))
+    return assistant.answer(saved, body.question) | {"next": following}
 
 
 @review_api.get("/{claim_id}/preview/{name}")
@@ -241,6 +268,27 @@ def preview(claim_id: str, name: str) -> FileResponse:
     if not path.is_file():
         raise HTTPException(404)
     return FileResponse(path, media_type="image/png", headers={"X-Content-Type-Options": "nosniff"})
+
+
+@review_api.post("/{claim_id}/preview/{name}/opinion")
+def opinion(claim_id: str, name: str, automatic: bool = False) -> dict[str, Any]:
+    """Send one photo to Gemini. No record or decision changes; the answer is logged."""
+    if not second_opinion.available():
+        raise HTTPException(409, "No Gemini model is set up.")
+    preview(claim_id, name)  # 404 unless this claim has that picture
+    records_of_claim = records.load_review(_folder(claim_id))["evidences"]
+    described = next(
+        (
+            e["claim"]
+            for e in records_of_claim
+            if e["evidence_id"] == "ev-form-incident-description"
+        ),
+        "",
+    )
+    try:
+        return second_opinion.look(_folder(claim_id), name, described, automatic)
+    except Exception as error:
+        raise HTTPException(502, "Gemini did not give a usable answer. Try again.") from error
 
 
 @review_api.post("/{claim_id}/decision", status_code=201)
@@ -264,6 +312,14 @@ def decide(claim_id: str, body: ReviewerDecision) -> dict[str, Any]:
 
 
 app.include_router(review_api)
+
+
+def _with_opinions(review: dict[str, Any]) -> dict[str, Any]:
+    """Add Gemini's logged answers about this claim's photos, and whether it can be asked."""
+    folder = records.run_folder(settings.RUNS_DIR, review["result"]["claim_id"])
+    kept = second_opinion.saved(folder) if folder else {}
+    review = review | {"photo_opinions": kept, "gemini": second_opinion.available()}
+    return review | {"questions": assistant.suggest(review)}
 
 
 def _folder(claim_id: str):

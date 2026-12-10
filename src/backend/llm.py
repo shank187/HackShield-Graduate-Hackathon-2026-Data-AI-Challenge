@@ -9,6 +9,7 @@ reviewer's assistant uses it, to answer a question; no decision, score or findin
 
 from __future__ import annotations
 
+import base64
 import json
 import os
 import urllib.request
@@ -28,25 +29,37 @@ def is_local() -> bool:
     return bool(os.environ.get("LLM_BASE_URL"))
 
 
-def complete(prompt: str) -> str:
-    """One completion at temperature 0. Raises if no model is set up or it does not answer."""
+def complete(
+    prompt: str, system: str = "", schema: dict | None = None, images: tuple[bytes, ...] = ()
+) -> str:
+    """One completion at temperature 0. Raises if no model is set up or it does not answer.
+
+    `schema` asks Gemini for JSON of that shape and `images` are JPEG files sent with the prompt.
+    A local server gets the instructions and the prompt as text only.
+    """
     model = model_name()
     if model is None:
         raise RuntimeError("no language model is configured")
     if is_local():
         body = {
             "model": model,
-            "prompt": prompt,
+            "prompt": f"{system}\n\n{prompt}".strip(),
             "stream": False,
             "keep_alive": "30m",
             "options": {"temperature": 0, "num_predict": 220},
         }
         url = os.environ["LLM_BASE_URL"].rstrip("/") + "/api/generate"
         return str(_post(url, body, {}, 40)["response"])
-    body = {
-        "contents": [{"parts": [{"text": prompt}]}],
-        "generationConfig": {"temperature": 0, "maxOutputTokens": 2048},
-    }
+    pictures = [
+        {"inlineData": {"mimeType": "image/jpeg", "data": base64.b64encode(i).decode()}}
+        for i in images
+    ]
+    config: dict = {"temperature": 0, "maxOutputTokens": 2048}
+    if schema:
+        config |= {"responseMimeType": "application/json", "responseSchema": schema}
+    body = {"contents": [{"parts": [*pictures, {"text": prompt}]}], "generationConfig": config}
+    if system:
+        body["systemInstruction"] = {"parts": [{"text": system}]}
     # The key goes in a header, never in the address, which servers and proxies log.
     key = {"x-goog-api-key": os.environ["LLM_API_KEY"]}
     answer = _post(f"{_GEMINI}{model}:generateContent", body, key, 20)

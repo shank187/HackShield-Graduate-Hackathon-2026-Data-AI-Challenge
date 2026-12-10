@@ -42,6 +42,7 @@ def fresh_limits(monkeypatch):
     monkeypatch.setenv("REVIEWER_PASSWORD", PASSWORD)
     access.sign_in_attempts.clear()
     access.submissions.clear()
+    access.prechecks.clear()
 
 
 def reviewer():
@@ -172,6 +173,7 @@ REVIEW_CALLS = [
     ("POST", "/api/reviews/CLM-SYN-001/decision"),
     ("POST", "/api/reviews/CLM-SYN-001/ask"),
     ("GET", "/api/reviews/CLM-SYN-001/preview/{name}"),
+    ("POST", "/api/reviews/CLM-SYN-001/preview/{name}/opinion"),
     ("DELETE", "/api/session"),
 ]
 

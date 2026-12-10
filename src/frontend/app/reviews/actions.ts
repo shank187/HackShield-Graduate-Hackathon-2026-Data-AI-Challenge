@@ -7,21 +7,45 @@ const CLAIM_ID = /^[A-Za-z0-9-]+$/;
 
 export type Answer = {
   topic: string;
+  // What to ask next, given this claim and what was already asked.
+  next?: string[];
   parts: { text: string; citations: string[] }[];
   // Worded by a local model from the parts, when one is configured and the check accepted it.
-  summary: { text: string; model: string; local: boolean; citations: string[] } | null;
+  summary: { sentences: { text: string; citations: string[] }[]; model: string; local: boolean } | null;
 };
 
-export async function askClaim(claimId: string, question: string): Promise<Answer | null> {
+export async function askClaim(claimId: string, question: string, asked: string[] = []): Promise<Answer | null> {
   // A server action's arguments come from the browser: check them before building a URL.
   if (!CLAIM_ID.test(claimId) || typeof question !== "string") return null;
   const response = await reviewerFetch(`/api/reviews/${claimId}/ask`, {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ question: question.slice(0, 300) }),
+    body: JSON.stringify({ question: question.slice(0, 300), asked: asked.slice(-30).map((q) => String(q).slice(0, 300)) }),
     signal: AbortSignal.timeout(60_000), // a local model can take a while the first time
   });
   return response.ok ? ((await response.json()) as Answer) : null;
+}
+
+export type Opinion = {
+  // bbox is [x, y, width, height] in the picture's pixels; sure is what Gemini says of itself.
+  damage: { part: string; damage: string; bbox?: number[]; sure?: number }[];
+  matches_description: "yes" | "no" | "cannot_tell";
+  note: string;
+  model: string;
+  asked_at: string;
+  trigger: "automatic" | "reviewer";
+};
+
+// Sends one photo to Gemini: on the reviewer's click, or by itself when our model marked nothing.
+export async function askAboutPhoto(claimId: string, name: string, automatic = false): Promise<Opinion | string> {
+  const failed = "Gemini did not answer. Try again, or judge the photo yourself.";
+  if (!CLAIM_ID.test(claimId) || !CLAIM_ID.test(String(name).replaceAll("_", "-"))) return failed;
+  const response = await reviewerFetch(`/api/reviews/${claimId}/preview/${name}/opinion?automatic=${automatic === true}`, {
+    method: "POST",
+    signal: AbortSignal.timeout(30_000),
+  });
+  if (response.status === 409) return "Gemini is not set up on this server.";
+  return response.ok ? ((await response.json()) as Opinion) : failed;
 }
 
 export async function recordDecision(claimId: string, form: FormData) {

@@ -52,6 +52,11 @@ export type Review = {
   evidences: Evidence[];
   findings: Finding[];
   clauses: { clause_id: string; title: string; text: string; source_ref: string }[];
+  // Gemini's logged answers by picture name, and whether a Gemini model is set up.
+  photo_opinions?: Record<string, import("@/app/reviews/actions").Opinion>;
+  gemini?: boolean;
+  // The first questions to suggest in the assistant.
+  questions?: string[];
   // The decision rule that answered (adjudicator.py); null when a step failed before deciding.
   rule?: string | null;
   fraud_threshold?: number;

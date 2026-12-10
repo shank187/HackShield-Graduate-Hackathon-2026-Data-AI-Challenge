@@ -19,6 +19,7 @@
   --color-mark: #fef7c3;
   --color-accent-blue: #1d4ed8;
   --color-highlight: #facc15;
+  --color-highlight-2: #67e8f9;
   /* The names shadcn components use, pointed at the colors above. */
   --color-background: var(--color-paper);
   --color-foreground: var(--color-ink);

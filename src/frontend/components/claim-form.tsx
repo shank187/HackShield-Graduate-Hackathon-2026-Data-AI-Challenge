@@ -4,6 +4,7 @@ import { useForm } from "@tanstack/react-form";
 import { QueryClient, QueryClientProvider, useMutation } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { type ReactNode, useState } from "react";
+import { type CheckItem, FileCheck } from "@/components/file-check";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -34,6 +35,16 @@ async function send(claim: ClaimInput): Promise<ClaimStatus> {
   throw new Refused(typeof answer?.detail === "string" ? answer.detail : "The claim was not sent. Try again.");
 }
 
+// The server reads the chosen files and says what to fix. Nothing is stored.
+async function checkFiles(files: [string, File][]): Promise<CheckItem[]> {
+  const body = new FormData();
+  for (const [name, file] of files) body.set(name, file);
+  const response = await fetch("/api/claims/precheck", { method: "POST", body });
+  const answer = await response.json().catch(() => null);
+  if (response.ok && Array.isArray(answer?.items)) return answer.items as CheckItem[];
+  throw new Error("not checked");
+}
+
 export function ClaimForm({ policies }: { policies: Policy[] }) {
   const [client] = useState(() => new QueryClient());
   return (
@@ -58,6 +69,12 @@ function Fields({ policies }: { policies: Policy[] }) {
     },
   });
   const busy = submission.isPending || submission.isSuccess;
+  const check = useMutation({ mutationFn: checkFiles });
+  const recheck = () => {
+    const files = Object.entries(form.state.values).filter((entry): entry is [string, File] => entry[1] instanceof File);
+    if (files.length) check.mutate(files);
+    else check.reset();
+  };
 
   // The label, the control and its message, wired together for screen readers.
   function row(
@@ -108,7 +125,10 @@ function Fields({ policies }: { policies: Policy[] }) {
           type="file"
           accept={accept}
           className="h-auto bg-paper py-2"
-          onChange={(event) => field.change(event.target.files?.[0] ?? null)}
+          onChange={(event) => {
+            field.change(event.target.files?.[0] ?? null);
+            recheck();
+          }}
         />
       ),
       hint,
@@ -168,6 +188,8 @@ function Fields({ policies }: { policies: Policy[] }) {
         </fieldset>
 
         {upload("estimate", "Repair estimate", ".pdf,.txt", "PDF or text file. Without it, a person reviews your claim.")}
+
+        <FileCheck items={check.data ?? null} checking={check.isPending} failed={check.isError} />
 
         <Button type="submit" size="lg" className="h-11 px-5 text-base">
           {busy ? "Sending…" : "Send claim"}

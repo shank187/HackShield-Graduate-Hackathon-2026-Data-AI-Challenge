@@ -57,6 +57,7 @@ class Limit:
 # Shared by everyone: all web requests reach the API from the frontend server.
 sign_in_attempts = Limit(events=5, seconds=300)
 submissions = Limit(events=30, seconds=600)
+prechecks = Limit(events=120, seconds=600)  # apart, so checking cannot block sending
 
 
 def _hash(secret: str) -> bytes:

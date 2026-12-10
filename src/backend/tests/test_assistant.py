@@ -12,7 +12,7 @@ import pytest
 import llm
 import pipeline
 from adjudication.adjudicator import RULES
-from output.assistant import answer, grounded
+from output.assistant import answer, grounded, suggest
 from settings import CLAIMS_FILE
 
 
@@ -48,6 +48,15 @@ def test_every_citation_exists(review, question, topic):
     assert reply["topic"] == topic
     assert reply["parts"]
     assert all(set(part["citations"]) <= known and part["text"] for part in reply["parts"])
+
+
+def test_suggestions_follow_the_claim_and_what_was_asked(review):
+    first = suggest(review)
+    assert first[:2] == ["Why was this sent to fraud review?", "Which dates are in conflict?"]
+    after = suggest(review, tuple(first))
+    assert after and not set(after) & set(first)
+    for question in first + after:
+        assert answer(review, question)["parts"][0]["citations"], question
 
 
 def test_it_does_not_guess(review):
@@ -103,12 +112,22 @@ def test_a_model_answers_from_all_the_records_and_cites_them(review, monkeypatch
     monkeypatch.setenv("LLM_MODEL", "some-model")
     prompts = []
     clause = review["clauses"][0]["clause_id"]
-    monkeypatch.setattr(
-        llm, "complete", lambda p: prompts.append(p) or f"A person decides [{clause}]."
-    )
+    reply_json = json.dumps([{"sentence": "A person decides", "sources": [clause]}])
+    monkeypatch.setattr(llm, "complete", lambda p, **_: prompts.append(p) or reply_json)
     reply = answer(review, "capital of Peru zzz")
     assert reply["summary"]["citations"] == [clause] and reply["summary"]["local"] is False
     assert all(e["evidence_id"] in prompts[0] for e in review["evidences"])
+
+
+def test_a_model_sentence_without_a_source_is_discarded(review, monkeypatch):
+    monkeypatch.setenv("LLM_API_KEY", "test-key")
+    monkeypatch.setenv("LLM_MODEL", "some-model")
+    clause = review["clauses"][0]["clause_id"]
+    reply_json = json.dumps(
+        [{"sentence": "Sourced", "sources": [clause]}, {"sentence": "Bare", "sources": []}]
+    )
+    monkeypatch.setattr(llm, "complete", lambda p, **_: reply_json)
+    assert answer(review, "why?")["summary"] is None
 
 
 def test_the_gemini_key_travels_in_a_header(monkeypatch):

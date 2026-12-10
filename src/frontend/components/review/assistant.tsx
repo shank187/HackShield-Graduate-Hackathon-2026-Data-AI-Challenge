@@ -4,14 +4,6 @@ import { CornerDownLeft, MessageCircleQuestion, X } from "lucide-react";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { askClaim, type Answer } from "@/app/reviews/actions";
 import { Ref } from "@/components/evidence";
-import type { Route } from "@/lib/types";
-
-// The questions a reviewer is most likely to have, given where the claim went.
-const STARTERS: Record<Route, string[]> = {
-  fraud_review: ["Why fraud review?", "Which records disagree?", "What should I check?"],
-  human_review: ["Why does a person have to decide?", "What is missing?", "What should I check?"],
-  automatic: ["Why was it decided automatically?", "How much is payable?", "Which clause applies?"],
-};
 
 type Turn = { question: string; answer: Answer | null };
 
@@ -34,7 +26,7 @@ function Quotes({ parts }: { parts: Answer["parts"] }) {
   );
 }
 
-export function Assistant({ claimId, route }: { claimId: string; route: Route }) {
+export function Assistant({ claimId, questions }: { claimId: string; questions: string[] }) {
   const [open, setOpen] = useState(false);
   const [turns, setTurns] = useState<Turn[]>([]);
   const [draft, setDraft] = useState("");
@@ -58,12 +50,14 @@ export function Assistant({ claimId, route }: { claimId: string; route: Route })
     latest.current?.scrollIntoView({ block: "start" });
   }, [turns, pending]);
 
+  const suggestions = turns.at(-1)?.answer?.next ?? questions;
+
   const ask = (question: string) => {
     if (!question.trim() || busy) return;
     setDraft("");
     setPending(question);
     start(async () => {
-      const answer = await askClaim(claimId, question).catch(() => null);
+      const answer = await askClaim(claimId, question, turns.map((t) => t.question)).catch(() => null);
       setTurns((before) => [...before, { question, answer }]);
       setPending("");
     });
@@ -117,11 +111,14 @@ export function Assistant({ claimId, route }: { claimId: string; route: Route })
               ) : turn.answer.summary ? (
                 <>
                   <div className="mt-2 rounded-lg bg-desk p-3 text-sm">
-                    <p className="break-words whitespace-pre-line">{turn.answer.summary.text.replace(/\s*\[[^\]]*\]/g, "")}</p>
-                    <p className="mt-2 flex flex-wrap items-center gap-1 text-soft">
-                      Source:
-                      {turn.answer.summary.citations.map((id) => <Ref key={id} id={id} />)}
-                    </p>
+                    {turn.answer.summary.sentences.map((sentence, i) => (
+                      <div key={i} className={i ? "mt-3" : ""}>
+                        <p className={`break-words ${i ? "" : "font-medium"}`}>{sentence.text}</p>
+                        <p className="mt-1 flex flex-wrap items-center gap-1 text-soft">
+                          {sentence.citations.map((id) => <Ref key={id} id={id} />)}
+                        </p>
+                      </div>
+                    ))}
                     <p className="mt-2 text-xs text-soft">
                       Written by {turn.answer.summary.model} {turn.answer.summary.local ? "on this machine" : "(the records were sent to Google)"}. Check the sources before you rely on it.
                     </p>
@@ -145,8 +142,9 @@ export function Assistant({ claimId, route }: { claimId: string; route: Route })
         </div>
 
         <footer className="border-t border-line p-4">
+          {suggestions.length > 0 && <p className="mb-2 text-sm text-soft">{turns.length ? "Ask next" : "Suggested for this claim"}</p>}
           <ul className="flex flex-wrap gap-2">
-            {STARTERS[route].map((starter) => (
+            {suggestions.map((starter) => (
               <li key={starter}>
                 <button type="button" disabled={busy} onClick={() => ask(starter)} className="cursor-pointer rounded-full border border-line px-3 py-1 text-sm hover:bg-desk disabled:opacity-50">
                   {starter}

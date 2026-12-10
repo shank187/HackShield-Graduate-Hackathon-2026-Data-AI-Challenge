@@ -193,7 +193,7 @@ export default async function ClaimReview({ params, searchParams }: Props) {
 
       <ClaimTabs
         key={result.claim_id}
-        action={<Assistant claimId={result.claim_id} route={result.route} />}
+        action={<Assistant claimId={result.claim_id} questions={review.questions ?? []} />}
         tabs={[
           { id: "review", label: "Review", content: overview },
           { id: "proof", label: `Evidence (${evidences.length + clauses.length})`, content: proof },
