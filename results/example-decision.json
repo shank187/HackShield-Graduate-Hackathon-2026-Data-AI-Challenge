@@ -1,0 +1,23 @@
+{
+  "claim_id": "CLM-SYN-001",
+  "decision": "covered",
+  "coverage_decision": "covered",
+  "route": "automatic",
+  "fraud_score": 0.0,
+  "fraud_risk": "low",
+  "fraud_signals": [],
+  "eligible_amount_eur": 1550.0,
+  "citations": [
+    "ev-form-incident-date",
+    "ev-pdf-estimate-amount",
+    "ev-policy-deductible",
+    "ev-image-left-side-damage",
+    "C-01",
+    "C-05"
+  ],
+  "confidence": 0.7,
+  "needs_human_review": false,
+  "explanation": "Collision damage is covered: estimate 1850 EUR minus deductible 300 EUR gives 1550 EUR.",
+  "error_state": null,
+  "review_packet": null
+}

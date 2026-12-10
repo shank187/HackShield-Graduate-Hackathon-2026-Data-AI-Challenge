@@ -52,6 +52,9 @@ export type Review = {
   evidences: Evidence[];
   findings: Finding[];
   clauses: { clause_id: string; title: string; text: string; source_ref: string }[];
+  // The decision rule that answered (adjudicator.py); null when a step failed before deciding.
+  rule?: string | null;
+  fraud_threshold?: number;
   // Added by the API once a reviewer has decided; never part of what the pipeline concluded.
   reviewer_decision?: {
     coverage_decision: "covered" | "not_covered";

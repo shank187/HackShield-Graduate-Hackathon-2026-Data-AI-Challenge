@@ -4,23 +4,25 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme {
-  --color-desk: #eef1f4;
+  --color-desk: #f6f7f9;
   --color-paper: #ffffff;
-  --color-ink: #16212e;
-  --color-soft: #4a5868;
-  --color-line: #d3dae2;
-  --color-link: #1a47b8;
-  --color-ok: #135c37;
-  --color-ok-bg: #e2f3e9;
-  --color-wait: #754700;
-  --color-wait-bg: #ffefcc;
-  --color-flag: #961036;
-  --color-flag-bg: #fde5eb;
-  --color-mark: #fff6bf;
+  --color-ink: #101828;
+  --color-soft: #475467;
+  --color-line: #e4e7ec;
+  --color-link: #1d4ed8;
+  --color-ok: #067647;
+  --color-ok-bg: #ecfdf3;
+  --color-wait: #93370d;
+  --color-wait-bg: #fffaeb;
+  --color-flag: #b42318;
+  --color-flag-bg: #fef3f2;
+  --color-mark: #fef7c3;
+  --color-accent-blue: #1d4ed8;
+  --color-highlight: #facc15;
   /* The names shadcn components use, pointed at the colors above. */
   --color-background: var(--color-paper);
   --color-foreground: var(--color-ink);
-  --color-primary: var(--color-ink);
+  --color-primary: var(--color-accent-blue);
   --color-primary-foreground: var(--color-paper);
   --color-secondary: var(--color-desk);
   --color-secondary-foreground: var(--color-ink);
@@ -28,12 +30,15 @@
   --color-muted-foreground: var(--color-soft);
   --color-destructive: var(--color-flag);
   --color-border: var(--color-line);
-  --color-input: #8b97a6;
+  --color-input: #858d9b;
   --color-ring: var(--color-link);
   --font-sans: system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
 @layer base {
+  :root {
+    color-scheme: light;
+  }
   body {
     @apply bg-desk text-ink font-sans antialiased;
   }
@@ -52,7 +57,7 @@
 
 /* A followed reference marks the evidence or clause it points to. */
 .exhibit {
-  scroll-margin-top: 1rem;
+  scroll-margin-top: 4rem;
 }
 .exhibit:target {
   background: var(--color-mark);

@@ -1,0 +1,295 @@
+{
+  "protocol": "Two groups are reported apart. The four official cases are development cases. The perturbed cases are one change to an official case, with the expected result written by us from the policy clauses: they show that the rules behave as intended, not how the system does on unseen claims.",
+  "official_cases": {
+    "count": 4,
+    "review_rate": 0.5,
+    "coverage_decision_accuracy": 1.0,
+    "route_accuracy": 1.0,
+    "fraud_risk_accuracy": 1.0,
+    "required_citations_present": 1.0,
+    "fraud_review": {
+      "true_positive": 1,
+      "false_positive": 0,
+      "false_negative": 0,
+      "true_negative": 3,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    }
+  },
+  "perturbed_cases": {
+    "count": 10,
+    "review_rate": 1.0,
+    "coverage_decision_accuracy": 1.0,
+    "route_accuracy": 1.0,
+    "fraud_risk_accuracy": 1.0,
+    "required_citations_present": 1.0,
+    "fraud_review": {
+      "true_positive": 2,
+      "false_positive": 0,
+      "false_negative": 0,
+      "true_negative": 8,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    }
+  },
+  "all_cases": {
+    "count": 14,
+    "without_valid_citation": 0,
+    "evidence_store_schema_errors": 0,
+    "latency_ms_mean": 67.0,
+    "latency_ms_p95": 84.0,
+    "api_cost_per_claim": 0
+  },
+  "extraction_on_sample_files": {
+    "estimate_fields_correct": "3/3",
+    "drawings_correct": "3/3"
+  },
+  "not_measured": [
+    "accuracy on unseen claims (no held-out set)",
+    "damage detection on real photos",
+    "estimate reading on layouts other than the sample",
+    "whether a cited record supports the sentence that cites it"
+  ],
+  "cases": [
+    {
+      "claim_id": "CLM-SYN-001",
+      "expected": {
+        "coverage_decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "actual": {
+        "coverage_decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "required_citations_present": true,
+      "citations_valid": true,
+      "schema_errors": 0,
+      "ms": 97.9
+    },
+    {
+      "claim_id": "CLM-SYN-002",
+      "expected": {
+        "coverage_decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown"
+      },
+      "actual": {
+        "coverage_decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown"
+      },
+      "required_citations_present": true,
+      "citations_valid": true,
+      "schema_errors": 0,
+      "ms": 84.0
+    },
+    {
+      "claim_id": "CLM-SYN-003",
+      "expected": {
+        "coverage_decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high"
+      },
+      "actual": {
+        "coverage_decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high"
+      },
+      "required_citations_present": true,
+      "citations_valid": true,
+      "schema_errors": 0,
+      "ms": 73.5
+    },
+    {
+      "claim_id": "CLM-SYN-004",
+      "expected": {
+        "coverage_decision": "not_covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "actual": {
+        "coverage_decision": "not_covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "required_citations_present": true,
+      "citations_valid": true,
+      "schema_errors": 0,
+      "ms": 1.3
+    },
+    {
+      "claim_id": "CLM-SYN-001-no-estimate",
+      "expected": {
+        "coverage_decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown"
+      },
+      "actual": {
+        "coverage_decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown"
+      },
+      "required_citations_present": true,
+      "citations_valid": true,
+      "schema_errors": 0,
+      "ms": 73.7
+    },
+    {
+      "claim_id": "CLM-SYN-001-no-picture",
+      "expected": {
+        "coverage_decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown"
+      },
+      "actual": {
+        "coverage_decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown"
+      },
+      "required_citations_present": true,
+      "citations_valid": true,
+      "schema_errors": 0,
+      "ms": 1.2
+    },
+    {
+      "claim_id": "CLM-SYN-001-no-description",
+      "expected": {
+        "coverage_decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown"
+      },
+      "actual": {
+        "coverage_decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown"
+      },
+      "required_citations_present": true,
+      "citations_valid": true,
+      "schema_errors": 0,
+      "ms": 75.2
+    },
+    {
+      "claim_id": "CLM-SYN-001-missing-file",
+      "expected": {
+        "coverage_decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown"
+      },
+      "actual": {
+        "coverage_decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown"
+      },
+      "required_citations_present": true,
+      "citations_valid": true,
+      "schema_errors": 0,
+      "ms": 74.1
+    },
+    {
+      "claim_id": "CLM-SYN-001-unreadable-estimate",
+      "expected": {
+        "coverage_decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown"
+      },
+      "actual": {
+        "coverage_decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown"
+      },
+      "required_citations_present": true,
+      "citations_valid": true,
+      "schema_errors": 0,
+      "ms": 76.0
+    },
+    {
+      "claim_id": "CLM-SYN-001-estimate-before-incident",
+      "expected": {
+        "coverage_decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high"
+      },
+      "actual": {
+        "coverage_decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high"
+      },
+      "required_citations_present": true,
+      "citations_valid": true,
+      "schema_errors": 0,
+      "ms": 75.1
+    },
+    {
+      "claim_id": "CLM-SYN-001-inflated-amount",
+      "expected": {
+        "coverage_decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high"
+      },
+      "actual": {
+        "coverage_decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high"
+      },
+      "required_citations_present": true,
+      "citations_valid": true,
+      "schema_errors": 0,
+      "ms": 69.4
+    },
+    {
+      "claim_id": "CLM-SYN-001-before-policy",
+      "expected": {
+        "coverage_decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "low"
+      },
+      "actual": {
+        "coverage_decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "low"
+      },
+      "required_citations_present": true,
+      "citations_valid": true,
+      "schema_errors": 0,
+      "ms": 76.7
+    },
+    {
+      "claim_id": "CLM-SYN-001-undamaged-picture",
+      "expected": {
+        "coverage_decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "low"
+      },
+      "actual": {
+        "coverage_decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "low"
+      },
+      "required_citations_present": true,
+      "citations_valid": true,
+      "schema_errors": 0,
+      "ms": 81.9
+    },
+    {
+      "claim_id": "CLM-SYN-001-unknown-incident-type",
+      "expected": {
+        "coverage_decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown"
+      },
+      "actual": {
+        "coverage_decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown"
+      },
+      "required_citations_present": true,
+      "citations_valid": true,
+      "schema_errors": 0,
+      "ms": 78.0
+    }
+  ]
+}

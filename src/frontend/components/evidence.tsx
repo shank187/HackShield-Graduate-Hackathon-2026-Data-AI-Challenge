@@ -6,7 +6,7 @@ import type { Evidence } from "@/lib/types";
 export function Ref({ id, text }: { id: string; text?: string }) {
   const name = id.startsWith("ev-") ? evidenceLabel(id) : `Clause ${id}`;
   return (
-    <a href={`#${id}`} title={id} aria-label={text && `${text}: ${name}`} className="inline-block rounded border border-line bg-paper px-2 py-0.5 text-sm">
+    <a href={`#${id}`} title={id} aria-label={text && `${text}: ${name}`} className="inline-block rounded-sm border border-l-[3px] border-line border-l-primary bg-paper px-2 py-0.5 text-sm">
       {text ?? name}
     </a>
   );

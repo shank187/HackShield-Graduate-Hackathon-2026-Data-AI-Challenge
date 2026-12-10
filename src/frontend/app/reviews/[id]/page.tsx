@@ -2,10 +2,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DecisionPanel } from "@/components/decision-panel";
+import { Assistant } from "@/components/review/assistant";
+import { DecisionPath } from "@/components/review/decision-path";
+import { Amounts, FraudMeter, Timeline } from "@/components/review/facts";
+import { Panel } from "@/components/review/panel";
+import { Photos } from "@/components/review/photos";
+import { ClaimTabs } from "@/components/review/tabs";
 import { EvidenceList, Refs } from "@/components/evidence";
 import { FindingRow } from "@/components/finding";
-import { COVERAGE, payable, RISK, RouteBadge, TONE } from "@/components/status";
-import { headline } from "@/lib/describe";
+import { COVERAGE, payable, RISK, RouteBadge } from "@/components/status";
+import { headline, ruleGuide } from "@/lib/describe";
 import { formatDay, formatEuros, formatPercent, formatScore, words } from "@/lib/format";
 import { getReviews, waitsForReviewer } from "@/lib/reviews";
 
@@ -15,151 +21,186 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: (await params).id };
 }
 
+const STEP = "rounded-md border border-input bg-paper px-3.5 py-2 text-sm font-medium text-ink shadow-xs hover:bg-desk hover:no-underline";
+
 export default async function ClaimReview({ params, searchParams }: Props) {
   const { id } = await params;
   const reviews = await getReviews();
   const review = reviews.find((r) => r.result.claim_id === id);
   if (!review) notFound();
-  const { claim, result, evidences, findings, clauses } = review;
+  const { claim, result, evidences, findings, clauses, reviewer_decision: decision } = review;
 
   const waiting = reviews.filter(waitsForReviewer);
-  const next = waiting[(waiting.findIndex((r) => r.result.claim_id === result.claim_id) + 1) % waiting.length];
-
-  // Every record a link on this page can point to stays open; the rest is one click away.
-  const referenced = new Set([...result.citations, ...findings.flatMap((f) => f.evidence_ids)]);
-  const used = evidences.filter((e) => referenced.has(e.evidence_id) || e.evidence_id.startsWith("ev-error-"));
-  const others = evidences.filter((e) => !used.includes(e));
+  const position = waiting.findIndex((r) => r.result.claim_id === id);
+  const next = waiting.filter((r) => r.result.claim_id !== id)[Math.max(position, 0) % Math.max(waiting.length - 1, 1)];
 
   // A signal reads "CODE: reason [ids] (rule)". One with a finding of the same code is already shown.
   const otherSignals = result.fraud_signals.filter((s) => !findings.some((f) => s.startsWith(`${f.code}:`)));
+  const flagged = findings.length + otherSignals.length;
+  const toDecide = waitsForReviewer(review) && !review.sample;
 
-  const toCheck = findings.length > 0 || result.fraud_signals.length > 0;
-  // With nothing for the left column, the claim and its evidence take the full width.
-  const columns = toCheck || clauses.length > 0 ? "lg:grid-cols-[3fr_2fr]" : "";
+  const guide = ruleGuide(review.rule);
+  const amount = evidences.find((e) => e.evidence_id === "ev-pdf-estimate-amount")?.attributes?.amount_eur;
+  const facts = [
+    ["Declared by claimant", claim ? formatEuros(claim.declared_amount_eur) : "Unknown"],
+    ["Repair estimate", typeof amount === "number" ? formatEuros(amount) : "Not received"],
+    ["System would pay", payable(result)],
+    ["Fraud risk", result.fraud_risk === "unknown" ? RISK.unknown : `${RISK[result.fraud_risk]} (${formatScore(result.fraud_score)})`],
+  ];
 
-  return (
-    <>
-      <div className="flex flex-wrap justify-between gap-2 text-sm">
-        <Link href="/reviews">Back to the queue</Link>
-        {next && next.result.claim_id !== result.claim_id && (
-          <Link href={`/reviews/${next.result.claim_id}`}>Next claim to review: {next.result.claim_id}</Link>
+  const overview = (
+    <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="min-w-0 space-y-4">
+        <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-line bg-line shadow-xs md:grid-cols-4">
+          {facts.map(([term, value]) => (
+            <div key={term} className="bg-paper px-4 py-3">
+              <dt className="text-sm text-soft">{term}</dt>
+              <dd className="text-lg font-semibold tabular-nums">{value}</dd>
+            </div>
+          ))}
+        </dl>
+
+        <div id="check" className="scroll-mt-16">
+          <Panel title={result.needs_human_review ? "Why this needs you" : "Why the system decided this"}>
+            <div className="-m-5 divide-y divide-line">
+              <div className="p-4">
+                <p className="break-words">
+                  <strong>System explanation:</strong> {result.explanation}
+                </p>
+                {result.citations.length > 0 && <div className="mt-2"><Refs ids={result.citations} /></div>}
+              </div>
+              {findings.length > 0 ? (
+                <ul className="divide-y divide-line">
+                  {findings.map((finding, index) => (
+                    <FindingRow key={`${finding.code}-${index}`} finding={finding} evidences={evidences} repeated={result.explanation.includes(finding.message)} />
+                  ))}
+                </ul>
+              ) : (
+                <div className="p-4">
+                  <h3 className="font-semibold">{guide?.title ?? headline(review)}</h3>
+                  {guide && <p className="mt-1">{guide.means}</p>}
+                  {guide && (
+                    <p className="mt-3 rounded-md bg-desk px-3 py-2">
+                      <strong>What to do:</strong> {guide.todo}
+                    </p>
+                  )}
+                </div>
+              )}
+              {otherSignals.map((signal) => (
+                <p key={signal} className="p-4 break-words">{signal}</p>
+              ))}
+              <p className="p-4 break-words">
+                <span className="text-soft">The claimant wrote:</span> {claim?.description ? `“${claim.description}”` : "nothing"}
+              </p>
+              {/* "needs_human_review" only repeats the route; the other states name a real problem. */}
+              {result.error_state && result.error_state !== "needs_human_review" && (
+                <p className="p-4 text-flag">Processing problem: {words(result.error_state)}.</p>
+              )}
+            </div>
+          </Panel>
+        </div>
+
+        <div id="photos" className="scroll-mt-16">
+          <Photos review={review} />
+        </div>
+        <div className="grid items-start gap-4 md:grid-cols-2">
+          <Amounts review={review} />
+          <Timeline review={review} />
+        </div>
+      </div>
+      <div className="scroll-mt-16 xl:sticky xl:top-16">
+        {result.needs_human_review ? (
+          <DecisionPanel review={review} problem={(await searchParams).problem} />
+        ) : (
+          <Panel title="Decision based on" note={result.confidence < 1 ? `Weakest record: ${formatPercent(result.confidence)}` : undefined}>
+            <Refs ids={result.citations} />
+          </Panel>
         )}
       </div>
+    </div>
+  );
 
-      <section aria-labelledby="decision" className="mt-3 bg-paper">
-        <div className={`px-4 py-4 sm:px-5 ${TONE[result.route]}`}>
-          <p className="flex flex-wrap items-center gap-x-3 text-sm">
-            <span translate="no" className="font-semibold">{result.claim_id}</span>
-            <RouteBadge route={result.route} />
-          </p>
-          <h1 id="decision" className="mt-1 text-2xl font-semibold sm:text-3xl">{headline(review)}</h1>
-        </div>
-        <div className="p-4 sm:p-5">
-          <p className="max-w-[70ch]">{result.explanation}</p>
-          {/* "needs_human_review" only repeats the route; the other states name a real problem. */}
-          {result.error_state && result.error_state !== "needs_human_review" && (
-            <p className="mt-2 text-flag">Processing problem: {words(result.error_state)}.</p>
-          )}
-          <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-line pt-3 sm:grid-cols-4">
-            {[
-              ["Coverage", COVERAGE[result.coverage_decision]],
-              ["Payable", payable(result)],
-              ["Declared", claim ? formatEuros(claim.declared_amount_eur) : "Unknown"],
-              ["Fraud risk", RISK[result.fraud_risk]],
-            ].map(([term, value]) => (
-              <div key={term}>
-                <dt className="text-sm text-soft">{term}</dt>
-                <dd className="text-lg font-semibold tabular-nums">{value}</dd>
-              </div>
+  const proof = (
+    <div className="space-y-4">
+      {clauses.length > 0 && (
+        <Panel title="Policy clauses cited">
+          <ul className="-m-5 divide-y divide-line">
+            {clauses.map((clause) => (
+              <li key={clause.clause_id} id={clause.clause_id} className="exhibit px-5 py-4">
+                <h3 className="font-semibold">
+                  <span translate="no">{clause.clause_id}</span> {clause.title}
+                </h3>
+                <blockquote className="mt-1 max-w-[70ch]">{clause.text}</blockquote>
+                <p className="mt-1 text-xs break-all text-soft" translate="no">{clause.source_ref}</p>
+              </li>
             ))}
-          </dl>
-          {result.citations.length > 0 && (
-            <>
-              <h2 className="mt-4 mb-1 text-sm text-soft">
-                Decision based on
-                {result.confidence < 1 && ` (weakest record: ${formatPercent(result.confidence)} confidence)`}
-              </h2>
-              <Refs ids={result.citations} />
-            </>
-          )}
+          </ul>
+        </Panel>
+      )}
+      <Panel title="Evidence" note={`${evidences.length} records read from the files`}>
+        <div className="-m-5">
+          <EvidenceList evidences={evidences} />
         </div>
+      </Panel>
+    </div>
+  );
+
+  const how = (
+    <div className="space-y-4">
+      {review.rule && <DecisionPath rule={review.rule} />}
+      <FraudMeter review={review} />
+      {result.citations.length > 0 && (
+        <Panel title="Records the decision cites" note={result.confidence < 1 ? `Weakest record: ${formatPercent(result.confidence)}` : undefined}>
+          <Refs ids={result.citations} />
+        </Panel>
+      )}
+    </div>
+  );
+
+  return (
+    <div>
+      <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-soft">
+        <nav aria-label="Breadcrumb">
+          <Link href="/reviews">Claims</Link> <span aria-hidden="true">/</span>{" "}
+          <span aria-current="page" translate="no">{result.claim_id}</span>
+        </nav>
+        <p className="flex items-center gap-3">
+          {waiting.length} waiting
+          {next && <Link href={`/reviews/${next.result.claim_id}`} className="font-medium">Next claim</Link>}
+        </p>
+      </div>
+
+      <section aria-labelledby="decision" className="mt-3 flex flex-wrap items-end justify-between gap-4">
+        <div className="min-w-0">
+          <h1 id="decision" className="text-xl font-semibold tracking-tight">{headline(review)}</h1>
+          <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-soft">
+            <RouteBadge route={result.route} />
+            <span>{toDecide ? "Awaiting your decision" : decision ? `Reviewer decision: ${COVERAGE[decision.coverage_decision].toLowerCase()}` : "Settled by the rules"}</span>
+            {claim && (
+              <span className="inline-block first-letter:uppercase">
+                {words(claim.incident_type)}, {formatDay(claim.incident_date)}, policy <span translate="no">{claim.policy_id}</span>
+              </span>
+            )}
+          </p>
+        </div>
+        {toDecide && (
+          <p className="flex flex-wrap items-center gap-2">
+            {flagged > 0 && <a href="#check" className={STEP}>Review {flagged === 1 ? "1 flag" : `${flagged} flags`}</a>}
+            <a href="#your-decision" className="rounded-md border border-primary bg-primary px-3.5 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 hover:no-underline">Record decision</a>
+          </p>
+        )}
       </section>
 
-      <DecisionPanel review={review} problem={(await searchParams).problem} />
+      <ClaimTabs
+        key={result.claim_id}
+        action={<Assistant claimId={result.claim_id} route={result.route} />}
+        tabs={[
+          { id: "review", label: "Review", content: overview },
+          { id: "proof", label: `Evidence (${evidences.length + clauses.length})`, content: proof },
+          { id: "how", label: "How decided", content: how },
+        ]}
+      />
 
-      <div className={`mt-6 grid items-start gap-6 ${columns}`}>
-        <div className="space-y-6 empty:hidden">
-          {toCheck && (
-            <section>
-              <h2 className="text-lg font-semibold">What to check</h2>
-              <ul className="mt-2 divide-y divide-line bg-paper">
-                {findings.map((finding, index) => (
-                  <FindingRow
-                    key={`${finding.code}-${index}`}
-                    finding={finding}
-                    evidences={evidences}
-                    repeated={result.explanation.includes(finding.message)}
-                  />
-                ))}
-                {otherSignals.map((signal) => (
-                  <li key={signal} className="p-4 break-words">{signal}</li>
-                ))}
-              </ul>
-              {result.fraud_signals.length > 0 && (
-                <p className="mt-2 text-sm text-soft">
-                  Fraud score {formatScore(result.fraud_score)} out of 1. A signal is a reason to look closer, not
-                  proof of fraud.
-                </p>
-              )}
-            </section>
-          )}
-
-          {clauses.length > 0 && (
-            <section>
-              <h2 className="text-lg font-semibold">Policy clauses</h2>
-              <ul className="mt-2 divide-y divide-line bg-paper">
-                {clauses.map((clause) => (
-                  <li key={clause.clause_id} id={clause.clause_id} className="exhibit p-4">
-                    <h3 className="font-semibold">
-                      <span translate="no">{clause.clause_id}</span> {clause.title}
-                    </h3>
-                    <blockquote className="mt-1 max-w-[70ch]">{clause.text}</blockquote>
-                    <p className="mt-1 text-xs break-all text-soft" translate="no">{clause.source_ref}</p>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-        </div>
-
-        <div className="space-y-6">
-          {claim && (
-            <section>
-              <h2 className="text-lg font-semibold">The claim</h2>
-              <div className="mt-2 bg-paper p-4">
-                <p className="text-sm text-soft">
-                  <span className="inline-block first-letter:uppercase">{words(claim.incident_type)}</span> on{" "}
-                  {formatDay(claim.incident_date)}, policy <span translate="no">{claim.policy_id}</span>
-                </p>
-                {claim.description && <blockquote className="mt-1 break-words">{claim.description}</blockquote>}
-              </div>
-            </section>
-          )}
-
-          <section>
-            <h2 className="mb-2 text-lg font-semibold">Evidence used</h2>
-            <EvidenceList evidences={used} />
-            {others.length > 0 && (
-              <details className="mt-2">
-                <summary className="cursor-pointer py-1 text-link">
-                  {others.length === 1 ? "1 other record" : `${others.length} other records`}
-                </summary>
-                <div className="mt-1"><EvidenceList evidences={others} /></div>
-              </details>
-            )}
-          </section>
-        </div>
-      </div>
-    </>
+    </div>
   );
 }

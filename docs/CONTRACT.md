@@ -13,6 +13,8 @@ It changes through a pull request with the version bumped and tests updated; tel
 
 Edit only your files. Need a change in the other's file? Ask, or open a pull request for the owner to review.
 
+On 2026-12-10 at about 20:40, with the deadline close, Aymane wrote the baselines for `specialists/document.py`, `specialists/damage.py`, `reasoning/` and `evaluation/`. `specialists/form.py` is Achraf's; Aymane then rewrote its record texts as sentences. Ownership above is unchanged.
+
 ## 2. Function signatures
 
 All paths are relative to `src/backend/`. Types come from `models.py`.

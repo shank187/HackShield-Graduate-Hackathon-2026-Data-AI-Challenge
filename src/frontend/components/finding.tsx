@@ -1,9 +1,10 @@
 import { Ref, Refs } from "@/components/evidence";
-import { evidenceLabel, evidenceValue, findingTitle } from "@/lib/describe";
+import { evidenceLabel, evidenceValue, findingGuide, findingTitle } from "@/lib/describe";
 import type { Evidence, Finding } from "@/lib/types";
 
 // A contradiction shows the two records that disagree, side by side.
 export function FindingRow({ finding, evidences, repeated }: { finding: Finding; evidences: Evidence[]; repeated: boolean }) {
+  const guide = findingGuide(finding.code);
   const records = finding.evidence_ids.flatMap((id) => evidences.find((e) => e.evidence_id === id) ?? []);
   const compare = finding.kind === "contradiction" && records.length === 2;
 
@@ -15,8 +16,9 @@ export function FindingRow({ finding, evidences, repeated }: { finding: Finding;
           {finding.affects_payment ? "Affects payment" : "Does not affect payment"}
         </p>
       )}
-      {/* The decision text above may already say this sentence. */}
+      {/* The system explanation above may already say this sentence. */}
       {!repeated && <p className="mt-1">{finding.message}</p>}
+      {guide && <p className="mt-1 text-soft">{guide.means}</p>}
       {compare ? (
         <dl className="mt-3 grid grid-cols-2 divide-x divide-line border-y border-line">
           {records.map((record) => (
@@ -31,6 +33,11 @@ export function FindingRow({ finding, evidences, repeated }: { finding: Finding;
         </dl>
       ) : (
         <div className="mt-2"><Refs ids={finding.evidence_ids} /></div>
+      )}
+      {guide && (
+        <p className="mt-3 rounded-md bg-desk px-3 py-2">
+          <strong>What to do:</strong> {guide.todo}
+        </p>
       )}
     </li>
   );

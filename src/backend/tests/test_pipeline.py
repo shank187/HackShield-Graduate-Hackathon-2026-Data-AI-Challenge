@@ -230,7 +230,15 @@ def test_the_policy_period_holds_even_if_the_checks_say_nothing(tmp_path, day, r
 def test_the_saved_review_holds_what_the_screen_shows(stand_ins):
     pipeline.run_claim(CLAIMS, "CLM-SYN-001")
     review = saved(stand_ins, "CLM-SYN-001", "review.json")
-    assert set(review) == {"claim", "result", "evidences", "findings", "clauses"}
+    assert set(review) == {
+        "claim",
+        "result",
+        "evidences",
+        "findings",
+        "clauses",
+        "rule",
+        "fraud_threshold",
+    }
     assert review["claim"]["declared_amount_eur"] == 1850
     assert [c["clause_id"] for c in review["clauses"]] == ["C-01", "C-05"]
     assert review["clauses"][0]["title"] == "Collision damage"

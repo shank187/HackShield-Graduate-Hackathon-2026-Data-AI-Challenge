@@ -5,7 +5,9 @@ Two kinds of visitor, two kinds of secret:
   Without a configured password the review endpoints stay closed;
 - a claimant gets an access code with the claim. Only its hash is stored.
 
-Sessions and rate limits live in memory: one server process, and a restart signs reviewers out.
+Rate limits live in memory (one server process). Sessions are also written to the runs folder, so a
+restart does not sign reviewers out. The file holds no token: each key is an HMAC of the token with
+the password, so changing the password ends every session.
 """
 
 from __future__ import annotations
@@ -20,10 +22,13 @@ import time
 from collections import deque
 from pathlib import Path
 
+import settings
+
 SESSION_SECONDS = 8 * 3600
 MIN_PASSWORD_LENGTH = 12
 _CODE_FILE = "access.json"
-_sessions: dict[str, float] = {}  # hash of the session token -> when it ends
+_SESSION_FILE = "sessions.json"
+_sessions_lock = threading.Lock()
 
 
 class Limit:
@@ -70,22 +75,45 @@ def password_matches(given: str) -> bool:
     return expected is not None and hmac.compare_digest(_hash(given), _hash(expected))
 
 
+def _key(token: str) -> str:
+    password = (reviewer_password() or "").encode("utf-8", "surrogatepass")
+    return hmac.new(password, token.encode("utf-8", "surrogatepass"), hashlib.sha256).hexdigest()
+
+
+def _read_sessions() -> dict[str, float]:
+    """key -> when it ends (seconds since 1970). An unreadable file means nobody is signed in."""
+    try:
+        saved = json.loads((settings.RUNS_DIR / _SESSION_FILE).read_text("utf-8"))
+        return {key: float(ends) for key, ends in saved.items() if float(ends) > time.time()}
+    except (OSError, ValueError, TypeError, AttributeError):
+        return {}
+
+
+def _write_sessions(sessions: dict[str, float]) -> None:
+    settings.RUNS_DIR.mkdir(parents=True, exist_ok=True)
+    draft = settings.RUNS_DIR / f"{_SESSION_FILE}.tmp"
+    descriptor = os.open(draft, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(descriptor, "w", encoding="utf-8") as file:
+        json.dump(sessions, file)
+    os.replace(draft, settings.RUNS_DIR / _SESSION_FILE)
+
+
 def open_session() -> str:
-    now = time.monotonic()
-    for key, ends in list(_sessions.items()):
-        if ends <= now:
-            _sessions.pop(key, None)
     token = secrets.token_urlsafe(32)
-    _sessions[_hash(token).hex()] = now + SESSION_SECONDS
+    with _sessions_lock:
+        _write_sessions(_read_sessions() | {_key(token): time.time() + SESSION_SECONDS})
     return token
 
 
 def session_is_open(token: str) -> bool:
-    return _sessions.get(_hash(token).hex(), 0.0) > time.monotonic()
+    return _read_sessions().get(_key(token), 0.0) > time.time()
 
 
 def close_session(token: str) -> None:
-    _sessions.pop(_hash(token).hex(), None)
+    with _sessions_lock:
+        sessions = _read_sessions()
+        sessions.pop(_key(token), None)
+        _write_sessions(sessions)
 
 
 def new_claim_code(folder: Path) -> str:

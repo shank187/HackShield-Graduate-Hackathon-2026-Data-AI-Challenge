@@ -29,6 +29,15 @@ gh pr create -R shank187/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge --
 
 The other person reviews, then squash-merges and deletes the branch. Keep pull requests small: merge every 1-2 hours.
 
+## Before merging a change to readers, rules or reasoning
+
+```bash
+make check
+cd src/backend && uv run python -m evaluation.harness   # rewrites results/metrics.json
+```
+
+All official and perturbed cases must still match. A model is added only under the rules in `ROADMAP.md`.
+
 ## No conflicts
 
 - One owner per file (`CONTRACT.md` section 1). Write code the way `PATTERNS.md` shows.

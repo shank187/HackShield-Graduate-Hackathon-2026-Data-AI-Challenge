@@ -96,7 +96,7 @@ The API is the only place that grants access; hiding a page in the frontend prot
 | Hostile uploads | type read from the bytes, 5 MB each, whole request limited, server-chosen names, uploads never served back |
 | Leaking through errors | errors name the field and reason, never the value or a server path |
 
-**Limits, to state in the report:** one shared reviewer password and no user accounts, so a decision is not tied to a person; claimants have no accounts and can file on any fictional policy; sessions and rate limits are in memory (one server, reset on restart); the sign-in and submission limits are shared, so a flood from one visitor delays everyone; plain HTTP on localhost only, a real deployment needs HTTPS, and the Secure cookies were tried in Chrome only; no script-source Content Security Policy.
+**Limits, to state in the report:** one shared reviewer password and no user accounts, so a decision is not tied to a person; claimants have no accounts and can file on any fictional policy; rate limits are in memory (one server, reset on restart) and sessions are kept in a file in the runs folder for 8 hours; the sign-in and submission limits are shared, so a flood from one visitor delays everyone; plain HTTP on localhost only, a real deployment needs HTTPS, and the Secure cookies were tried in Chrome only; no script-source Content Security Policy.
 
 ## 6. Failures
 

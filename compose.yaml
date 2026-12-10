@@ -52,6 +52,9 @@ services:
       DATABASE_URL: postgresql://${POSTGRES_USER:-vericlaim}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/${POSTGRES_DB:-vericlaim}
       # Reviewer sign-in. Empty or shorter than 12 characters: the review pages stay closed.
       REVIEWER_PASSWORD: ${REVIEWER_PASSWORD:-}
+      # Optional local model for the reviewer's assistant. Empty: answers are quoted records only.
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_MODEL: ${LLM_MODEL:-}
       # No .pyc files in the mounted source folder.
       PYTHONDONTWRITEBYTECODE: "1"
     ports:

@@ -29,8 +29,8 @@ export const payable = (result: Result) =>
 export function RouteBadge({ route }: { route: Route }) {
   const { label, Icon } = ROUTES[route];
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded px-2 py-0.5 text-sm font-medium whitespace-nowrap ${TONE[route]}`}>
-      <Icon aria-hidden="true" className="size-4" />
+    <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${TONE[route]}`}>
+      <Icon aria-hidden="true" className="size-3.5" />
       {label}
     </span>
   );

@@ -3,55 +3,39 @@
 Submit at **22:00**; the deadline is 00:00. Times below are proposals until both of us agree.
 Ownership and function signatures: `CONTRACT.md` (this file does not change them).
 
-## Tasks
+## Done
 
-A box is ticked when the work is merged into `BRANCH_Leetdata`. Tick your own in the same pull request.
+- [x] Intake, evidence store, decision rules, citation validator, result builder, pipeline (Aymane)
+- [x] API, claimant and reviewer pages, command line (Aymane)
+- [x] Form reader (Achraf, from `feat/specialists`)
+- [x] Estimate and photo readers, consistency, fraud score, policy clauses, evaluation (baselines written by Aymane at about 20:40; Achraf can review and take them over)
+- [x] The 4 official cases and 10 perturbed cases run end to end; `results/metrics.json`, `results/example-decision.json`
+- [x] PDF report: `docs/VeriClaim-Report.pdf` (numbers match `results/metrics.json`)
 
-### Aymane
+## Left, in this order
 
-- [x] Repository setup, team contract, system design, Docker setup, CI
-- [x] Intake: read and validate claims (`intake/validate.py`)
-- [x] Evidence store (`store.py`)
-- [x] Decision rules (`adjudication/adjudicator.py`)
-- [x] Citation validator (`adjudication/validator.py`)
-- [x] Reviewer screen on sample data (`src/frontend/`)
-- [x] Final result builder (`adjudication/decision.py`)
-- [x] Pipeline (`pipeline.py`)
-- [ ] Command line (`cli.py`)
-- [x] API (`main.py`)
-- [x] Client submit page
-- [x] Reviewer screen on real data
-- [ ] README, `results/example-decision.json`, PDF layout
+| By | Task | Done when |
+| --- | --- | --- |
+| 21:30 | Review and merge the chain into `BRANCH_Leetdata` | CI green; one claim sent from the web page |
+| 22:00 | Submit: final read of README and PR #6 | `BRANCH_Leetdata` holds everything |
+| after 22:00 | Demo rehearsal (5 to 8 minutes), answers to the 5 questions in `SUBMISSION.md` | one dry run |
+| before 00:00, only if all above is done | Optional models, below | cases still match with the flag on and off |
 
-### Achraf
+## Optional models (from the organizers' project sheet; they "can" be used)
 
-- [ ] Form extractor (`specialists/form.py`)
-- [ ] Estimate extractor (`specialists/document.py`)
-- [ ] Photo extractor (`specialists/damage.py`)
-- [ ] Consistency checks (`reasoning/consistency.py`)
-- [ ] Fraud score (`reasoning/fraud.py`)
-- [ ] Policy clauses (`reasoning/policy.py`)
-- [ ] Evaluation and new test cases (`evaluation/harness.py`)
-
-### Both
-
-- [ ] The 4 official cases and 1 perturbed case run end to end
-- [ ] Report sections
-- [ ] Demo rehearsal
-
-## Checkpoints
-
-| By | Aymane | Achraf | Done when |
+| Order | Model | Adds | Note |
 | --- | --- | --- | --- |
-| 13:15 | send the contract | read `CONTRACT.md`, say what must change | both agree |
-| 15:00 | `adjudication/decision.py`, `pipeline.py` (tested with stand-in extractors) | `specialists/form.py`, `document.py`, `damage.py` + tests | extractors reproduce the ids in `tests/fixtures/syn_001_store.json` |
-| 17:00 | `cli.py`, API (`/api/claims`, `/api/reviews`) | `reasoning/consistency.py`, `fraud.py`, `policy.py` + tests | each function returns what section 2 says |
-| 18:00 | integrate | fix what integration finds | the 4 official cases and 1 perturbed case pass |
-| 19:30 | client submit page, reviewer screen on real data | `evaluation/harness.py`, cases not used for tuning | `results/metrics.json` exists |
-| 21:00 | README, `results/example-decision.json`, PDF layout | own report section | every number comes from a real run |
-| 22:00 | final checks | demo rehearsal (5 to 8 minutes) | `BRANCH_Leetdata` holds everything |
+| 1 | YOLO-World | second opinion on a photo, shown to the reviewer | needs PyTorch (gigabytes); Ultralytics is AGPL-3.0 |
+| 2 | `facebook/bart-large-mnli` | zero-shot check of the domain and incident type | about 1.6 GB |
+| 3 | SAM | outline of the damaged area | after 1 |
+| 4 | `BAAI/bge-large-en-v1.5`, `bge-reranker-v2-m3` | better clause search | little gain on 5 clauses |
+| 5 | Whisper | audio statement | the dataset has no audio |
 
-If the 15:00 files are not pushed, we decide together who writes simple versions.
+`rank_bm25` from the same list is already used. Rules for any model:
+
+- optional dependency group and an environment flag, off by default; the project runs without it;
+- its output goes in the `attributes` of an existing record, never a new record, and never changes a decision;
+- measured before it is claimed. Sizes above are approximate.
 
 ## Shared
 

@@ -1,0 +1,104 @@
+"""The reviewer's assistant: it quotes the claim's records, cites only what exists, and abstains."""
+
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+
+import pytest
+
+import pipeline
+from adjudication.adjudicator import RULES
+from output.assistant import answer, grounded
+from settings import CLAIMS_FILE
+
+
+@pytest.fixture
+def review(tmp_path, monkeypatch):
+    monkeypatch.setattr(pipeline, "RUNS_DIR", tmp_path)
+    pipeline.run_claim(CLAIMS_FILE, "CLM-SYN-003")
+    return json.loads((tmp_path / "CLM-SYN-003" / "review.json").read_text("utf-8"))
+
+
+@pytest.mark.parametrize(
+    ("question", "topic"),
+    [
+        ("Why was this sent to fraud review?", "why"),
+        ("How much is payable?", "amount"),
+        ("What is missing?", "missing"),
+        ("Explain the fraud score", "fraud"),
+        ("What should I check?", "check"),
+        ("Which clause applies?", "clause"),
+        ("What does the photo show?", "photo"),
+        ("Pourquoi ?", "why"),
+        # the starter buttons of the screen
+        ("Why fraud review?", "why"),
+        ("Which records disagree?", "fraud"),
+        ("Why does a person have to decide?", "why"),
+        ("Why was it decided automatically?", "why"),
+    ],
+)
+def test_every_citation_exists(review, question, topic):
+    reply = answer(review, question)
+    known = {e["evidence_id"] for e in review["evidences"]}
+    known |= {c["clause_id"] for c in review["clauses"]}
+    assert reply["topic"] == topic
+    assert reply["parts"]
+    assert all(set(part["citations"]) <= known and part["text"] for part in reply["parts"])
+
+
+def test_it_does_not_guess(review):
+    reply = answer(review, "capital of Peru zzz")
+    assert reply["parts"][0]["citations"] == []
+    assert "do not answer" in reply["parts"][0]["text"]
+
+
+def test_the_fraud_answer_never_claims_proof(review):
+    text = " ".join(part["text"] for part in answer(review, "is it fraud?")["parts"])
+    assert "not proof of fraud" in text
+
+
+def test_the_review_says_which_rule_decided(review):
+    assert review["rule"] == "contradiction"
+    assert review["fraud_threshold"] == 0.4
+
+
+@pytest.mark.parametrize(
+    ("number", "rule"), [(1, "covered"), (2, "incomplete"), (3, "contradiction"), (4, "excluded")]
+)
+def test_each_official_case_names_its_rule(tmp_path, monkeypatch, number, rule):
+    monkeypatch.setattr(pipeline, "RUNS_DIR", tmp_path)
+    claim_id = f"CLM-SYN-00{number}"
+    pipeline.run_claim(CLAIMS_FILE, claim_id)
+    assert json.loads((tmp_path / claim_id / "review.json").read_text("utf-8"))["rule"] == rule
+
+
+@pytest.mark.parametrize(
+    ("text", "accepted"),
+    [
+        ("The estimate is 1850 EUR [ev-a].", True),
+        ("The estimate is 1,850 EUR [ev-a].", True),
+        ("The estimate is 2500 EUR [ev-a].", False),  # a number no record holds
+        ("The estimate is 1850 EUR [ev-invented].", False),
+        ("The estimate is 1850 EUR.", False),  # no citation
+    ],
+)
+def test_a_model_summary_must_be_grounded(text, accepted):
+    assert grounded(text, "- The repair estimate is 1850 EUR. [ev-a]", {"ev-a"}) is accepted
+
+
+def test_a_model_that_fails_leaves_the_records(review, monkeypatch):
+    monkeypatch.setenv("LLM_BASE_URL", "http://127.0.0.1:9")
+    monkeypatch.setenv("LLM_MODEL", "none")
+    reply = answer(review, "Why this route?")
+    assert reply["summary"] is None and reply["parts"]
+
+
+def test_the_screen_lists_the_rules_the_adjudicator_runs():
+    """components/review/decision-path.tsx repeats the rule names; keep the two together."""
+    screen = Path(__file__).parents[2] / "frontend/components/review/decision-path.tsx"
+    if not screen.is_file():
+        pytest.skip("the frontend is not next to the backend here")
+    listed = re.findall(r'^  \["(\w+)",', screen.read_text("utf-8"), re.MULTILINE)
+    assert listed == [rule.__name__.removeprefix("_") for rule in RULES]

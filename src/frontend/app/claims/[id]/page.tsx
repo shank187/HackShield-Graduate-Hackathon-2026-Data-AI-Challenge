@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Live } from "@/components/live";
 import { CLAIM_ID, claimCode } from "@/lib/claim-access";
 import { backendUrl, type ClaimStatus } from "@/lib/claims";
 import { formatEuros } from "@/lib/format";
@@ -36,6 +37,8 @@ export default async function Claim({ params }: Props) {
   ];
   return (
     <div className="max-w-2xl">
+      {/* The page changes by itself when a claim handler records a decision. */}
+      {claim.status === "under_review" && <Live />}
       <h1 className="text-2xl font-semibold">{headline(claim)}</h1>
       <p className="mt-1 text-soft">
         Reference <span translate="no">{claim.claim_id}</span>

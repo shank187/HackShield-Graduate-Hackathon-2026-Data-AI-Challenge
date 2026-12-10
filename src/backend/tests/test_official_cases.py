@@ -1,4 +1,4 @@
-"""Acceptance test: the four official cases. Remove the xfail mark once every step exists."""
+"""Acceptance test: the four official cases."""
 
 from __future__ import annotations
 
@@ -9,9 +9,6 @@ import pytest
 from pipeline import run_claim
 
 
-@pytest.mark.xfail(
-    raises=NotImplementedError, strict=True, reason="extractors and reasoning steps not built yet"
-)
 @pytest.mark.parametrize("case", range(4))
 def test_official_case(repo_root, case):
     folder = repo_root / "data" / "synthetic-dataset"

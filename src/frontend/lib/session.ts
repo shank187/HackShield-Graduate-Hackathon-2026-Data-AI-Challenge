@@ -18,7 +18,7 @@ export async function reviewerFetch(path: string, init: RequestInit = {}): Promi
     ...init,
     headers: { ...init.headers, Authorization: `Bearer ${token}` },
     cache: "no-store",
-    signal: AbortSignal.timeout(10_000),
+    signal: init.signal ?? AbortSignal.timeout(10_000),
   });
   if (response.status === 401) redirect("/login?problem=401-session");
   return response;

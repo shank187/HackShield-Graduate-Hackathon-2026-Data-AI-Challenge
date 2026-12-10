@@ -20,7 +20,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from adjudication.adjudicator import adjudicate
+from adjudication.adjudicator import adjudicate, deciding_rule
 from adjudication.decision import build_result
 from adjudication.validator import validate_decision
 from errors import CitationInvalid, InvalidInput
@@ -45,7 +45,7 @@ from reasoning.consistency import run_checks, summarize
 from reasoning.fraud import score_fraud
 from reasoning.policy import retrieve_clauses
 from settings import CONTRACT_FILE, RUNS_DIR
-from specialists.damage import extract_damage
+from specialists.damage import extract_damage, preview_png
 from specialists.document import extract_document
 from specialists.form import extract_form
 from store import build_store
@@ -91,6 +91,7 @@ def run_claim(source: Path, claim_id: str) -> Result:
     store = _empty_store(claim_id)
     findings: list[Finding] = []
     claim: Claim | None = None
+    rule: str | None = None
     try:
         claim = trace.run("intake", load_claim, source, claim_id)
     except Exception as error:
@@ -112,6 +113,7 @@ def run_claim(source: Path, claim_id: str) -> Result:
                 "decide", adjudicate, store, classification, findings, clauses, store.fraud
             )
             trace.run("citations", validate_decision, decision, store, CONTRACT_FILE)
+            rule = deciding_rule(store, classification, findings, clauses, store.fraud)
         except NotImplementedError:
             raise
         except CitationInvalid as error:
@@ -125,7 +127,7 @@ def run_claim(source: Path, claim_id: str) -> Result:
                 "needs_human_review",
             )
     result = trace.run("result", build_result, store, findings, decision)
-    _save(claim_id, claim, store, findings, result, trace)
+    _save(claim_id, claim, store, findings, result, trace, rule)
     return result
 
 
@@ -198,7 +200,10 @@ def _checked(extractor: Callable[[Any], list[Evidence]], argument: Any) -> list[
 def _clauses(store: EvidenceStore, findings: list[Finding], trace: _Trace) -> list[ClauseHit]:
     """Supporting text only: the rules name their own clauses, so a failure does not block."""
     try:
-        return trace.run("clauses", retrieve_clauses, store, findings, CONTRACT_FILE)
+        hits = trace.run("clauses", retrieve_clauses, store, findings, CONTRACT_FILE)
+        found = ", ".join(f"{hit.clause_id} ({hit.source})" for hit in hits)
+        trace.events[-1]["detail"] = found
+        return hits
     except NotImplementedError:
         raise
     except Exception:
@@ -231,6 +236,16 @@ def _to_a_person(explanation: str, state: ErrorState) -> Decision:
     )
 
 
+def _save_previews(claim: Claim | None, folder: Path) -> None:
+    """A PNG of each picture, so the browser never renders an uploaded file itself."""
+    for attachment in claim.attachments if claim else []:
+        if attachment.problem or attachment.detected_type not in _IMAGE_KINDS:
+            continue
+        if (png := preview_png(attachment.path)) is not None:
+            folder.mkdir(exist_ok=True)
+            (folder / f"{attachment.path.stem}.png").write_bytes(png)
+
+
 def _save(
     claim_id: str,
     claim: Claim | None,
@@ -238,6 +253,7 @@ def _save(
     findings: list[Finding],
     result: Result,
     trace: _Trace,
+    rule: str | None,
 ) -> None:
     """Write the run's records. A claim id that could leave runs/ is never used as a folder."""
     if not re.fullmatch(r"[A-Za-z0-9-]+", claim_id):
@@ -247,7 +263,7 @@ def _save(
         records = {
             "evidence-store.json": store.to_schema_dict(),
             "result.json": result.model_dump(mode="json"),
-            "review.json": build_review(claim, store, findings, result, CONTRACT_FILE),
+            "review.json": build_review(claim, store, findings, result, CONTRACT_FILE, rule),
         }
         folder.mkdir(parents=True, exist_ok=True)
         for name, content in records.items():
@@ -255,5 +271,6 @@ def _save(
             (folder / name).write_text(text + "\n", "utf-8")
         lines = "".join(json.dumps(event, ensure_ascii=False) + "\n" for event in trace.events)
         (folder / "trace.jsonl").write_text(lines, "utf-8")
+        _save_previews(claim, folder / "previews")
     except OSError as error:  # the decision still stands; losing the log must not lose it
         print(f"could not save the records of {claim_id}: {error.strerror}", file=sys.stderr)

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib
 import json
 
 import pytest
@@ -169,6 +170,8 @@ REVIEW_CALLS = [
     ("GET", "/api/reviews"),
     ("GET", "/api/reviews/CLM-SYN-001"),
     ("POST", "/api/reviews/CLM-SYN-001/decision"),
+    ("POST", "/api/reviews/CLM-SYN-001/ask"),
+    ("GET", "/api/reviews/CLM-SYN-001/preview/{name}"),
     ("DELETE", "/api/session"),
 ]
 
@@ -198,6 +201,16 @@ def test_a_session_ends_at_sign_out(runs):
     headers = reviewer()
     assert client.get("/api/reviews", headers=headers).status_code == 200
     assert client.delete("/api/session", headers=headers).status_code == 204
+    assert client.get("/api/reviews", headers=headers).status_code == 401
+
+
+def test_a_session_survives_a_restart_but_not_a_new_password(runs, monkeypatch):
+    headers = reviewer()
+    importlib.reload(access)  # what a server restart does to the module
+    assert client.get("/api/reviews", headers=headers).status_code == 200
+    token = headers["Authorization"].removeprefix("Bearer ")
+    assert token not in (runs / "sessions.json").read_text("utf-8")
+    monkeypatch.setenv("REVIEWER_PASSWORD", "another-long-password")
     assert client.get("/api/reviews", headers=headers).status_code == 401
 
 

@@ -343,3 +343,15 @@ def adjudicate(
     _check_support(store, findings, fraud)
     ctx = RuleContext(store, classification, findings, clauses, fraud)
     return next(decision for rule in RULES if (decision := rule(ctx)) is not None)
+
+
+def deciding_rule(
+    store: EvidenceStore,
+    classification: Classification,
+    findings: list[Finding],
+    clauses: list[ClauseHit],
+    fraud: Fraud,
+) -> str:
+    """The name of the rule that `adjudicate` answered with, for the reviewer screen."""
+    ctx = RuleContext(store, classification, findings, clauses, fraud)
+    return next(rule.__name__.removeprefix("_") for rule in RULES if rule(ctx) is not None)

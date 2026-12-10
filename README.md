@@ -1,6 +1,32 @@
 # VeriClaim - team Leetdata
 
-Auto-claim triage prototype with a blind adjudicator. **Status: project skeleton; the claim pipeline is not built yet.** Fictional data, not a real insurance decision.
+Auto-claim triage prototype with a blind adjudicator. A claim goes from form, photo and repair estimate to a cited decision, a fraud score and a route to a person when in doubt. Fictional data, not a real insurance decision.
+
+## Results
+
+| | Official cases (4, used for development) | Perturbed cases (10, written by us) |
+| --- | --- | --- |
+| Coverage, route and fraud risk as expected | 4/4 | 10/10 |
+| Decisions without a valid citation | 0 | 0 |
+| Sent to a person | 2/4 | 10/10 |
+
+Mean time per claim is under 0.1 s on one laptop, with no paid API. **There is no held-out set, so these numbers show that the rules behave as intended, not how well the system does on new claims.** Details: [results/metrics.json](results/metrics.json), [example decision](results/example-decision.json), [report (PDF)](docs/VeriClaim-Report.pdf).
+
+## Limits
+
+- The photo reader marks red areas on the synthetic drawings. It is not a damage detector: a PNG or JPEG never leads to an automatic payment.
+- The estimate reader needs the labelled lines of the sample estimate (text or PDF).
+- Whether the damaged area matches the description is not checked.
+- Damage is not located on real photos. A trial of YOLO-World (an organizer-listed model) on 4 openly licensed photos gave confidences of 0.15 or less and boxes covering large parts of the car, so it is not used. This was a look at 4 photos, not an evaluation.
+- The decision uses fixed rules; no language model is involved. Confidence values are fixed, not calibrated.
+
+## Run the claims
+
+```bash
+cd src/backend
+uv run python cli.py --all                 # the 4 official cases; records go to runs/
+uv run python -m evaluation.harness        # rewrites results/metrics.json
+```
 
 ## Install and run
 
@@ -14,7 +40,7 @@ cp .env.example .env       # set POSTGRES_PASSWORD (letters and digits) and
 make up                    # http://127.0.0.1:3000, API on :8000/health
 ```
 
-Claimants use "Send a claim" and "Follow a claim"; reviewers sign in with `REVIEWER_PASSWORD`. Sending a claim answers "not available yet" until the extractors are built.
+Claimants use "Send a claim" and "Follow a claim"; reviewers sign in with `REVIEWER_PASSWORD`. The review screens show the deciding rule, dates, amounts and pictures for each claim, and answer questions by quoting the claim's saved records with their sources. This is retrieval, with no language model by default; an optional local one (`LLM_BASE_URL` and `LLM_MODEL`, an Ollama server) can reword an answer, and it is off and not evaluated.
 
 Without `make`:
 

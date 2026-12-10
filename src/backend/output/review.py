@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from models import Claim, EvidenceStore, Finding, Result
+from settings import load_fraud_config
 
 _CLAUSE_HEADING = re.compile(r"^## Clause (C-[0-9]+) - (.+)$")
 
@@ -20,6 +21,7 @@ def build_review(
     findings: list[Finding],
     result: Result,
     contract: Path,
+    rule: str | None = None,
 ) -> dict[str, Any]:
     """`claim` is None when the claim could not be read. Attachment paths are left out."""
     summary = None
@@ -37,6 +39,8 @@ def build_review(
         "evidences": store.to_schema_dict()["evidences"],
         "findings": [f.model_dump(mode="json") for f in findings],
         "clauses": cited_clauses(result.citations, contract),
+        "rule": rule,
+        "fraud_threshold": load_fraud_config().review_threshold,
     }
 
 

@@ -14,18 +14,20 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import re
 import shutil
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends, FastAPI, File, Form, Header, HTTPException, UploadFile
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 import access
 import records
 import settings
 from intake.validate import MAX_ATTACHMENT_BYTES
+from output import assistant
 from output.claimant import claimant_view
 from pipeline import run_claim
 from uploads import (
@@ -217,6 +219,28 @@ def reviews() -> list[dict[str, Any]]:
 @review_api.get("/{claim_id}")
 def review(claim_id: str) -> dict[str, Any]:
     return records.load_review(_folder(claim_id))
+
+
+class Question(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    question: str = Field(min_length=1, max_length=300)
+
+
+@review_api.post("/{claim_id}/ask")
+def ask(claim_id: str, body: Question) -> dict[str, Any]:
+    """Answer from this claim's saved records only. Nothing is changed."""
+    return assistant.answer(records.load_review(_folder(claim_id)), body.question)
+
+
+@review_api.get("/{claim_id}/preview/{name}")
+def preview(claim_id: str, name: str) -> FileResponse:
+    """The PNG the pipeline made of a picture; the uploaded file itself is never served."""
+    if not re.fullmatch(r"[A-Za-z0-9_-]+", name):
+        raise HTTPException(404)
+    path = _folder(claim_id) / "previews" / f"{name}.png"
+    if not path.is_file():
+        raise HTTPException(404)
+    return FileResponse(path, media_type="image/png", headers={"X-Content-Type-Options": "nosniff"})
 
 
 @review_api.post("/{claim_id}/decision", status_code=201)

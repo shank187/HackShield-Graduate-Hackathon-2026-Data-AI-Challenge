@@ -1,5 +1,5 @@
 import { recordDecision } from "@/app/reviews/actions";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/submit-button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { COVERAGE } from "@/components/status";
@@ -15,8 +15,8 @@ export function DecisionPanel({ review, problem }: { review: Review; problem?: s
   const { result, reviewer_decision: decision, sample } = review;
   if (!result.needs_human_review) return null;
   return (
-    <section aria-labelledby="your-decision" className="mt-6 bg-paper p-4 sm:p-5">
-      <h2 id="your-decision" className="text-lg font-semibold">
+    <section aria-labelledby="your-decision" className="rounded-lg border border-line border-t-2 border-t-primary bg-paper p-5 shadow-sm">
+      <h2 id="your-decision" className="font-semibold">
         {decision ? "Reviewer decision" : "Your decision"}
       </h2>
       {problem && Object.hasOwn(PROBLEMS, problem) && (
@@ -58,9 +58,7 @@ export function DecisionPanel({ review, problem }: { review: Review; problem?: s
             </label>
             <Textarea id="note" name="note" required maxLength={2000} rows={3} />
           </div>
-          <Button type="submit" size="lg" className="h-11 px-5 text-base">
-            Record decision
-          </Button>
+          <SubmitButton />
           <p className="text-sm text-soft">A decision cannot be changed after it is recorded.</p>
         </form>
       )}
