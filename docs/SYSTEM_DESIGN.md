@@ -63,18 +63,40 @@ Rules 11, 5, 6 and 3 give the expected results for CLM-SYN-001 to 004 (tested on
 
 **Fraud values:** estimate dated before the incident 0.5; declared amount more than 10% from the estimate 0.4; review threshold 0.4; sum capped at 1.
 
-## 5. API
+## 5. Web access and API
 
-| Method | Path | Purpose |
-| --- | --- | --- |
-| GET | `/health` | exists today |
-| POST | `/api/claims` | submit and run a claim |
-| GET | `/api/claims/{id}` | claimant view, no fraud details |
-| GET | `/api/reviews` | review queues |
-| GET | `/api/reviews/{id}` | evidence, signals, citations |
-| POST | `/api/reviews/{id}/decision` | reviewer decision (cut first if late) |
+The project sheet asks for a claimant portal (send a claim, follow its status) and a reviewer portal (queue and decision).
 
-No real login: a demo role selector, stated as a limit.
+```
+browser ──> Next.js server ──> FastAPI (127.0.0.1 only) ──> runs/<claim_id>/
+            keeps the secrets in HttpOnly cookies    checks them on every call
+```
+
+The API is the only place that grants access; hiding a page in the frontend protects nothing.
+
+| Method | Path | Who | Purpose |
+| --- | --- | --- | --- |
+| GET | `/health`, `/api/policies` | anyone | liveness, fictional policy list |
+| POST | `/api/claims` | anyone, rate limited | submit and run a claim; returns its access code once |
+| GET | `/api/claims/{id}` | holder of that claim's code | claimant view, no fraud details |
+| POST, DELETE | `/api/session` | reviewer password | sign in, sign out |
+| GET | `/api/reviews`, `/api/reviews/{id}` | reviewer session | evidence, signals, citations |
+| POST | `/api/reviews/{id}/decision` | reviewer session | decide a routed claim, once |
+
+**Claim states:** sent → decided automatically, or under review → decided by a reviewer. The pipeline's records are never rewritten: the reviewer's decision is a separate file with its time and note, and the claimant never sees the note. Human review and fraud review look the same to the claimant.
+
+| Threat | Control |
+| --- | --- |
+| Reading someone else's claim | 128-bit code per claim, only its hash stored; a wrong code answers like an unknown claim |
+| Reaching review data without signing in | every review route requires the session, checked by the API; unknown or expired sessions are refused |
+| No password configured | review access stays closed (12 characters minimum) |
+| Guessing the password | 5 attempts per 5 minutes |
+| Stealing a cookie with page scripts | HttpOnly, Secure cookies; the reviewer cookie is SameSite=Strict (the claimant's own page does show their access code) |
+| Another site posting for the user | SameSite cookies and an origin check |
+| Hostile uploads | type read from the bytes, 5 MB each, whole request limited, server-chosen names, uploads never served back |
+| Leaking through errors | errors name the field and reason, never the value or a server path |
+
+**Limits, to state in the report:** one shared reviewer password and no user accounts, so a decision is not tied to a person; claimants have no accounts and can file on any fictional policy; sessions and rate limits are in memory (one server, reset on restart); the sign-in and submission limits are shared, so a flood from one visitor delays everyone; plain HTTP on localhost only, a real deployment needs HTTPS, and the Secure cookies were tried in Chrome only; no script-source Content Security Policy.
 
 ## 6. Failures
 

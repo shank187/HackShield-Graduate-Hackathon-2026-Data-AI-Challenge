@@ -1,7 +1,8 @@
 # VeriClaim local stack: database, backend (FastAPI) and frontend (Next.js), in development mode:
 # the source folders are mounted into the containers, so a saved change shows up without a rebuild
 # (the API restarts itself; the frontend hot-reloads). Quick start:
-#   cp .env.example .env                   then set POSTGRES_PASSWORD in .env (letters and digits)
+#   cp .env.example .env                   then set POSTGRES_PASSWORD (letters and digits) and
+#                                          REVIEWER_PASSWORD (12 characters or more) in .env
 #   docker compose up -d --build --wait    start all three; the first build downloads images
 #   open http://127.0.0.1:3000             frontend; the API answers on http://127.0.0.1:8000/health
 #   docker compose run --rm --no-deps backend pytest -q    backend tests, on the mounted source
@@ -49,6 +50,8 @@ services:
     environment:
       # Set for the web records code; nothing reads it yet.
       DATABASE_URL: postgresql://${POSTGRES_USER:-vericlaim}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/${POSTGRES_DB:-vericlaim}
+      # Reviewer sign-in. Empty or shorter than 12 characters: the review pages stay closed.
+      REVIEWER_PASSWORD: ${REVIEWER_PASSWORD:-}
       # No .pyc files in the mounted source folder.
       PYTHONDONTWRITEBYTECODE: "1"
     ports:
