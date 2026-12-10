@@ -7,19 +7,29 @@ The starter ships two claim shapes; both become one `Claim`:
   * one object, as in data/sample-claim/claim.json (policy embedded).
 
 Pattern (input boundary): map every field by name, and turn any problem with the input into
-`errors.InvalidInput` with a message a reviewer can read.
+`errors.InvalidInput` with a message a reviewer can read. A single unusable file does not reject
+the claim: it is kept with `Attachment.problem` set.
 """
 
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 from typing import Any
 
 from pydantic import ValidationError
 
 from errors import InvalidInput
-from models import Attachment, Category, Claim, Classification, Incident, Policy
+from models import (
+    Attachment,
+    Category,
+    Claim,
+    Classification,
+    ErrorState,
+    Incident,
+    Policy,
+)
 from settings import DATA_DIR, POLICIES_FILE
 
 MAX_ATTACHMENT_BYTES = 5 * 1024 * 1024
@@ -28,8 +38,15 @@ _CATEGORY_BY_TYPE: dict[str, Category] = {
     "collision": "collision_damage",
     "mechanical_failure": "mechanical",
 }
+# An unknown cover label is rejected: read as "not covered", a typo would deny a claim.
+_KNOWN_COVERAGES = {"collision_damage", "theft", "glass", "third_party_liability"}
 # The demo claim writes its cover in French.
-_COVERAGE_ALIASES = {"dommages collision": "collision_damage"}
+_COVERAGE_ALIASES = {"dommages_collision": "collision_damage"}
+# What may precede <svg>. Atomic and possessive, so a hostile file cannot cause backtracking.
+_SVG_START = re.compile(
+    r"(?>\s+|<\?.*?\?>|<!--.*?-->|<!DOCTYPE[^>\[]*(?:\[[^\]]*\])?\s*>)*+<svg[\s/>]",
+    re.DOTALL | re.IGNORECASE,
+)
 
 
 def load_claim(path: Path, claim_id: str | None = None) -> Claim:
@@ -78,7 +95,7 @@ def _from_list(path: Path, records: list[Any], claim_id: str | None) -> Claim:
         policy=_find_policy(path, record["policy_id"]),
         incident=_incident(record["incident"]),
         declared_amount_eur=record["estimated_amount_eur"],
-        attachments=[_attachment(path, item) for item in record.get("attachments", [])],
+        attachments=[_attachment(path, item) for item in _attachment_list(record)],
     )
 
 
@@ -87,23 +104,43 @@ def _from_object(path: Path, record: dict[str, Any], claim_id: str | None) -> Cl
         raise InvalidInput(f"{path.name} does not hold claim {claim_id!r}")
     incident = record["incident"]
     policy = record["policy"]
-    cover = policy["coverage"]
     return Claim(
         claim_id=record["claim_id"],
         source_ref=f"{path.name}#",
         policy=Policy(
             policy_id=policy["policy_id"],
-            coverage=[_COVERAGE_ALIASES.get(cover, cover)] if isinstance(cover, str) else cover,
+            coverage=_coverage(policy["coverage"]),
             deductible_eur=policy["deductible_eur"],
+            product=policy.get("product"),
+            effective_from=policy.get("effective_from"),
+            effective_to=policy.get("effective_to"),
             source_ref=f"{path.name}#/policy",
         ),
         incident=_incident(incident),
         declared_amount_eur=incident["estimated_amount_eur"],
         attachments=[
-            _attachment(path, item["path"], item.get("type"))
-            for item in record.get("attachments", [])
+            _attachment(path, item["path"], item.get("type")) for item in _attachment_list(record)
         ],
     )
+
+
+def _coverage(raw: str | list[str]) -> list[str]:
+    """One label or a list. Case and spacing do not matter; an unknown label is invalid."""
+    covers = []
+    for label in [raw] if isinstance(raw, str) else raw:
+        name = "_".join(label.split()).lower()
+        name = _COVERAGE_ALIASES.get(name, name)
+        if name not in _KNOWN_COVERAGES:
+            raise InvalidInput(f"unknown policy cover: {label!r}")
+        covers.append(name)
+    return covers
+
+
+def _attachment_list(record: dict[str, Any]) -> list[Any]:
+    items = record.get("attachments", [])
+    if not isinstance(items, list):
+        raise InvalidInput("attachments must be a list")
+    return items
 
 
 def _incident(raw: dict[str, Any]) -> Incident:
@@ -124,7 +161,7 @@ def _find_policy(claim_file: Path, policy_id: str) -> Policy:
     return Policy(
         policy_id=raw["policy_id"],
         product=raw.get("product"),
-        coverage=raw["coverage"],
+        coverage=_coverage(raw["coverage"]),
         deductible_eur=raw["deductible_eur"],
         effective_from=raw.get("effective_from"),
         effective_to=raw.get("effective_to"),
@@ -133,20 +170,34 @@ def _find_policy(claim_file: Path, policy_id: str) -> Policy:
 
 
 def _attachment(claim_file: Path, relative: str, declared_type: str | None = None) -> Attachment:
-    """Resolve a path and check it. A missing file is kept: it is not invalid input."""
+    """Resolve a path and check the file. A path outside the allowed folders rejects the claim."""
     claim_dir = claim_file.parent.resolve()
-    path = (claim_dir / relative).resolve()
+    try:
+        path = (claim_dir / relative).resolve()
+    except ValueError as error:  # e.g. a null byte
+        raise InvalidInput(f"invalid attachment path: {relative!r}") from error
     if not (path.is_relative_to(claim_dir) or path.is_relative_to(DATA_DIR)):
         raise InvalidInput(f"attachment outside the allowed folders: {relative}")
-    if not path.is_file():
-        return Attachment(path=path, declared_type=declared_type)
+    return Attachment(path=path, declared_type=declared_type, **_inspect(path))
 
-    if path.stat().st_size > MAX_ATTACHMENT_BYTES:
-        raise InvalidInput(f"attachment too large: {path.name}")
-    detected = _detect_type(path.read_bytes())
+
+def _inspect(path: Path) -> dict[str, str]:
+    """The `Attachment` fields learned from the file: its type, or why it is unusable."""
+    try:
+        if not path.is_file():
+            return _unusable("file not found")
+        if path.stat().st_size > MAX_ATTACHMENT_BYTES:
+            return _unusable("file is larger than 5 MB")
+        detected = _detect_type(path.read_bytes())
+    except OSError:
+        return _unusable("file cannot be read")
     if detected is None:
-        raise InvalidInput(f"unsupported file type: {path.name}")
-    return Attachment(path=path, declared_type=declared_type, detected_type=detected)
+        return _unusable("unsupported file type", "invalid_input")
+    return {"detected_type": detected}
+
+
+def _unusable(problem: str, state: ErrorState = "extraction_failed") -> dict[str, str]:
+    return {"problem": problem, "problem_state": state}
 
 
 def _detect_type(content: bytes) -> str | None:
@@ -163,7 +214,4 @@ def _detect_type(content: bytes) -> str | None:
         return None
     if "\x00" in text:
         return None
-    head = text.lstrip()[:500]
-    if head.startswith("<svg") or (head.startswith("<?xml") and "<svg" in head):
-        return "svg"
-    return "txt"
+    return "svg" if _SVG_START.match(text) else "txt"

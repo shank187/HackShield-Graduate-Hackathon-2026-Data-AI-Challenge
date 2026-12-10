@@ -1,4 +1,4 @@
-# Team contract, v0.2 (proposed, 2026-12-10)
+# Team contract, v0.3 (proposed, 2026-12-10)
 
 Agreement between **Aymane** (`@shank187`) and **Achraf** (`@achrafOuk`). It becomes active when Achraf approves it.
 It changes only through a pull request that both approve, with the version bumped and tests updated.
@@ -53,8 +53,10 @@ The image confidence and area in it are hand-written examples, not measurements.
 
 - `source_ref` is `<file>#<location>`. For form fields use `f"{claim.source_ref}/incident/date"`.
 - A failed input becomes an error record; nothing is dropped. Make it with `Evidence.error(file_name, source_type, error_state, detail)`.
-- A listed attachment that is missing on disk gets an `extraction_failed` record from the pipeline (`Attachment.detected_type` is `None`).
-- An error record's `source_type` is what the file would have produced: estimate -> `pdf`, image -> `image`. For a missing file use `declared_type`, else the extension (it only labels the error, it never picks a parser).
+- An unusable attachment (not found, unreadable, unsupported type, over 5 MB) keeps the claim valid: `Attachment.problem` says why, and the pipeline makes an error record with `Attachment.problem_state` (`invalid_input` for an unsupported type, else `extraction_failed`). Extractors only receive attachments with no problem.
+- Intake rejects the claim for: a `claim_id` with other than letters, digits and `-`; an unknown policy cover; one policy date without the other, or dates reversed.
+- If two file names give the same error id, `build_store` adds `-2`, `-3`.
+- An error record's `source_type` is what the file would have produced: estimate -> `pdf`, image -> `image`. For an unusable file use `declared_type`, else the extension (it only labels the error, it never picks a parser).
 - Build test claims with `load_claim(CLAIMS_FILE, "CLM-SYN-001")`, not `Claim(...)`.
 - Paths and fraud values come from `settings.py` (`CONTRACT_FILE`, `load_fraud_config()`); do not rebuild them.
 

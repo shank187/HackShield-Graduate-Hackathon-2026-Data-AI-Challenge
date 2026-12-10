@@ -74,7 +74,9 @@ No real login: a demo role selector, stated as a limit.
 
 | Failure | Behaviour |
 | --- | --- |
-| Bad claim or unsupported file | `invalid_input`, person reviews |
+| Bad claim | `invalid_input`, person reviews |
+| Unsupported file type | `invalid_input` record for that file, claim continues |
+| File missing, unreadable or over 5 MB | `extraction_failed` record, claim continues |
 | Unreadable image | `low_quality` record, person reviews |
 | Extractor crashes | `extraction_failed` record, pipeline continues |
 | Invented citation | rejected and logged, `citation_invalid`, person reviews |

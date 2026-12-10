@@ -36,6 +36,16 @@ def test_error_record_is_valid_and_marked():
     assert record.is_error and record.confidence == 0
 
 
+def test_two_failed_files_with_the_same_error_id_are_both_kept():
+    failed = [
+        Evidence.error(name, "pdf", "extraction_failed", "file not found")
+        for name in ("repair estimate.txt", "repair-estimate.txt")
+    ]
+    store = build_store(load_claim(CLAIMS_FILE, "CLM-SYN-001"), failed)
+    ids = [e.evidence_id for e in store.evidences if e.is_error]
+    assert ids == ["ev-error-repair-estimate-txt", "ev-error-repair-estimate-txt-2"]
+
+
 def test_every_fraud_weight_reaches_the_review_threshold():
     config = load_fraud_config()
     assert all(weight >= config.review_threshold for weight in config.weights.values())

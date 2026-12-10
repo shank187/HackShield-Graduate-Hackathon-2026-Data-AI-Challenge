@@ -14,14 +14,29 @@ from models import Claim, Consistency, Evidence, EvidenceStore, Fraud, Policy
 
 
 def build_store(claim: Claim, evidences: list[Evidence]) -> EvidenceStore:
-    """Raise pydantic.ValidationError if two records share an id."""
+    """Raise pydantic.ValidationError if two citable records share an id."""
     return EvidenceStore(
         claim_id=claim.claim_id,
         domain="auto",
-        evidences=[*evidences, *_policy_evidence(claim.policy)],
+        evidences=[*_number_repeated_errors(evidences), *_policy_evidence(claim.policy)],
         fraud=Fraud(score=0.0, signals=[]),
         consistency=Consistency(status="consistent", issues=[]),
     )
+
+
+def _number_repeated_errors(evidences: list[Evidence]) -> list[Evidence]:
+    """Two file names can give one error id: add -2, -3 so every failure is kept."""
+    taken: set[str] = set()
+    result = []
+    for evidence in evidences:
+        if evidence.is_error:
+            unique, number = evidence.evidence_id, 2
+            while unique in taken:
+                unique, number = f"{evidence.evidence_id}-{number}", number + 1
+            taken.add(unique)
+            evidence = evidence.model_copy(update={"evidence_id": unique})
+        result.append(evidence)
+    return result
 
 
 def _policy_evidence(policy: Policy) -> list[Evidence]:
