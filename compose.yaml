@@ -9,8 +9,8 @@
 # Rebuild only when a dependency file changes (src/backend/pyproject.toml, src/backend/uv.lock,
 # src/frontend/package.json, src/frontend/package-lock.json, or src/frontend/tsconfig.json):
 #   docker compose up -d --build           (add the service name to rebuild just one)
-# The frontend mounts only src/frontend/app and next.config.ts, so keep all frontend source under
-# src/frontend/app (components and helpers too); another top-level folder needs its own mount below.
+# The frontend mounts only the source paths listed under `volumes` below, so a new top-level folder
+# needs its own mount.
 # Keep the repository on the Linux filesystem (in WSL: under /home, not /mnt/c), where file-change
 # events reach the containers.
 name: vericlaim

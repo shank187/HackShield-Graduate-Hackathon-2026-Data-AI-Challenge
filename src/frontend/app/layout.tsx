@@ -14,6 +14,9 @@ export const viewport: Viewport = { themeColor: "#16212e" };
 // Rendered on every request, so the backend status is live.
 export const dynamic = "force-dynamic";
 
+// Header, page and footer share one column, so their left edges line up.
+const COLUMN = "mx-auto w-full max-w-6xl px-4 sm:px-8";
+
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
@@ -21,20 +24,21 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <a href="#content" className="sr-only focus:not-sr-only focus:bg-paper focus:p-3">
           Skip to content
         </a>
-        <header className="bg-ink px-4 py-3 text-paper sm:px-8">
-          <Link href="/reviews" className="text-lg font-semibold text-paper">
-            VeriClaim
-          </Link>
-          <span className="ml-3 text-sm text-line">Claim review</span>
+        <header className="bg-ink py-3 text-paper">
+          <div className={COLUMN}>
+            <Link href="/reviews" className="text-lg font-semibold text-paper">
+              VeriClaim
+            </Link>
+            <span className="ml-3 text-sm text-line">Claim review</span>
+          </div>
         </header>
-        <p className="border-b border-line bg-paper px-4 py-2 text-sm text-soft sm:px-8">
-          Sample data on fictional claims: the decision rules run on hand-written evidence and risk
-          signals, not on the full pipeline. Not a real insurance decision.
-        </p>
-        <main id="content" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-8">
+        <div className="border-b border-line bg-paper py-2 text-sm text-soft">
+          <p className={COLUMN}>Sample claims: real decision rules on hand-written evidence. Not an insurance decision.</p>
+        </div>
+        <main id="content" tabIndex={-1} className={`${COLUMN} flex-1 py-6`}>
           {children}
         </main>
-        <footer className="px-4 py-4 text-sm text-soft sm:px-8">
+        <footer className={`${COLUMN} py-4 text-sm text-soft`}>
           <BackendStatus />
         </footer>
       </body>

@@ -6,6 +6,10 @@ const score = new Intl.NumberFormat("en-GB", { minimumFractionDigits: 2, maximum
 
 export const formatScore = (value: number) => score.format(value);
 export const formatEuros = (amount: number) => euros.format(amount);
-export const formatDay = (isoDate: string) => day.format(new Date(isoDate));
+// A date no calendar has is shown as written: formatting it would throw and lose the whole page.
+export const formatDay = (isoDate: string) => {
+  const date = new Date(isoDate);
+  return Number.isNaN(date.getTime()) ? isoDate : day.format(date);
+};
 export const formatPercent = (ratio: number) => percent.format(ratio);
 export const words = (code: string) => code.replaceAll("_", " ").toLowerCase();
