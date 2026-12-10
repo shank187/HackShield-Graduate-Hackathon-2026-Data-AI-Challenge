@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* The app has one light theme: shadcn's dark styles must not follow the operating system. */
+@custom-variant dark (&:is(.dark *));
+
 @theme {
   --color-desk: #eef1f4;
   --color-paper: #ffffff;
@@ -14,6 +17,19 @@
   --color-flag: #961036;
   --color-flag-bg: #fde5eb;
   --color-mark: #fff6bf;
+  /* The names shadcn components use, pointed at the colors above. */
+  --color-background: var(--color-paper);
+  --color-foreground: var(--color-ink);
+  --color-primary: var(--color-ink);
+  --color-primary-foreground: var(--color-paper);
+  --color-secondary: var(--color-desk);
+  --color-secondary-foreground: var(--color-ink);
+  --color-muted: var(--color-desk);
+  --color-muted-foreground: var(--color-soft);
+  --color-destructive: var(--color-flag);
+  --color-border: var(--color-line);
+  --color-input: #8b97a6;
+  --color-ring: var(--color-link);
   --font-sans: system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 

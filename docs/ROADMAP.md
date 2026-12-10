@@ -18,9 +18,9 @@ A box is ticked when the work is merged into `BRANCH_Leetdata`. Tick your own in
 - [x] Final result builder (`adjudication/decision.py`)
 - [x] Pipeline (`pipeline.py`)
 - [ ] Command line (`cli.py`)
-- [ ] API (`main.py`)
-- [ ] Client submit page
-- [ ] Reviewer screen on real data
+- [x] API (`main.py`)
+- [x] Client submit page
+- [x] Reviewer screen on real data
 - [ ] README, `results/example-decision.json`, PDF layout
 
 ### Achraf

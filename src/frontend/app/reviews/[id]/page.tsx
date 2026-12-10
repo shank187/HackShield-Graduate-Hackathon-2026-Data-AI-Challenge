@@ -1,25 +1,28 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { DecisionPanel } from "@/components/decision-panel";
 import { EvidenceList, Refs } from "@/components/evidence";
 import { FindingRow } from "@/components/finding";
 import { COVERAGE, payable, RISK, RouteBadge, TONE } from "@/components/status";
 import { headline } from "@/lib/describe";
 import { formatDay, formatEuros, formatPercent, formatScore, words } from "@/lib/format";
-import { getReview, getReviews } from "@/lib/reviews";
+import { getReviews, waitsForReviewer } from "@/lib/reviews";
 
-type Props = { params: Promise<{ id: string }> };
+type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ problem?: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: (await params).id };
 }
 
-export default async function ClaimReview({ params }: Props) {
-  const review = await getReview((await params).id);
+export default async function ClaimReview({ params, searchParams }: Props) {
+  const { id } = await params;
+  const reviews = await getReviews();
+  const review = reviews.find((r) => r.result.claim_id === id);
   if (!review) notFound();
   const { claim, result, evidences, findings, clauses } = review;
 
-  const waiting = (await getReviews()).filter((r) => r.result.needs_human_review);
+  const waiting = reviews.filter(waitsForReviewer);
   const next = waiting[(waiting.findIndex((r) => r.result.claim_id === result.claim_id) + 1) % waiting.length];
 
   // Every record a link on this page can point to stays open; the rest is one click away.
@@ -81,6 +84,8 @@ export default async function ClaimReview({ params }: Props) {
           )}
         </div>
       </section>
+
+      <DecisionPanel review={review} problem={(await searchParams).problem} />
 
       <div className={`mt-6 grid items-start gap-6 ${columns}`}>
         <div className="space-y-6 empty:hidden">

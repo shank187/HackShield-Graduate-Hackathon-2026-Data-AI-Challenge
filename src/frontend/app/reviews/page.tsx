@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { payable, RouteBadge } from "@/components/status";
+import { COVERAGE, payable, RouteBadge } from "@/components/status";
 import { headline } from "@/lib/describe";
 import { formatEuros, words } from "@/lib/format";
-import { getReviews } from "@/lib/reviews";
+import { getReviews, waitsForReviewer } from "@/lib/reviews";
 import type { Review } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Queue" };
 
 const VIEWS = {
-  review: { label: "Needs a person", keep: (r: Review) => r.result.needs_human_review },
+  review: { label: "Needs a person", keep: waitsForReviewer },
+  decided: { label: "Decided", keep: (r: Review) => Boolean(r.reviewer_decision) },
   automatic: { label: "Automatic", keep: (r: Review) => !r.result.needs_human_review },
   all: { label: "All claims", keep: () => true },
 };
@@ -56,7 +57,8 @@ export default async function Queue({ searchParams }: { searchParams: Promise<{ 
             </thead>
             <tbody className="divide-y divide-line">
               {rows.map((review) => {
-                const { claim, result } = review;
+                const { claim, result, reviewer_decision: decision, sample } = review;
+                const why = decision ? `Reviewer: ${COVERAGE[decision.coverage_decision].toLowerCase()}` : headline(review);
                 return (
                   <tr key={result.claim_id} className="relative align-top hover:bg-desk">
                     <th scope="row" className="px-4 py-3 font-normal">
@@ -65,12 +67,15 @@ export default async function Queue({ searchParams }: { searchParams: Promise<{ 
                         {result.claim_id}
                       </Link>
                       {claim && <span className="block text-sm text-soft first-letter:uppercase">{words(claim.incident_type)}</span>}
-                      <span className="mt-1 block text-sm md:hidden">{headline(review)}</span>
+                      {sample && <span className="block text-sm text-soft">Sample</span>}
+                      <span className="mt-1 block text-sm md:hidden">{why}</span>
                     </th>
-                    <td className="hidden px-4 py-3 md:table-cell">{headline(review)}</td>
+                    <td className="hidden px-4 py-3 md:table-cell">{why}</td>
                     <td className="px-4 py-3"><RouteBadge route={result.route} /></td>
                     <td className="hidden px-4 py-3 text-right tabular-nums lg:table-cell">{claim && formatEuros(claim.declared_amount_eur)}</td>
-                    <td className="hidden px-4 py-3 text-right tabular-nums sm:table-cell">{payable(result)}</td>
+                    <td className="hidden px-4 py-3 text-right tabular-nums sm:table-cell">
+                      {decision ? formatEuros(decision.eligible_amount_eur) : payable(result)}
+                    </td>
                   </tr>
                 );
               })}

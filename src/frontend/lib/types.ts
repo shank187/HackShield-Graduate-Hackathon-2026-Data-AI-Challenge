@@ -52,4 +52,13 @@ export type Review = {
   evidences: Evidence[];
   findings: Finding[];
   clauses: { clause_id: string; title: string; text: string; source_ref: string }[];
+  // Added by the API once a reviewer has decided; never part of what the pipeline concluded.
+  reviewer_decision?: {
+    coverage_decision: "covered" | "not_covered";
+    eligible_amount_eur: number;
+    note: string;
+    decided_at: string;
+  } | null;
+  // Set by the frontend on the hand-written examples.
+  sample?: boolean;
 };

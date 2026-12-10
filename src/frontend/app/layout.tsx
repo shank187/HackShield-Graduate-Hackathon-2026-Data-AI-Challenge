@@ -25,16 +25,22 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           Skip to content
         </a>
         <header className="bg-ink py-3 text-paper">
-          <div className={COLUMN}>
-            <Link href="/reviews" className="text-lg font-semibold text-paper">
-              VeriClaim
-            </Link>
-            <span className="ml-3 text-sm text-line">Claim review</span>
+          {/* Claimants on the left, reviewers (who must sign in) last. */}
+          <div className={`${COLUMN} flex flex-wrap items-baseline gap-x-6 gap-y-1`}>
+            <span className="text-lg font-semibold">VeriClaim</span>
+            <nav aria-label="Views" className="flex gap-4 text-sm">
+              <Link href="/claims/new" className="text-paper">
+                Send a claim
+              </Link>
+              <Link href="/claims/track" className="text-paper">
+                Follow a claim
+              </Link>
+              <Link href="/reviews" className="text-paper">
+                Reviewers
+              </Link>
+            </nav>
           </div>
         </header>
-        <div className="border-b border-line bg-paper py-2 text-sm text-soft">
-          <p className={COLUMN}>Sample claims: real decision rules on hand-written evidence. Not an insurance decision.</p>
-        </div>
         <main id="content" tabIndex={-1} className={`${COLUMN} flex-1 py-6`}>
           {children}
         </main>

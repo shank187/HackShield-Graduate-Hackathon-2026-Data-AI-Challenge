@@ -9,9 +9,12 @@ Needs `uv` 0.13, Node 20.9+, and Docker for the web app. No API key.
 ```bash
 make setup                 # install locked dependencies
 make check                 # lint, type check, tests
-cp .env.example .env       # set POSTGRES_PASSWORD (letters and digits)
+cp .env.example .env       # set POSTGRES_PASSWORD (letters and digits) and
+                           # REVIEWER_PASSWORD (12 characters or more)
 make up                    # http://127.0.0.1:3000, API on :8000/health
 ```
+
+Claimants use "Send a claim" and "Follow a claim"; reviewers sign in with `REVIEWER_PASSWORD`. Sending a claim answers "not available yet" until the extractors are built.
 
 Without `make`:
 
