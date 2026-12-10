@@ -1,0 +1,54 @@
+// Mirrors src/backend/models.py. Change both together.
+
+export type CoverageDecision = "covered" | "not_covered" | "undetermined";
+export type Route = "automatic" | "human_review" | "fraud_review";
+export type FraudRisk = "low" | "unknown" | "high";
+export type SourceType = "form" | "image" | "pdf" | "audio" | "contract";
+
+export type Evidence = {
+  evidence_id: string;
+  source_type: SourceType;
+  claim: string;
+  confidence: number;
+  source_ref?: string;
+  attributes?: Record<string, unknown>;
+};
+
+export type Finding = {
+  code: string;
+  kind: "contradiction" | "missing" | "condition";
+  message: string;
+  evidence_ids: string[];
+  affects_payment: boolean;
+};
+
+export type Result = {
+  claim_id: string;
+  coverage_decision: CoverageDecision;
+  route: Route;
+  fraud_score: number;
+  fraud_risk: FraudRisk;
+  fraud_signals: string[];
+  eligible_amount_eur: number;
+  citations: string[];
+  confidence: number;
+  needs_human_review: boolean;
+  explanation: string;
+  error_state: string | null;
+  review_packet: { reasons: string[]; findings: Finding[]; signals: string[]; missing: string[] } | null;
+};
+
+// One claim as the reviewer endpoint (SYSTEM_DESIGN.md §5) is expected to return it.
+export type Review = {
+  claim: {
+    incident_date: string;
+    incident_type: string;
+    description: string | null;
+    declared_amount_eur: number;
+    policy_id: string;
+  };
+  result: Result;
+  evidences: Evidence[];
+  findings: Finding[];
+  clauses: { clause_id: string; title: string; text: string; source_ref: string }[];
+};

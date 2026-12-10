@@ -80,10 +80,14 @@ services:
       backend:
         condition: service_healthy
     volumes:
-      # The source: edit on the host, the page hot-reloads. Only these two are mounted, so the
-      # container keeps its own node_modules (built for Alpine) and .next cache, and Docker creates
-      # no empty folders in your source tree.
+      # The source: edit on the host, the page hot-reloads. Only source paths are mounted, so the
+      # container keeps its own node_modules (built for Alpine) and .next cache. Add a line here for
+      # a new source folder; after a new package, run: docker compose up --build
       - ./src/frontend/app:/app/app
+      - ./src/frontend/components:/app/components
+      - ./src/frontend/lib:/app/lib
+      - ./src/frontend/data:/app/data
+      - ./src/frontend/postcss.config.mjs:/app/postcss.config.mjs
       - ./src/frontend/next.config.ts:/app/next.config.ts
     restart: unless-stopped
 

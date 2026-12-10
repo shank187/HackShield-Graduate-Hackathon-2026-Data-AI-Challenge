@@ -14,7 +14,7 @@ A box is ticked when the work is merged into `BRANCH_Leetdata`. Tick your own in
 - [x] Evidence store (`store.py`)
 - [x] Decision rules (`adjudication/adjudicator.py`)
 - [x] Citation validator (`adjudication/validator.py`)
-- [ ] Reviewer screen on sample data (built locally, not merged)
+- [x] Reviewer screen on sample data (`src/frontend/`)
 - [ ] Final result builder (`adjudication/decision.py`)
 - [ ] Pipeline (`pipeline.py`)
 - [ ] Command line (`cli.py`)

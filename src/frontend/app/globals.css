@@ -1,0 +1,44 @@
+@import "tailwindcss";
+
+@theme {
+  --color-desk: #eef1f4;
+  --color-paper: #ffffff;
+  --color-ink: #16212e;
+  --color-soft: #4a5868;
+  --color-line: #d3dae2;
+  --color-link: #1a47b8;
+  --color-ok: #135c37;
+  --color-ok-bg: #e2f3e9;
+  --color-wait: #754700;
+  --color-wait-bg: #ffefcc;
+  --color-flag: #961036;
+  --color-flag-bg: #fde5eb;
+  --color-mark: #fff6bf;
+  --font-sans: system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-desk text-ink font-sans antialiased;
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+  a {
+    @apply text-link underline-offset-2 hover:underline;
+    touch-action: manipulation;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-link);
+    outline-offset: 2px;
+  }
+}
+
+/* A followed reference marks the evidence or clause it points to. */
+.exhibit {
+  scroll-margin-top: 1rem;
+}
+.exhibit:target {
+  background: var(--color-mark);
+  box-shadow: inset 4px 0 0 var(--color-ink);
+}
