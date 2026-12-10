@@ -61,7 +61,7 @@ export default async function ClaimReview({ params }: Props) {
             {[
               ["Coverage", COVERAGE[result.coverage_decision]],
               ["Payable", payable(result)],
-              ["Declared", formatEuros(claim.declared_amount_eur)],
+              ["Declared", claim ? formatEuros(claim.declared_amount_eur) : "Unknown"],
               ["Fraud risk", RISK[result.fraud_risk]],
             ].map(([term, value]) => (
               <div key={term}>
@@ -128,16 +128,18 @@ export default async function ClaimReview({ params }: Props) {
         </div>
 
         <div className="space-y-6">
-          <section>
-            <h2 className="text-lg font-semibold">The claim</h2>
-            <div className="mt-2 bg-paper p-4">
-              <p className="text-sm text-soft">
-                <span className="inline-block first-letter:uppercase">{words(claim.incident_type)}</span> on{" "}
-                {formatDay(claim.incident_date)}, policy <span translate="no">{claim.policy_id}</span>
-              </p>
-              {claim.description && <blockquote className="mt-1 break-words">{claim.description}</blockquote>}
-            </div>
-          </section>
+          {claim && (
+            <section>
+              <h2 className="text-lg font-semibold">The claim</h2>
+              <div className="mt-2 bg-paper p-4">
+                <p className="text-sm text-soft">
+                  <span className="inline-block first-letter:uppercase">{words(claim.incident_type)}</span> on{" "}
+                  {formatDay(claim.incident_date)}, policy <span translate="no">{claim.policy_id}</span>
+                </p>
+                {claim.description && <blockquote className="mt-1 break-words">{claim.description}</blockquote>}
+              </div>
+            </section>
+          )}
 
           <section>
             <h2 className="mb-2 text-lg font-semibold">Evidence used</h2>

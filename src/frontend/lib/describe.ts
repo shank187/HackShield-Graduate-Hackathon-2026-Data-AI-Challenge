@@ -52,6 +52,7 @@ export function headline({ result, findings, evidences }: Review): string {
     return conflicts === 1 ? "1 contradiction affects payment" : `${conflicts} contradictions affect payment`;
   }
   if (result.route === "human_review") {
+    if (result.error_state === "invalid_input" && evidences.length === 0) return "The claim could not be read";
     if (missing.length) return `Missing: ${missing.join(", ").toLowerCase()}`;
     if (evidences.some((e) => e.evidence_id.startsWith("ev-error-"))) return "A file could not be used";
     if (findings.some((f) => f.code === "OUT_OF_POLICY_DATES")) return findingTitle("OUT_OF_POLICY_DATES");

@@ -40,13 +40,14 @@ export type Result = {
 
 // One claim as the reviewer endpoint (SYSTEM_DESIGN.md §5) is expected to return it.
 export type Review = {
+  // null when the claim could not be read.
   claim: {
     incident_date: string;
     incident_type: string;
     description: string | null;
     declared_amount_eur: number;
     policy_id: string;
-  };
+  } | null;
   result: Result;
   evidences: Evidence[];
   findings: Finding[];

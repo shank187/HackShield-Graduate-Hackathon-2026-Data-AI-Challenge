@@ -64,12 +64,12 @@ export default async function Queue({ searchParams }: { searchParams: Promise<{ 
                       <Link href={`/reviews/${result.claim_id}`} className="font-semibold whitespace-nowrap after:absolute after:inset-0">
                         {result.claim_id}
                       </Link>
-                      <span className="block text-sm text-soft first-letter:uppercase">{words(claim.incident_type)}</span>
+                      {claim && <span className="block text-sm text-soft first-letter:uppercase">{words(claim.incident_type)}</span>}
                       <span className="mt-1 block text-sm md:hidden">{headline(review)}</span>
                     </th>
                     <td className="hidden px-4 py-3 md:table-cell">{headline(review)}</td>
                     <td className="px-4 py-3"><RouteBadge route={result.route} /></td>
-                    <td className="hidden px-4 py-3 text-right tabular-nums lg:table-cell">{formatEuros(claim.declared_amount_eur)}</td>
+                    <td className="hidden px-4 py-3 text-right tabular-nums lg:table-cell">{claim && formatEuros(claim.declared_amount_eur)}</td>
                     <td className="hidden px-4 py-3 text-right tabular-nums sm:table-cell">{payable(result)}</td>
                   </tr>
                 );

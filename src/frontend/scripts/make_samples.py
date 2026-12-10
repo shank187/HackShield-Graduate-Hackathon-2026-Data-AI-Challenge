@@ -16,6 +16,7 @@ from test_adjudicator import extracted  # noqa: E402
 from adjudication.adjudicator import adjudicate  # noqa: E402
 from adjudication.validator import validate_decision  # noqa: E402
 from intake.validate import classify, load_claim  # noqa: E402
+from output.review import build_review  # noqa: E402
 from models import (Consistency, EvidenceStore, Finding, Fraud, Result,  # noqa: E402
                     ReviewPacket)
 from settings import CLAIMS_FILE, CONTRACT_FILE  # noqa: E402
@@ -64,19 +65,6 @@ CASES = {
 }
 
 
-def clauses(ids):
-    lines = CONTRACT_FILE.read_text("utf-8").splitlines()
-    found = []
-    for number, line in enumerate(lines, 1):
-        if line.startswith("## Clause "):
-            clause_id, title = line.removeprefix("## Clause ").split(" - ", 1)
-            if clause_id in ids:
-                found.append({"clause_id": clause_id, "title": title, "text": lines[number + 1],
-                              "source_ref": f"{CONTRACT_FILE.name}:{number}"})
-    assert {c["clause_id"] for c in found} == set(ids)
-    return found
-
-
 reviews = []
 for number, (findings, score, signals, missing) in CASES.items():
     claim = load_claim(CLAIMS_FILE, f"CLM-SYN-00{number}")
@@ -99,17 +87,7 @@ for number, (findings, score, signals, missing) in CASES.items():
         explanation=decision.explanation, error_state=decision.error_state,
         review_packet=ReviewPacket(reasons=[decision.explanation], findings=findings,
                                    signals=signals, missing=missing) if review else None)
-    reviews.append({
-        "claim": {"incident_date": claim.incident.date.isoformat(),
-                  "incident_type": claim.incident.type,
-                  "description": claim.incident.description,
-                  "declared_amount_eur": claim.declared_amount_eur,
-                  "policy_id": claim.policy.policy_id},
-        "result": result.model_dump(mode="json"),
-        "evidences": store.to_schema_dict()["evidences"],
-        "findings": [f.model_dump(mode="json") for f in findings],
-        "clauses": clauses([c for c in decision.citations if c.startswith("C-")]),
-    })
+    reviews.append(build_review(claim, store, findings, result, CONTRACT_FILE))
     print(claim.claim_id, decision.coverage_decision, decision.route, decision.fraud_risk,
           decision.eligible_amount_eur, decision.citations, "|", decision.explanation)
 
