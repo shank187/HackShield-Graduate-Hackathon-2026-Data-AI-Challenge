@@ -13,5 +13,6 @@ async function getHealth(): Promise<Health | null> {
 
 export async function BackendStatus() {
   const health = await getHealth();
-  return <p>Backend: {health ? `${health.status} (${health.service} ${health.version})` : "unreachable"}</p>;
+  // Said only when it matters to the visitor.
+  return health ? null : <p>The claim service cannot be reached right now.</p>;
 }

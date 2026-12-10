@@ -5,10 +5,13 @@ from __future__ import annotations
 import io
 import json
 import re
+import urllib.error
+import urllib.request
 from pathlib import Path
 
 import pytest
 
+import access
 import llm
 import pipeline
 from adjudication.adjudicator import RULES
@@ -154,3 +157,44 @@ def test_the_screen_lists_the_rules_the_adjudicator_runs():
         pytest.skip("the frontend is not next to the backend here")
     listed = re.findall(r'^  \["(\w+)",', screen.read_text("utf-8"), re.MULTILINE)
     assert listed == [rule.__name__.removeprefix("_") for rule in RULES]
+
+
+def _gemini_that_fails(monkeypatch, code):
+    access.model_calls.clear()
+    monkeypatch.delenv("LLM_BASE_URL", raising=False)
+    monkeypatch.setenv("LLM_MODEL", "a-model")
+    monkeypatch.setenv("LLM_API_KEY", "not-a-key")
+
+    def refuse(request, timeout):
+        raise urllib.error.HTTPError(request.full_url, code, "no", {}, None)
+
+    monkeypatch.setattr(urllib.request, "urlopen", refuse)
+
+
+def test_a_provider_limit_is_explained_and_the_records_still_answer(review, monkeypatch):
+    _gemini_that_fails(monkeypatch, 429)
+    reply = answer(review, "Why was this sent to fraud review?")
+    assert reply["summary"] is None and "usage limit" in reply["notice"]
+    assert reply["parts"][0]["citations"]
+
+
+def test_too_many_questions_stop_before_the_provider(review, monkeypatch):
+    _gemini_that_fails(monkeypatch, 500)
+    while access.model_calls.take():
+        pass
+    assert "Too many" in answer(review, "How much is payable?")["notice"]
+    access.model_calls.clear()
+
+
+def test_records_only_never_calls_a_model(review, monkeypatch):
+    _gemini_that_fails(monkeypatch, 500)
+    reply = answer(review, "How much is payable?", use_model=False)
+    assert reply["summary"] is None and reply["notice"] is None
+
+
+def test_a_follow_up_is_sent_with_what_was_asked_before(review, monkeypatch):
+    seen = []
+    monkeypatch.setattr(llm, "model_name", lambda: "a-model")
+    monkeypatch.setattr(llm, "complete", lambda prompt, **_: seen.append(prompt) or "[]")
+    answer(review, "And the amounts?", earlier=("Which dates are in conflict?",))
+    assert "Which dates are in conflict?" in seen[0] and seen[0].endswith("And the amounts?")

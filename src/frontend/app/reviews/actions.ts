@@ -10,17 +10,19 @@ export type Answer = {
   // What to ask next, given this claim and what was already asked.
   next?: string[];
   parts: { text: string; citations: string[] }[];
-  // Worded by a local model from the parts, when one is configured and the check accepted it.
+  // Why there is no worded answer although a model was asked.
+  notice?: string | null;
+  // Worded by a model from the claim's records, when one is configured and the check accepted it.
   summary: { sentences: { text: string; citations: string[] }[]; model: string; local: boolean } | null;
 };
 
-export async function askClaim(claimId: string, question: string, asked: string[] = []): Promise<Answer | null> {
+export async function askClaim(claimId: string, question: string, asked: string[] = [], useModel = true): Promise<Answer | null> {
   // A server action's arguments come from the browser: check them before building a URL.
   if (!CLAIM_ID.test(claimId) || typeof question !== "string") return null;
   const response = await reviewerFetch(`/api/reviews/${claimId}/ask`, {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ question: question.slice(0, 300), asked: asked.slice(-30).map((q) => String(q).slice(0, 300)) }),
+    body: JSON.stringify({ use_model: useModel !== false, question: question.slice(0, 300), asked: asked.slice(-30).map((q) => String(q).slice(0, 300)) }),
     signal: AbortSignal.timeout(60_000), // a local model can take a while the first time
   });
   return response.ok ? ((await response.json()) as Answer) : null;
@@ -45,7 +47,10 @@ export async function askAboutPhoto(claimId: string, name: string, automatic = f
     signal: AbortSignal.timeout(30_000),
   });
   if (response.status === 409) return "Gemini is not set up on this server.";
-  return response.ok ? ((await response.json()) as Opinion) : failed;
+  if (response.ok) return (await response.json()) as Opinion;
+  // 502 and 503 carry a sentence written by our API for the reviewer.
+  const detail = response.status === 502 || response.status === 503 ? ((await response.json().catch(() => null)) as { detail?: string } | null)?.detail : null;
+  return detail ? `${detail} You can judge the photo yourself.` : failed;
 }
 
 export async function recordDecision(claimId: string, form: FormData) {

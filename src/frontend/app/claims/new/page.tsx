@@ -16,7 +16,7 @@ async function getPolicies(): Promise<Policy[]> {
 export default async function NewClaim() {
   const policies = await getPolicies();
   return (
-    <div className="max-w-2xl">
+    <div className="max-w-5xl">
       <h1 className="text-2xl font-semibold">Send a claim</h1>
       <p className="mt-1 text-soft">Use fictional details only. This is a prototype.</p>
       {policies.length ? (

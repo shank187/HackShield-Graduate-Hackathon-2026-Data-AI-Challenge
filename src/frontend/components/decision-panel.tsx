@@ -15,7 +15,7 @@ export function DecisionPanel({ review, problem }: { review: Review; problem?: s
   const { result, reviewer_decision: decision, sample } = review;
   if (!result.needs_human_review) return null;
   return (
-    <section aria-labelledby="your-decision" className="rounded-lg border border-line border-t-2 border-t-primary bg-paper p-5 shadow-sm">
+    <section aria-labelledby="your-decision" className="rounded-lg border border-primary bg-paper p-5 shadow-sm">
       <h2 id="your-decision" className="font-semibold">
         {decision ? "Reviewer decision" : "Your decision"}
       </h2>

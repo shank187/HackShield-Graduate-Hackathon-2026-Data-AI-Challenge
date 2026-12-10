@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import os
+import subprocess
+import sys
 import time
 
 import cv2
@@ -36,3 +39,13 @@ def test_a_huge_picture_is_not_decoded(tmp_path):
     path = tmp_path / "damage-front.png"
     path.write_bytes(cv2.imencode(".png", np.zeros((8000, 8000), np.uint8))[1].tobytes())
     assert extract_damage(path)[0].evidence_id.startswith("ev-error-")
+
+
+def test_the_running_app_keeps_the_picture_limit():
+    code = "import main, sys; from safe_cv2 import cv2; import numpy as np; " + (
+        "png = cv2.imencode('.png', np.zeros((8000, 8000), np.uint8))[1]; "
+        "cv2.imdecode(png, cv2.IMREAD_GRAYSCALE)"
+    )
+    environment = {k: v for k, v in os.environ.items() if k != "OPENCV_IO_MAX_IMAGE_PIXELS"}
+    run = subprocess.run([sys.executable, "-c", code], env=environment, capture_output=True)
+    assert run.returncode != 0 and b"cv2.error" in run.stderr

@@ -4,12 +4,24 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme {
-  --color-desk: #f6f7f9;
+  /* The Arctic Ice scale. Components use the roles below, not these steps. */
+  --color-ice-950: #0b2a3d;
+  --color-ice-800: #104e6f;
+  --color-ice-600: #1e7ea0;
+  --color-ice-400: #4db6d6;
+  --color-ice-200: #a9e4f7;
+  --color-ice-50: #e6f8ff;
+  /* Roles */
+  --color-desk: #f2f7f9;
   --color-paper: #ffffff;
-  --color-ink: #101828;
-  --color-soft: #475467;
-  --color-line: #e4e7ec;
-  --color-link: #1d4ed8;
+  --color-ink: #0b2a3d;
+  --color-soft: #47626f;
+  --color-line: #d8e5eb;
+  --color-link: #14607f;
+  --color-shell: var(--color-ice-950);
+  --color-shell-text: #d3e9f2;
+  --color-shell-soft: #94b9ca;
+  /* Status colours stay apart from the brand: they carry meaning. */
   --color-ok: #067647;
   --color-ok-bg: #ecfdf3;
   --color-wait: #93370d;
@@ -17,7 +29,7 @@
   --color-flag: #b42318;
   --color-flag-bg: #fef3f2;
   --color-mark: #fef7c3;
-  --color-accent-blue: #1d4ed8;
+  --color-accent-blue: var(--color-ice-800);
   --color-highlight: #facc15;
   --color-highlight-2: #67e8f9;
   /* The names shadcn components use, pointed at the colors above. */
@@ -31,7 +43,7 @@
   --color-muted-foreground: var(--color-soft);
   --color-destructive: var(--color-flag);
   --color-border: var(--color-line);
-  --color-input: #858d9b;
+  --color-input: #6f8a98;
   --color-ring: var(--color-link);
   --font-sans: system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
@@ -63,4 +75,25 @@
 .exhibit:target {
   background: var(--color-mark);
   box-shadow: inset 4px 0 0 var(--color-ink);
+}
+
+@keyframes slide-in {
+  from {
+    transform: translateX(1.5rem);
+    opacity: 0;
+  }
+}
+
+/* The dark bars: a lighter focus ring, so it stays visible on petrol. */
+.shell :focus-visible {
+  outline-color: var(--color-ice-400);
+}
+/* Primary buttons share one pressed edge, whether they are the shadcn button or a plain one. */
+button.bg-primary,
+a.bg-primary {
+  box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.22);
+}
+button.bg-primary:hover,
+a.bg-primary:hover {
+  background-color: var(--color-ice-950);
 }

@@ -97,6 +97,15 @@ export function FraudMeter({ review: { result, fraud_threshold: threshold } }: {
         Score threshold: {formatScore(threshold)}.{" "}
         {result.fraud_signals.length === 0 ? "No signal counts on this claim." : `${result.fraud_signals.length} signals count.`}
       </p>
+      {result.fraud_signals.length > 0 && (
+        <ul className="mt-3 space-y-2 text-sm">
+          {result.fraud_signals.map((signal) => (
+            <li key={signal} className="rounded-md bg-flag-bg px-3 py-2 break-words">
+              {signal.replace(/^[A-Z_]+:\s*/, "").split(" [")[0]}
+            </li>
+          ))}
+        </ul>
+      )}
     </Panel>
   );
 }

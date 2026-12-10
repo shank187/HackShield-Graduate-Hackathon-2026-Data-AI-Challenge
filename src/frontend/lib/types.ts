@@ -67,6 +67,9 @@ export type Review = {
     note: string;
     decided_at: string;
   } | null;
+  // What the claimant did after sending. The assessment above does not include it.
+  withdrawn_at?: string | null;
+  additions?: { at: string; note: string; photos: string[]; readings: string[] }[];
   // Set by the frontend on the hand-written examples.
   sample?: boolean;
 };

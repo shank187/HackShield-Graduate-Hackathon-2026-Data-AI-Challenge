@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   description: "Explainable automobile claim triage. Fictional data, prototype.",
 };
 
-export const viewport: Viewport = { themeColor: "#ffffff" };
+export const viewport: Viewport = { themeColor: "#0b2a3d" };
 
 // Rendered on every request, so the backend status is live.
 export const dynamic = "force-dynamic";

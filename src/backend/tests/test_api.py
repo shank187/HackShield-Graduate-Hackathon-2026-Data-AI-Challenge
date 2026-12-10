@@ -9,6 +9,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 import access
+import main
 import pipeline
 import settings
 from main import app
@@ -43,6 +44,7 @@ def fresh_limits(monkeypatch):
     access.sign_in_attempts.clear()
     access.submissions.clear()
     access.prechecks.clear()
+    access.changes.clear()
 
 
 def reviewer():
@@ -138,6 +140,7 @@ def test_a_fraud_review_shows_nothing_about_fraud(fraud_claim):
     assert fraud_claim == {
         "claim_id": claim_id,
         "status": "under_review",
+        "updates_left": 3,
         "coverage_decision": None,
         "eligible_amount_eur": None,
         "explanation": None,
@@ -347,3 +350,69 @@ def test_an_unbuilt_reader_is_said_plainly(runs, monkeypatch):
     assert response.status_code == 501
     assert "not available yet" in response.json()["detail"]
     assert list(runs.iterdir()) == []
+
+
+def test_a_claim_survives_a_crash_of_the_run(runs, monkeypatch):
+    def crash(*_):
+        raise RuntimeError("a step broke")
+
+    monkeypatch.setattr(main, "run_claim", crash)
+    sent = send()
+    assert sent.status_code == 201 and sent.json()["status"] == "under_review"
+    assert status(sent.json()["claim_id"], sent.json()["access_code"]).status_code == 200
+    listed = client.get("/api/reviews", headers=reviewer()).json()
+    waiting = [r for r in listed if r["result"]["claim_id"] == sent.json()["claim_id"]]
+    assert waiting[0]["result"]["route"] == "human_review"
+
+
+def test_a_claimant_can_search_the_policy_wording_without_signing_in():
+    found = client.get("/api/policy/clauses", params={"q": "is mechanical failure covered?"})
+    assert found.status_code == 200 and found.json()[0]["clause_id"] == "C-02"
+    assert set(found.json()[0]) == {"clause_id", "title", "text"}
+    assert client.get("/api/policy/clauses", params={"q": "the is a"}).json() == []
+    assert client.get("/api/policy/clauses", params={"q": "x" * 201}).status_code == 422
+
+
+def change(sent, action, code=None, **kwargs):
+    headers = {"X-Claim-Code": code or sent.json()["access_code"]}
+    return client.post(f"/api/claims/{sent.json()['claim_id']}/{action}", headers=headers, **kwargs)
+
+
+def refuse_it(sent):
+    body = {"coverage_decision": "not_covered", "note": "Checked."}
+    url = f"/api/reviews/{sent.json()['claim_id']}/decision"
+    return client.post(url, json=body, headers=reviewer())
+
+
+def test_a_withdrawn_claim_cannot_be_decided_or_changed(runs):
+    sent = send(files={"estimate": None})
+    assert change(sent, "withdraw", code="not-the-code").status_code == 404
+    assert change(sent, "withdraw").json()["status"] == "withdrawn"
+    assert refuse_it(sent).status_code == 409
+    assert change(sent, "withdraw").status_code == 409
+    assert change(sent, "documents", data={"note": "hello"}).status_code == 409
+
+
+def test_a_decided_claim_is_locked(runs):
+    sent = send(files={"estimate": None})
+    assert refuse_it(sent).status_code == 201
+    assert change(sent, "withdraw").status_code == 409
+    assert change(sent, "documents", data={"note": "hello"}).status_code == 409
+
+
+def test_added_files_do_not_change_the_assessment_and_are_capped(runs):
+    sent = send(files={"estimate": None})
+    folder = folder_of(runs, sent)
+    before = (folder / "result.json").read_text()
+    estimate = {"estimate": ("x.txt", ESTIMATE)}
+    first = change(sent, "documents", files=estimate)
+    assert first.status_code == 201 and first.json()["updates_left"] == 2
+    assert (folder / "result.json").read_text() == before
+    listed = client.get(f"/api/reviews/{sent.json()['claim_id']}", headers=reviewer()).json()
+    assert listed["additions"][0]["readings"]
+    assert change(sent, "documents").status_code == 422
+    for _ in range(2):
+        assert change(sent, "documents", data={"note": "more"}).status_code == 201
+    fourth = change(sent, "documents", files=estimate)
+    assert fourth.status_code == 409 and not list((folder / "added").glob("4-*"))
+    assert change(sent, "withdraw").status_code == 200

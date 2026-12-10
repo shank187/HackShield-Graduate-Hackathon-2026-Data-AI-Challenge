@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider, useMutation } from "@tanstack/react-q
 import { useRouter } from "next/navigation";
 import { type ReactNode, useState } from "react";
 import { type CheckItem, FileCheck } from "@/components/file-check";
+import { PolicyHelp } from "@/components/policy-help";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -137,14 +138,14 @@ function Fields({ policies }: { policies: Policy[] }) {
   return (
     <form
       noValidate
-      className="mt-6 space-y-6"
+      className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start lg:gap-x-8"
       onSubmit={(event) => {
         event.preventDefault();
         submission.reset();
         void form.handleSubmit();
       }}
     >
-      <fieldset disabled={busy} className="space-y-6">
+      <fieldset disabled={busy} className="min-w-0 space-y-6 lg:col-start-1 lg:row-start-1">
         <div className="grid gap-4 sm:grid-cols-2">
           {row("policy_id", "Policy", (props, field) => (
             <select {...props} className={SELECT} value={field.value as string} onChange={(e) => field.change(e.target.value)}>
@@ -188,15 +189,17 @@ function Fields({ policies }: { policies: Policy[] }) {
         </fieldset>
 
         {upload("estimate", "Repair estimate", ".pdf,.txt", "PDF or text file. Without it, a person reviews your claim.")}
-
-        <FileCheck items={check.data ?? null} checking={check.isPending} failed={check.isError} />
-
-        <Button type="submit" size="lg" className="h-11 px-5 text-base">
-          {busy ? "Sending…" : "Send claim"}
-        </Button>
       </fieldset>
+      {/* Beside the form on a wide screen, so it guides while the files are chosen. */}
+      <div className="lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto lg:col-start-2 lg:row-span-3 lg:row-start-1">
+        <FileCheck items={check.data ?? null} checking={check.isPending} failed={check.isError} />
+        <PolicyHelp />
+      </div>
+      <Button type="submit" size="lg" disabled={busy} className="h-11 justify-self-start px-5 text-base lg:col-start-1">
+        {busy ? "Sending…" : "Send claim"}
+      </Button>
       {submission.error && (
-        <p role="alert" className="bg-flag-bg p-4 text-flag">
+        <p role="alert" className="rounded-lg bg-flag-bg p-4 text-flag lg:col-start-1">
           {refused ? refused.message : "The claim was not sent. Check your connection and try again."}
         </p>
       )}

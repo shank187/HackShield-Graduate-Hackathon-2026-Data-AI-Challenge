@@ -23,29 +23,53 @@ export function Refs({ ids }: { ids: string[] }) {
   );
 }
 
+// Records grouped by the file they were read from, so a reviewer scans one source at a time.
+const SOURCES: [string, string][] = [
+  ["ev-error-", "Could not be read"],
+  ["ev-form-", "Claim form"],
+  ["ev-image-", "Photos"],
+  ["ev-pdf-", "Repair estimate"],
+  ["ev-policy-", "Policy"],
+];
+
 export function EvidenceList({ evidences }: { evidences: Evidence[] }) {
+  const sourceOf = (id: string) => SOURCES.find(([prefix]) => id.startsWith(prefix))?.[1] ?? "Other";
+  const groups = [...SOURCES.map(([, name]) => name), "Other"]
+    .map((name) => ({ name, records: evidences.filter((e) => sourceOf(e.evidence_id) === name) }))
+    .filter((group) => group.records.length > 0);
   return (
-    <ul className="divide-y divide-line bg-paper">
-      {evidences.map((evidence) => {
-        const unusable = evidence.evidence_id.startsWith("ev-error-");
-        return (
-          <li key={evidence.evidence_id} id={evidence.evidence_id} className="exhibit px-4 py-3">
-            <p className="flex flex-wrap justify-between gap-x-3 text-sm text-soft">
-              <span>{evidenceLabel(evidence.evidence_id)}</span>
-              {unusable ? (
-                <strong className="text-flag">Could not be used, never cited</strong>
-              ) : (
-                evidence.confidence < 1 && <span>Confidence {formatPercent(evidence.confidence)}</span>
-              )}
-            </p>
-            <p className="break-words">{evidence.claim}</p>
-            <p className="text-xs break-all text-soft" translate="no">
-              {evidence.evidence_id}
-              {evidence.source_ref && <span className="block">{evidence.source_ref}</span>}
-            </p>
-          </li>
-        );
-      })}
-    </ul>
+    <div className="bg-paper">
+      {groups.map((group) => (
+        <section key={group.name} aria-label={group.name}>
+          <h3 className="border-y border-line bg-desk px-5 py-2 text-sm font-semibold">
+            {group.name} <span className="font-normal text-soft">({group.records.length})</span>
+          </h3>
+          <ul className="divide-y divide-line">
+            {group.records.map((evidence) => {
+              const unusable = evidence.evidence_id.startsWith("ev-error-");
+              return (
+                <li key={evidence.evidence_id} id={evidence.evidence_id} className="exhibit grid gap-x-6 gap-y-1 px-5 py-3 sm:grid-cols-[11rem_minmax(0,1fr)_auto]">
+                  <p className="text-sm font-medium text-soft">{evidenceLabel(evidence.evidence_id)}</p>
+                  <div className="min-w-0">
+                    <p className="break-words">{evidence.claim}</p>
+                    <p className="mt-0.5 text-xs break-all text-soft/80" translate="no">
+                      {evidence.evidence_id}
+                      {evidence.source_ref && <>, {evidence.source_ref}</>}
+                    </p>
+                  </div>
+                  <p className="text-sm sm:text-right">
+                    {unusable ? (
+                      <strong className="text-flag">Never cited</strong>
+                    ) : (
+                      evidence.confidence < 1 && <span className="rounded-full bg-wait-bg px-2 py-0.5 text-wait tabular-nums">{formatPercent(evidence.confidence)} sure</span>
+                    )}
+                  </p>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))}
+    </div>
   );
 }

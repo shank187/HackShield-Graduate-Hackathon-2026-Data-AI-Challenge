@@ -143,8 +143,14 @@ def suggest(review: dict[str, Any], asked: tuple[str, ...] = ()) -> list[str]:
     return [q for applies, q in wanted if applies and q.lower() not in done][:3]
 
 
-def answer(review: dict[str, Any], question: str) -> dict[str, Any]:
-    """{"topic": ..., "parts": [{"text": ..., "citations": [...]}]}."""
+def answer(
+    review: dict[str, Any], question: str, use_model: bool = True, earlier: tuple[str, ...] = ()
+) -> dict[str, Any]:
+    """{"topic", "parts": [{"text", "citations"}], "summary", "notice"}.
+
+    The parts are quoted from the records and always there. `summary` is the model's wording of an
+    answer, and `notice` says why there is none when a model was asked.
+    """
     text = question.lower()
     if re.match(r"\s*(why|pourquoi)\b", text):
         topic = "why"
@@ -156,14 +162,17 @@ def answer(review: dict[str, Any], question: str) -> dict[str, Any]:
     known |= {c["clause_id"] for c in review["clauses"]}
     for part in parts:
         part["citations"] = [i for i in dict.fromkeys(part["citations"]) if i in known]
-    return {"topic": topic, "parts": parts, "summary": _written(review, question)}
+    summary, notice = _written(review, question, earlier) if use_model else (None, None)
+    return {"topic": topic, "parts": parts, "summary": summary, "notice": notice}
 
 
-def _written(review: dict[str, Any], question: str) -> dict[str, Any] | None:
-    """The model's answer from all the claim's records, or None when there is no usable one."""
+def _written(
+    review: dict[str, Any], question: str, earlier: tuple[str, ...] = ()
+) -> tuple[dict[str, Any] | None, str | None]:
+    """The model's answer from all the claim's records, or why there is no usable one."""
     model = llm.model_name()
     if model is None:
-        return None
+        return None, None
     result = review["result"]
     records = [(e["claim"], [e["evidence_id"]]) for e in review["evidences"]]
     records += [(f"Finding: {f['message']}", f["evidence_ids"]) for f in review["findings"]]
@@ -183,22 +192,27 @@ def _written(review: dict[str, Any], question: str) -> dict[str, Any] | None:
     known &= {e["evidence_id"] for e in review["evidences"]} | {
         c["clause_id"] for c in review["clauses"]
     }
-    prompt = f"Records:\n{facts}\n\nQuestion: {question}"
+    prompt = f"Records:\n{facts}\n\n"
+    if earlier:  # so that "and the other one?" can be understood
+        prompt += f"Asked before, for context only: {' / '.join(earlier)}\n"
+    prompt += f"Question: {question}"
     try:
         sentences = _sentences(llm.complete(prompt, system=_STYLE, schema=_SHAPE))
+    except llm.Unavailable as error:
+        return None, str(error)
     except Exception:  # the quoted records are still shown
-        return None
+        return None, "The model's answer could not be read."
     text = " ".join(f"{s['text']} [{', '.join(s['citations'])}]" for s in sentences)
     # Every sentence needs a source, and together they may state no number the records lack.
     if not all(s["citations"] for s in sentences) or not grounded(text, facts, known):
-        return None
+        return None, "The model's answer was discarded: it did not match the records."
     return {
         "text": text,
         "sentences": sentences,
         "model": model,
         "local": llm.is_local(),
         "citations": _cited(text),
-    }
+    }, None
 
 
 def _sentences(reply: str) -> list[dict[str, Any]]:

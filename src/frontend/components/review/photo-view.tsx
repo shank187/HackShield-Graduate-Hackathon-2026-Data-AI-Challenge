@@ -1,6 +1,6 @@
 "use client";
 
-import { Sparkles } from "lucide-react";
+import { ScanSearch, Sparkles } from "lucide-react";
 import { type ReactNode, useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { askAboutPhoto, type Opinion } from "@/app/reviews/actions";
 import { formatPercent } from "@/lib/format";
@@ -37,6 +37,28 @@ function placeLabels(boxes: Box[], stroke: number, imageWidth: number) {
 
 function Swatch({ colour, dashed }: { colour: string; dashed?: boolean }) {
   return <span aria-hidden="true" className={`inline-block h-3 w-4 shrink-0 rounded-sm border-2 border-ink/60 ${dashed ? "border-dashed" : ""}`} style={{ background: colour }} />;
+}
+
+// One header for each reader of a photo: its mark in the colour of its boxes, what it is, where it
+// runs and what it concluded. These are our own marks, not a company's logo.
+function Reader({ icon: Icon, colour, name, detail, where, status, alert }: { icon: typeof ScanSearch; colour: string; name: string; detail: string; where: string; status: string; alert?: boolean }) {
+  return (
+    <>
+      <dt className="flex items-start gap-3">
+        <span className="grid size-10 shrink-0 place-items-center rounded-lg text-ink" style={{ background: colour }}>
+          <Icon aria-hidden="true" className="size-5" />
+        </span>
+        <span className="min-w-0">
+          <span className="block font-semibold">{name}</span>
+          <span className="block text-xs break-words text-soft">{detail}</span>
+        </span>
+      </dt>
+      <dd className="mt-2 flex flex-wrap gap-1.5 text-xs font-medium">
+        <span className="rounded-full bg-desk px-2 py-0.5">{where}</span>
+        <span className={`rounded-full px-2 py-0.5 ${alert ? "bg-flag-bg text-flag" : status.startsWith("Not ") || status === "Off" ? "bg-desk text-soft" : "bg-ok-bg text-ok"}`}>{status}</span>
+      </dd>
+    </>
+  );
 }
 
 type Props = {
@@ -136,13 +158,33 @@ export function PhotoView({ claimId, name, alt, size, found, unavailable, model,
 
         <section aria-label="Who looked at this photo" aria-live="polite" className="rounded-lg border border-line">
           <h3 className="border-b border-line px-3 py-2 font-semibold">Who looked at this photo</h3>
-          <dl className="divide-y divide-line">
-            <div className="px-3 py-2">
-              <dt className="font-medium">Our damage model{model && <span className="font-normal text-soft">, {model}, when the claim arrived</span>}</dt>
-              <dd className="mt-0.5">
+          <dl className="grid gap-px overflow-hidden rounded-b-lg bg-line md:grid-cols-2">
+            <div className="bg-paper p-3">
+              <Reader
+                icon={ScanSearch}
+                colour={OURS}
+                name="Our damage model"
+                detail={model ? `${model}, when the claim arrived` : "Local detector"}
+                where="Runs on our server"
+                status={found ? (found.length ? `${found.length} marked` : "Nothing marked") : unavailable ? "No answer" : "Off"}
+                alert={Boolean(found && !found.length) || unavailable}
+              />
+              <dd className="mt-2">
                 {found ? (
                   found.length ? (
-                    found.map(named).join(", ")
+                    <ul className="space-y-2">
+                      {found.map((s, i) => (
+                        <li key={i}>
+                          <span className="flex justify-between gap-3">
+                            <span className="first-letter:uppercase">{s.label.replaceAll("_", " ")}</span>
+                            <span className="font-medium tabular-nums">{formatPercent(s.score)}</span>
+                          </span>
+                          <span aria-hidden="true" className="mt-1 block h-1.5 rounded-full bg-desk">
+                            <span className="block h-1.5 rounded-full" style={{ width: `${s.score * 100}%`, background: OURS }} />
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
                   ) : (
                     <strong className="text-flag">Marked nothing. This does not mean there is no damage.</strong>
                   )
@@ -151,19 +193,20 @@ export function PhotoView({ claimId, name, alt, size, found, unavailable, model,
                 ) : (
                   "Not switched on."
                 )}
-                {found && <span className="block text-soft">It cannot see missing or torn-off parts.</span>}
+                {found && <span className="mt-2 block text-xs text-soft">It cannot see missing or torn-off parts.</span>}
               </dd>
             </div>
-            <div className="px-3 py-2">
-              <dt className="font-medium">
-                Gemini
-                {opinion && (
-                  <span className="font-normal text-soft">
-                    , {opinion.model}, {opinion.trigger === "automatic" ? "asked automatically" : "asked by a reviewer"}, {when(opinion.asked_at)}
-                  </span>
-                )}
-              </dt>
-              <dd className="mt-0.5">
+            <div className="bg-paper p-3">
+              <Reader
+                icon={Sparkles}
+                colour={GEMINI}
+                name="Gemini"
+                detail={opinion ? `${opinion.model}, ${opinion.trigger === "automatic" ? "asked automatically" : "asked by a reviewer"}, ${when(opinion.asked_at)}` : "Google's model, asked only when needed"}
+                where="Runs at Google"
+                status={opinion ? (opinion.matches_description === "no" ? "Does not match the description" : `${opinion.damage.length} found`) : busy ? "Looking…" : "Not asked"}
+                alert={opinion?.matches_description === "no"}
+              />
+              <dd className="mt-3">
                 {opinion ? (
                   <>
                     {opinion.damage.length ? (
@@ -184,7 +227,7 @@ export function PhotoView({ claimId, name, alt, size, found, unavailable, model,
                   <span className="text-soft">Looking at the photo…</span>
                 ) : gemini ? (
                   <>
-                    <button type="button" onClick={() => ask(false)} className="mt-1 flex cursor-pointer items-center gap-2 rounded-md border border-input bg-paper px-3 py-1.5 font-medium hover:bg-desk">
+                    <button type="button" onClick={() => ask(false)} className="mt-1 flex w-full cursor-pointer items-center justify-center gap-2 rounded-md bg-primary px-3 py-2 font-medium text-primary-foreground hover:bg-primary/90">
                       <Sparkles aria-hidden="true" className="size-4" /> Ask Gemini about this photo
                     </button>
                     <span className="mt-1 block text-soft">Sends this photo and the claimant&apos;s description to Google.</span>

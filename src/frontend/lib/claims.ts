@@ -70,7 +70,8 @@ export const EMPTY_CLAIM: ClaimInput = {
 // What GET /api/claims/{id} returns: never anything about fraud.
 export type ClaimStatus = {
   claim_id: string;
-  status: "decided" | "under_review";
+  status: "decided" | "under_review" | "withdrawn";
+  updates_left: number;
   coverage_decision: "covered" | "not_covered" | "undetermined" | null;
   eligible_amount_eur: number | null;
   explanation: string | null;

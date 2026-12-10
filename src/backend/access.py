@@ -58,6 +58,8 @@ class Limit:
 sign_in_attempts = Limit(events=5, seconds=300)
 submissions = Limit(events=30, seconds=600)
 prechecks = Limit(events=120, seconds=600)  # apart, so checking cannot block sending
+changes = Limit(events=30, seconds=600)  # withdrawals and added files
+model_calls = Limit(events=20, seconds=60)  # protects the provider's quota and bill
 
 
 def _hash(secret: str) -> bytes:

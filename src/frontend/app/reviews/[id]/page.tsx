@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DecisionPanel } from "@/components/decision-panel";
+import { ClaimNav } from "@/components/review/claim-nav";
 import { Assistant } from "@/components/review/assistant";
 import { DecisionPath } from "@/components/review/decision-path";
 import { Amounts, FraudMeter, Timeline } from "@/components/review/facts";
@@ -31,8 +31,10 @@ export default async function ClaimReview({ params, searchParams }: Props) {
   const { claim, result, evidences, findings, clauses, reviewer_decision: decision } = review;
 
   const waiting = reviews.filter(waitsForReviewer);
-  const position = waiting.findIndex((r) => r.result.claim_id === id);
-  const next = waiting.filter((r) => r.result.claim_id !== id)[Math.max(position, 0) % Math.max(waiting.length - 1, 1)];
+  // Arrows walk the waiting claims; from a settled claim they walk them all.
+  const walk = waiting.some((r) => r.result.claim_id === id) ? waiting : reviews;
+  const at = walk.findIndex((r) => r.result.claim_id === id);
+  const choice = (r: (typeof reviews)[number]) => ({ id: r.result.claim_id, label: `${r.result.claim_id}, ${headline(r)}` });
 
   // A signal reads "CODE: reason [ids] (rule)". One with a finding of the same code is already shown.
   const otherSignals = result.fraud_signals.filter((s) => !findings.some((f) => s.startsWith(`${f.code}:`)));
@@ -51,6 +53,25 @@ export default async function ClaimReview({ params, searchParams }: Props) {
   const overview = (
     <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_22rem]">
       <div className="min-w-0 space-y-4">
+        {review.additions && review.additions.length > 0 && (
+          <Panel title="Added by the claimant after sending" note="Not part of the assessment below">
+            <ul className="space-y-3">
+              {review.additions.map((added) => (
+                <li key={added.at} className="rounded-lg border border-wait/40 bg-wait-bg px-4 py-3">
+                  <p className="text-sm text-soft">{formatDay(added.at)}</p>
+                  {added.note && <p className="break-words">“{added.note}”</p>}
+                  {added.readings.map((reading) => (
+                    <p key={reading} className="text-sm break-words">{reading}</p>
+                  ))}
+                  {added.photos.map((name) => (
+                    // eslint-disable-next-line @next/next/no-img-element -- served by our own route, behind the reviewer session
+                    <img key={name} src={`/reviews/${id}/preview/${name}`} alt="Photo added by the claimant" className="mt-2 max-h-64 rounded-md" />
+                  ))}
+                </li>
+              ))}
+            </ul>
+          </Panel>
+        )}
         <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-line bg-line shadow-xs md:grid-cols-4">
           {facts.map(([term, value]) => (
             <div key={term} className="bg-paper px-4 py-3">
@@ -109,7 +130,11 @@ export default async function ClaimReview({ params, searchParams }: Props) {
         </div>
       </div>
       <div className="scroll-mt-16 xl:sticky xl:top-16">
-        {result.needs_human_review ? (
+        {review.withdrawn_at ? (
+          <Panel title="Withdrawn by the claimant">
+            <p>Withdrawn on {formatDay(review.withdrawn_at)}. No decision is needed. The records are kept.</p>
+          </Panel>
+        ) : result.needs_human_review ? (
           <DecisionPanel review={review} problem={(await searchParams).problem} />
         ) : (
           <Panel title="Decision based on" note={result.confidence < 1 ? `Weakest record: ${formatPercent(result.confidence)}` : undefined}>
@@ -124,9 +149,9 @@ export default async function ClaimReview({ params, searchParams }: Props) {
     <div className="space-y-4">
       {clauses.length > 0 && (
         <Panel title="Policy clauses cited">
-          <ul className="-m-5 divide-y divide-line">
+          <ul className="-m-5 grid gap-px overflow-hidden rounded-b-lg bg-line md:grid-cols-2">
             {clauses.map((clause) => (
-              <li key={clause.clause_id} id={clause.clause_id} className="exhibit px-5 py-4">
+              <li key={clause.clause_id} id={clause.clause_id} className="exhibit bg-paper px-5 py-4 last:odd:md:col-span-2">
                 <h3 className="font-semibold">
                   <span translate="no">{clause.clause_id}</span> {clause.title}
                 </h3>
@@ -146,7 +171,7 @@ export default async function ClaimReview({ params, searchParams }: Props) {
   );
 
   const how = (
-    <div className="space-y-4">
+    <div className="grid items-start gap-4 lg:grid-cols-2">
       {review.rule && <DecisionPath rule={review.rule} />}
       <FraudMeter review={review} />
       {result.citations.length > 0 && (
@@ -159,29 +184,28 @@ export default async function ClaimReview({ params, searchParams }: Props) {
 
   return (
     <div>
-      <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-soft">
-        <nav aria-label="Breadcrumb">
-          <Link href="/reviews">Claims</Link> <span aria-hidden="true">/</span>{" "}
-          <span aria-current="page" translate="no">{result.claim_id}</span>
-        </nav>
-        <p className="flex items-center gap-3">
-          {waiting.length} waiting
-          {next && <Link href={`/reviews/${next.result.claim_id}`} className="font-medium">Next claim</Link>}
-        </p>
-      </div>
+      <ClaimNav
+        current={id}
+        previous={walk[at - 1]?.result.claim_id ?? null}
+        next={walk[at + 1]?.result.claim_id ?? null}
+        position={`${at + 1} of ${walk.length}${walk === waiting ? " waiting" : ""}`}
+        waiting={waiting.map(choice)}
+        others={reviews.filter((r) => !waitsForReviewer(r)).map(choice)}
+      />
 
-      <section aria-labelledby="decision" className="mt-3 flex flex-wrap items-end justify-between gap-4">
+      <section aria-labelledby="decision" className="mt-3 flex flex-wrap items-center justify-between gap-4 rounded-lg border border-line bg-paper px-5 py-4 shadow-xs">
         <div className="min-w-0">
-          <h1 id="decision" className="text-xl font-semibold tracking-tight">{headline(review)}</h1>
-          <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-soft">
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-soft">
             <RouteBadge route={result.route} />
-            <span>{toDecide ? "Awaiting your decision" : decision ? `Reviewer decision: ${COVERAGE[decision.coverage_decision].toLowerCase()}` : "Settled by the rules"}</span>
-            {claim && (
-              <span className="inline-block first-letter:uppercase">
-                {words(claim.incident_type)}, {formatDay(claim.incident_date)}, policy <span translate="no">{claim.policy_id}</span>
-              </span>
-            )}
+            <span translate="no">{result.claim_id}</span>
+            <span>{review.withdrawn_at ? "Withdrawn by the claimant" : toDecide ? "Awaiting your decision" : decision ? `Reviewer decision: ${COVERAGE[decision.coverage_decision].toLowerCase()}` : "Settled by the rules"}</span>
           </p>
+          <h1 id="decision" className="mt-1.5 text-2xl font-semibold tracking-tight text-balance">{headline(review)}</h1>
+          {claim && (
+            <p className="mt-1 text-sm text-soft first-letter:uppercase">
+              {words(claim.incident_type)}, {formatDay(claim.incident_date)}, policy <span translate="no">{claim.policy_id}</span>
+            </p>
+          )}
         </div>
         {toDecide && (
           <p className="flex flex-wrap items-center gap-2">
@@ -193,7 +217,7 @@ export default async function ClaimReview({ params, searchParams }: Props) {
 
       <ClaimTabs
         key={result.claim_id}
-        action={<Assistant claimId={result.claim_id} questions={review.questions ?? []} />}
+        action={<Assistant claimId={result.claim_id} questions={review.questions ?? []} gemini={Boolean(review.gemini)} />}
         tabs={[
           { id: "review", label: "Review", content: overview },
           { id: "proof", label: `Evidence (${evidences.length + clauses.length})`, content: proof },

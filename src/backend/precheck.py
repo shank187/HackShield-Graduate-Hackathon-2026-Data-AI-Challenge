@@ -10,9 +10,9 @@ from __future__ import annotations
 import tempfile
 from pathlib import Path
 
-import cv2
 import numpy as np
 
+from safe_cv2 import cv2
 from specialists.damage import extract_damage
 from specialists.document import extract_document
 from uploads import ESTIMATE_TYPES, PHOTO_TYPES, RefusedFile, check_file

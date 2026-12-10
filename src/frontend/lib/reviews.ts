@@ -12,4 +12,4 @@ export async function getReviews(): Promise<Review[]> {
   return saved.sort((a, b) => URGENCY[a.result.route] - URGENCY[b.result.route]);
 }
 
-export const waitsForReviewer = (review: Review) => review.result.needs_human_review && !review.reviewer_decision;
+export const waitsForReviewer = (review: Review) => review.result.needs_human_review && !review.reviewer_decision && !review.withdrawn_at;

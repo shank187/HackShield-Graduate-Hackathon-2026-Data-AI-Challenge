@@ -59,7 +59,7 @@ export function ClaimTabs({ tabs, action }: { tabs: Tab[]; action?: ReactNode })
             tabIndex={active === tab.id ? 0 : -1}
             onClick={() => setActive(tab.id)}
             onKeyDown={(event) => move(event, index)}
-            className="cursor-pointer border-b-2 border-transparent px-3 py-2.5 sm:px-4 text-sm font-medium whitespace-nowrap text-soft hover:text-ink aria-selected:border-primary aria-selected:text-primary"
+            className="cursor-pointer border-b-[3px] border-transparent px-3 py-2.5 sm:px-4 text-sm font-medium whitespace-nowrap text-soft hover:text-ink aria-selected:border-ice-600 aria-selected:text-ink aria-selected:font-semibold"
           >
             {tab.label}
           </button>

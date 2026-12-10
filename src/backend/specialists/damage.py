@@ -9,19 +9,15 @@ pay automatically and a person decides.
 
 from __future__ import annotations
 
-import os
 import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-# A small file can unpack into a huge picture. OpenCV refuses to decode one above this size.
-os.environ.setdefault("OPENCV_IO_MAX_IMAGE_PIXELS", "50000000")
-
-import cv2
 import numpy as np
 import resvg_py
 
 from models import Evidence
+from safe_cv2 import cv2
 from specialists import damage_model
 
 _METHOD = "hsv-threshold"

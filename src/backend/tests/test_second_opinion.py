@@ -73,3 +73,12 @@ def test_it_asks_once_and_logs_who_asked(claim, monkeypatch):
 def test_a_bad_answer_is_an_error_not_a_guess(claim, monkeypatch):
     monkeypatch.setattr(llm, "complete", lambda *a, **k: "sorry")
     assert client.post(URL, headers=signed_in()).status_code == 502
+
+
+def test_a_provider_failure_says_why(claim, monkeypatch):
+    def limited(*_, **__):
+        raise llm.Unavailable("Gemini's usage limit is reached.")
+
+    monkeypatch.setattr(llm, "complete", limited)
+    answer = client.post(URL, headers=signed_in())
+    assert answer.status_code == 503 and "usage limit" in answer.json()["detail"]

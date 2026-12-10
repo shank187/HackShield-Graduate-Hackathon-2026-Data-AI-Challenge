@@ -26,7 +26,8 @@ function Quotes({ parts }: { parts: Answer["parts"] }) {
   );
 }
 
-export function Assistant({ claimId, questions }: { claimId: string; questions: string[] }) {
+export function Assistant({ claimId, questions, gemini }: { claimId: string; questions: string[]; gemini: boolean }) {
+  const [useModel, setUseModel] = useState(true);
   const [open, setOpen] = useState(false);
   const [turns, setTurns] = useState<Turn[]>([]);
   const [draft, setDraft] = useState("");
@@ -57,7 +58,7 @@ export function Assistant({ claimId, questions }: { claimId: string; questions: 
     setDraft("");
     setPending(question);
     start(async () => {
-      const answer = await askClaim(claimId, question, turns.map((t) => t.question)).catch(() => null);
+      const answer = await askClaim(claimId, question, turns.map((t) => t.question), useModel).catch(() => null);
       setTurns((before) => [...before, { question, answer }]);
       setPending("");
     });
@@ -74,16 +75,18 @@ export function Assistant({ claimId, questions }: { claimId: string; questions: 
       >
         <MessageCircleQuestion aria-hidden="true" className="size-4" /> Ask about this claim
       </button>
+      {/* The page behind is dimmed and blurred while the panel is open; a click on it closes. */}
+      {open && <div aria-hidden="true" onClick={close} className="fixed inset-0 z-30 bg-ink/30 backdrop-blur-sm" />}
       <aside
         aria-labelledby="assistant"
         hidden={!open}
         onKeyDown={(event) => event.key === "Escape" && close()}
-        className="fixed inset-y-0 right-0 z-30 flex w-full flex-col border-l border-line bg-paper shadow-2xl sm:w-[26rem] [&[hidden]]:hidden"
+        className="fixed inset-y-0 right-0 z-40 flex w-full animate-[slide-in_200ms_cubic-bezier(0.16,1,0.3,1)] flex-col overflow-hidden bg-paper shadow-2xl motion-reduce:animate-none sm:inset-y-3 sm:right-3 sm:w-[28rem] sm:rounded-xl [&[hidden]]:hidden"
       >
         <header className="flex items-start justify-between gap-3 border-b border-line px-4 py-3">
           <div>
             <h2 id="assistant" className="font-semibold">Ask about this claim</h2>
-            <p className="text-sm text-soft">Answers from this claim's saved records and links each source. It cannot change a decision.</p>
+            <p className="text-sm text-soft">Answers with sources. It cannot change a decision.</p>
           </div>
           <button type="button" onClick={close} aria-label="Close the assistant" className="cursor-pointer rounded p-1">
             <X aria-hidden="true" className="size-5" />
@@ -99,7 +102,6 @@ export function Assistant({ claimId, questions }: { claimId: string; questions: 
           }}
         >
           <p className="mb-3 text-sm"><a href="#photos">Show the pictures</a></p>
-          {turns.length === 0 && !pending && <p className="text-sm text-soft">Pick a question below, or type your own.</p>}
           {turns.map((turn, index) => (
             <article key={index} ref={index === turns.length - 1 && !pending ? latest : undefined} className="mb-5">
               <h3 className="ml-auto w-fit max-w-[85%] rounded-2xl bg-primary px-3 py-2 text-sm text-primary-foreground">{turn.question}</h3>
@@ -129,7 +131,10 @@ export function Assistant({ claimId, questions }: { claimId: string; questions: 
                   </details>
                 </>
               ) : (
-                <Quotes parts={turn.answer.parts} />
+                <>
+                  {turn.answer.notice && <p className="mt-2 rounded-lg border border-line bg-desk p-3 text-sm">{turn.answer.notice} Here are the records themselves.</p>}
+                  <Quotes parts={turn.answer.parts} />
+                </>
               )}
             </article>
           ))}
@@ -139,19 +144,40 @@ export function Assistant({ claimId, questions }: { claimId: string; questions: 
               <p className="mt-2 text-sm text-soft">Reading the records…</p>
             </article>
           )}
+          {!pending && suggestions.length > 0 && (
+            <div className="mt-2">
+              <p className="mb-2 text-sm text-soft">{turns.length ? "Ask next" : "Suggested for this claim"}</p>
+              <ul className="space-y-2">
+                {suggestions.map((starter) => (
+                  <li key={starter}>
+                    <button type="button" disabled={busy} onClick={() => ask(starter)} className="w-full cursor-pointer rounded-lg border border-line px-3 py-2.5 text-left text-sm font-medium hover:border-primary hover:bg-desk disabled:opacity-50">
+                      {starter}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
 
         <footer className="border-t border-line p-4">
-          {suggestions.length > 0 && <p className="mb-2 text-sm text-soft">{turns.length ? "Ask next" : "Suggested for this claim"}</p>}
-          <ul className="flex flex-wrap gap-2">
-            {suggestions.map((starter) => (
-              <li key={starter}>
-                <button type="button" disabled={busy} onClick={() => ask(starter)} className="cursor-pointer rounded-full border border-line px-3 py-1 text-sm hover:bg-desk disabled:opacity-50">
-                  {starter}
-                </button>
-              </li>
-            ))}
-          </ul>
+          {gemini && (
+            <fieldset className="mb-2 text-sm">
+              <legend className="sr-only">Answer with</legend>
+              <div className="grid grid-cols-2 gap-1 rounded-lg bg-desk p-1">
+                {[
+                  { value: true, label: "Gemini" },
+                  { value: false, label: "Records only" },
+                ].map((choice) => (
+                  <label key={choice.label} className="cursor-pointer rounded-md px-3 py-1 text-center font-medium has-checked:bg-paper has-checked:shadow-xs has-focus-visible:outline-2 has-focus-visible:outline-primary">
+                    <input type="radio" name="answer-with" className="sr-only" checked={useModel === choice.value} onChange={() => setUseModel(choice.value)} />
+                    {choice.label}
+                  </label>
+                ))}
+              </div>
+              <p className="mt-1 text-xs text-soft">{useModel ? "Written answers. The claim's records are sent to Google." : "Quotes from the records. Nothing leaves this server."}</p>
+            </fieldset>
+          )}
           <form
             className="mt-3 flex gap-2"
             onSubmit={(event) => {

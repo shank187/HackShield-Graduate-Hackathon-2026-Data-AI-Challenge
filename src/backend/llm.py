@@ -12,9 +12,16 @@ from __future__ import annotations
 import base64
 import json
 import os
+import urllib.error
 import urllib.request
 
+import access
+
 _GEMINI = "https://generativelanguage.googleapis.com/v1beta/models/"
+
+
+class Unavailable(RuntimeError):
+    """The model gave no answer. The message is safe to show a reviewer."""
 
 
 def model_name() -> str | None:
@@ -40,6 +47,8 @@ def complete(
     model = model_name()
     if model is None:
         raise RuntimeError("no language model is configured")
+    if not access.model_calls.take():
+        raise Unavailable("Too many model questions in the last minute. Wait a moment.")
     if is_local():
         body = {
             "model": model,
@@ -71,5 +80,18 @@ def _post(url: str, body: dict, headers: dict[str, str], timeout: int) -> dict:
     request = urllib.request.Request(
         url, json.dumps(body).encode(), {"Content-Type": "application/json", **headers}
     )
-    with urllib.request.urlopen(request, timeout=timeout) as response:
-        return json.load(response)
+    name = "The local model" if is_local() else "Gemini"
+    # The provider's own error text is not passed on: it can quote the request.
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            return json.load(response)
+    except urllib.error.HTTPError as error:
+        reasons = {
+            429: f"{name}'s usage limit is reached. Wait a minute and try again.",
+            401: f"{name} refused the key. Check the server's settings.",
+            403: f"{name} refused the key. Check the server's settings.",
+        }
+        message = reasons.get(error.code, f"{name} has a problem (error {error.code}).")
+        raise Unavailable(message) from error
+    except (OSError, ValueError) as error:
+        raise Unavailable(f"{name} did not answer in time.") from error

@@ -131,6 +131,19 @@ def run_claim(source: Path, claim_id: str) -> Result:
     return result
 
 
+def hand_to_person(source: Path, claim_id: str) -> None:
+    """Last resort when the run itself crashed: the claim still reaches a reviewer."""
+    try:
+        claim = load_claim(source, claim_id)
+    except Exception:
+        claim = None
+    store = _empty_store(claim_id)
+    decision = _to_a_person(
+        "Automatic processing failed, so a person must handle this claim.", "needs_human_review"
+    )
+    _save(claim_id, claim, store, [], build_result(store, [], decision), _Trace(), None)
+
+
 def _extract(claim: Claim, trace: _Trace) -> list[Evidence]:
     records = _read("form", "claim form", "form", trace, extract_form, claim)
     for attachment in claim.attachments:

@@ -13,10 +13,10 @@ import json
 import os
 from pathlib import Path
 
-import cv2
 import numpy as np
 
 import llm
+from safe_cv2 import cv2
 
 _SYSTEM = (
     "You look at one photo from a car insurance claim and tell a reviewer what is visible. "

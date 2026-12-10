@@ -16,21 +16,35 @@ import datetime as dt
 import json
 import re
 import shutil
+import sys
 from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter, Depends, FastAPI, File, Form, Header, HTTPException, UploadFile
+from fastapi import (
+    APIRouter,
+    Depends,
+    FastAPI,
+    File,
+    Form,
+    Header,
+    HTTPException,
+    Query,
+    UploadFile,
+)
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 import access
+import llm
 import records
 import settings
 from intake.validate import MAX_ATTACHMENT_BYTES
-from output import assistant, second_opinion
+from output import assistant, policy_help, second_opinion
 from output.claimant import claimant_view
-from pipeline import run_claim
+from pipeline import hand_to_person, run_claim
 from precheck import precheck
+from specialists.damage import preview_png
+from specialists.document import extract_document
 from uploads import (
     ESTIMATE_TYPES,
     PHOTO_TYPES,
@@ -87,6 +101,12 @@ def policies() -> list[dict[str, str]]:
     """The fictional policies a demo claim can be made on."""
     known = json.loads(settings.POLICIES_FILE.read_text("utf-8"))
     return [{"policy_id": p["policy_id"], "product": p["product"]} for p in known]
+
+
+@app.get("/api/policy/clauses")
+def policy_clauses(q: Annotated[str, Query(max_length=200)] = "") -> list[dict[str, str]]:
+    """Clauses of the fictional policy that share words with a question. No claim data."""
+    return policy_help.search(q, settings.CONTRACT_FILE)
 
 
 # --- Claimant -----------------------------------------------------------------------------------
@@ -177,6 +197,9 @@ def submit_claim(
         shutil.rmtree(source.parent)  # the claim was not accepted, so its files are not kept
         detail = "Claim processing is not available yet: some readers are not built."
         raise HTTPException(501, detail) from error
+    except Exception as error:  # a broken step must not lose the claim
+        print(f"claim {claim_id}: the run failed ({type(error).__name__})", file=sys.stderr)
+        hand_to_person(source, claim_id)
     code = access.new_claim_code(source.parent)
     return claimant_view(records.load_review(source.parent)) | {"access_code": code}
 
@@ -188,6 +211,77 @@ def claim_status(claim_id: str, x_claim_code: Annotated[str, Header()] = "") -> 
     if folder is None or not access.claim_code_matches(folder, x_claim_code):
         raise HTTPException(404, "No such claim.")
     return claimant_view(records.load_review(folder))
+
+
+@app.post("/api/claims/{claim_id}/withdraw")
+def withdraw_claim(claim_id: str, x_claim_code: Annotated[str, Header()] = "") -> dict[str, Any]:
+    """Only while nothing is decided. A withdrawn claim cannot be decided afterwards."""
+    folder = _open_claim(claim_id, x_claim_code)
+    try:
+        records.withdraw(folder)
+    except records.Closed as error:
+        raise HTTPException(409, str(error)) from error
+    return claimant_view(records.load_review(folder))
+
+
+@app.post("/api/claims/{claim_id}/documents", status_code=201)
+def add_documents(
+    claim_id: str,
+    x_claim_code: Annotated[str, Header()] = "",
+    note: Annotated[str, Form(max_length=500)] = "",
+    photo: Photo = None,
+    estimate: Annotated[UploadFile | None, File()] = None,
+) -> dict[str, Any]:
+    """Add a photo, an estimate or a message to an undecided claim. It stays with a person:
+    the first assessment is not run again, so new files cannot clear a flag by themselves."""
+    folder = _open_claim(claim_id, x_claim_code)
+    if len(records.additions(folder)) >= records.MAX_ADDITIONS:  # before anything is written
+        raise HTTPException(409, f"A claim can be updated {records.MAX_ADDITIONS} times.")
+    sent = [
+        ("photo", photo, "photo", PHOTO_TYPES),
+        ("estimate", estimate, "estimate", ESTIMATE_TYPES),
+    ]
+    try:
+        files = [
+            check_file(field, upload.file.read(MAX_ATTACHMENT_BYTES + 1), stem, allowed)
+            for field, upload, stem, allowed in sent
+            if upload is not None and upload.filename
+        ]
+    except RefusedFile as error:
+        _refuse(error.field, str(error))
+    if not files and not note.strip():
+        _refuse("photo", "Add a photo, an estimate or a message.")
+    number = len(records.additions(folder)) + 1
+    entry: dict[str, Any] = {"note": note.strip(), "photos": [], "readings": []}
+    try:
+        (folder / "added").mkdir(exist_ok=True)
+        for file in files:
+            path = folder / "added" / f"{number}-{file.name}"
+            path.write_bytes(file.content)
+            if file.name.startswith("photo"):
+                if (png := preview_png(path)) is not None:
+                    (folder / "previews").mkdir(exist_ok=True)
+                    (folder / "previews" / f"added-{number}.png").write_bytes(png)
+                    entry["photos"].append(f"added-{number}")
+            else:
+                entry["readings"] += [record.claim for record in extract_document(path)]
+        records.add_to_claim(folder, entry)
+    except records.Closed as error:
+        raise HTTPException(409, str(error)) from error
+    return claimant_view(records.load_review(folder))
+
+
+def _open_claim(claim_id: str, code: str):
+    """The claimant's own claim, still undecided, within the limit on changes."""
+    folder = records.run_folder(settings.RUNS_DIR, claim_id)
+    if folder is None or not access.claim_code_matches(folder, code):
+        raise HTTPException(404, "No such claim.")
+    view = claimant_view(records.load_review(folder))
+    if view["status"] != "under_review":
+        raise HTTPException(409, "This claim can no longer be changed.")
+    if not access.changes.take():
+        raise HTTPException(429, "Too many changes at once. Try again in a few minutes.")
+    return folder
 
 
 # --- Reviewer -----------------------------------------------------------------------------------
@@ -249,6 +343,7 @@ class Question(BaseModel):
     model_config = ConfigDict(extra="forbid")
     question: str = Field(min_length=1, max_length=300)
     asked: list[Annotated[str, Field(max_length=300)]] = Field(default=[], max_length=30)
+    use_model: bool = True  # False answers from the records only; nothing leaves the server
 
 
 @review_api.post("/{claim_id}/ask")
@@ -256,7 +351,9 @@ def ask(claim_id: str, body: Question) -> dict[str, Any]:
     """Answer from this claim's saved records only. Nothing is changed."""
     saved = _with_opinions(records.load_review(_folder(claim_id)))
     following = assistant.suggest(saved, (*body.asked, body.question))
-    return assistant.answer(saved, body.question) | {"next": following}
+    return assistant.answer(saved, body.question, body.use_model, tuple(body.asked[-4:])) | {
+        "next": following
+    }
 
 
 @review_api.get("/{claim_id}/preview/{name}")
@@ -287,6 +384,8 @@ def opinion(claim_id: str, name: str, automatic: bool = False) -> dict[str, Any]
     )
     try:
         return second_opinion.look(_folder(claim_id), name, described, automatic)
+    except llm.Unavailable as error:
+        raise HTTPException(503, str(error)) from error
     except Exception as error:
         raise HTTPException(502, "Gemini did not give a usable answer. Try again.") from error
 
@@ -306,6 +405,8 @@ def decide(claim_id: str, body: ReviewerDecision) -> dict[str, Any]:
     try:
         amount = body.eligible_amount_eur or 0
         records.record_decision(folder, body.coverage_decision, amount, note)
+    except records.Closed as error:
+        raise HTTPException(409, str(error)) from error
     except FileExistsError as error:
         raise HTTPException(409, "This claim already has a decision.") from error
     return records.load_review(folder)
