@@ -27,7 +27,7 @@ src/vision/          optional damage model service
 db/schema.sql        Postgres tables, not used yet
 results/             example decision and measured results
 runs/                per-claim working files (ignored by Git)
-docs/                design, contract, diagrams, report
+docs/                design, contract, patterns, report
 contracts/, data/    organizer files: never edit
 compose.yaml         db, backend, frontend, optional vision
 ```
@@ -44,7 +44,7 @@ compose.yaml         db, backend, frontend, optional vision
 | --- | --- |
 | Backend | Python 3.12, `uv`, FastAPI, Pydantic, pytest, ruff |
 | Specialists and retrieval | OpenCV (headless), `pypdf`, `rank_bm25`, `resvg-py` for SVG |
-| Frontend | Next.js, TypeScript |
+| Frontend | Next.js, TypeScript, Tailwind; fonts served by the app |
 | Storage | Files in `runs/`; a Postgres service is set up for later |
 | Models | optional: a damage model in its own container, Gemini or Ollama for the assistant |
 
