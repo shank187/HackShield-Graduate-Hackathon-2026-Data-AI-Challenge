@@ -61,7 +61,7 @@ Claimants use "Send a claim" and "Follow a claim"; reviewers sign in with `REVIE
 
 With Gemini set up, a reviewer can also ask it about one photo; it is asked automatically only when our damage model marked nothing and a reviewer opens the claim. It receives a downscaled copy without camera data, plus the claimant's description. Its boxes are drawn in a second colour, its percentages are its own statement and are not calibrated, and each answer is logged with the model, time and trigger (`opinions.json` in the run). The assistant can answer with Gemini or from the records only. Model calls are limited to 20 a minute; when the provider is slow, refuses or is over its limit, the reviewer is told why and still gets the quoted records. The claim form checks files before sending for what is missing or unreadable; it deliberately says nothing about dates or amounts that disagree.
 
-Uploaded photos must be JPG or PNG (drawings are refused), pictures above 50 megapixels are not decoded, and estimate lines over 300 characters are ignored. Duplicate detection covers reused photos only; there is no automatic-payment ceiling or per-client rate limit yet.
+Uploaded photos must be JPG or PNG (drawings are refused), pictures above 50 megapixels are not decoded, and estimate lines over 300 characters are ignored. Duplicate detection covers reused photos only; an automatic payment is limited to 5,000 EUR (a chosen value), and there is no per-client rate limit yet.
 
 Without `make`:
 

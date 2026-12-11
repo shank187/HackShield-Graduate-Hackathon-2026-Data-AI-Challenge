@@ -13,6 +13,7 @@ const RULES: [string, string][] = [
   ["other_area", "Description, estimate and drawing name the same area"],
   ["no_visible_damage", "A picture shows damage"],
   ["weak_evidence", "The evidence is strong enough to pay automatically"],
+  ["above_limit", "The amount is within the limit for automatic payment"],
   ["covered", "Covered: estimate minus deductible"],
 ];
 

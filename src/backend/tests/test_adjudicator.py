@@ -266,3 +266,37 @@ def test_explanation_never_states_that_fraud_happened():
     text = adjudicate(*official_cases()[2]).explanation.lower()
     assert "not proof" in text
     assert "fraudulent" not in text and "fraud is proven" not in text
+
+
+@pytest.mark.parametrize(("estimate", "route"), [(5300, "automatic"), (5300.01, "human_review")])
+def test_a_payment_above_the_limit_goes_to_a_person(estimate, route):
+    """The deductible of this policy is 300, so 5300 pays exactly the 5000 limit."""
+    records = [
+        e.model_copy(update={"attributes": e.attributes | {"amount_eur": estimate}})
+        if e.evidence_id == "ev-pdf-estimate-amount"
+        else e
+        for e in extracted()
+    ]
+    decision = decide_and_validate(case(1, records))
+    assert decision.route == route
+    assert decision.eligible_amount_eur == (5000 if route == "automatic" else 0)
+
+
+@pytest.mark.parametrize(
+    ("told", "route"),
+    [
+        ("Engine failure without a collision.", "automatic"),
+        ("Smoke came from under the bonnet and the car stopped.", "automatic"),
+        ("Another car crashed into my door.", "human_review"),
+        ("Une voiture a heurté ma portière.", "human_review"),
+    ],
+)
+def test_a_mechanical_claim_that_describes_bodywork_damage_is_not_refused_alone(told, route):
+    records = [
+        e.model_copy(update={"attributes": e.attributes | {"value": told}})
+        if e.evidence_id == "ev-form-incident-description"
+        else e
+        for e in extracted(4)
+    ]
+    decision = decide_and_validate(case(4, records, findings=contradictions(False)))
+    assert decision.route == route and decision.eligible_amount_eur == 0

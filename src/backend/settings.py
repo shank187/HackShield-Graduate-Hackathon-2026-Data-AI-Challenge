@@ -23,6 +23,8 @@ RUNS_DIR = REPO_ROOT / "runs"
 
 # Below this, a claim that would be paid goes to a person instead.
 AUTOMATIC_MIN_CONFIDENCE = 0.5
+# A larger payment goes to a person. A chosen value, not calibrated.
+AUTOMATIC_MAX_EUR = 5000.0
 
 
 class FraudConfig(BaseModel):

@@ -32,8 +32,11 @@ from models import (
     FraudRisk,
     Route,
 )
-from settings import AUTOMATIC_MIN_CONFIDENCE, load_fraud_config
+from reasoning.areas import areas
+from settings import AUTOMATIC_MAX_EUR, AUTOMATIC_MIN_CONFIDENCE, load_fraud_config
 
+# Parts that only a blow damages. Bonnet and wheel are left out: breakdowns mention them too.
+_BODY_PARTS = {"door", "wing", "bumper", "glass", "lamp", "mirror", "boot", "roof"}
 # Read once at import, so deciding a claim opens no file at all.
 _REVIEW_THRESHOLD = load_fraud_config().review_threshold
 
@@ -168,6 +171,17 @@ def _excluded(ctx: RuleContext) -> Decision | None:
     category = ctx.classification.category
     evidence = ["ev-form-incident-type", "ev-policy-coverage"]
     if category == "mechanical":
+        # A refusal must not rest on one choice in a list that the claimant's own words contradict.
+        told = str(ctx.attr("ev-form-incident-description", "value") or "")
+        if areas(told)["part"] & _BODY_PARTS:
+            return ctx.decide(
+                "undetermined",
+                "human_review",
+                ["C-01", "C-02"],
+                [*evidence, "ev-form-incident-description"],
+                "The claim says mechanical failure, but the description names damage to the "
+                "bodywork. A person must check before it is refused.",
+            )
         reason, clause = "Mechanical failure is excluded from collision cover.", "C-02"
     elif category == "collision_damage" and not ctx.store.get("ev-policy-collision-coverage"):
         reason, clause = "The policy has no collision damage cover.", "C-01"
@@ -303,10 +317,29 @@ def _weak_evidence(ctx: RuleContext) -> Decision | None:
     )
 
 
+def _payable(ctx: RuleContext) -> float:
+    deductible = ctx.attr("ev-policy-deductible", "deductible_eur")
+    return round(max(0.0, ctx.estimate_eur() - deductible), 2)
+
+
+def _above_limit(ctx: RuleContext) -> Decision | None:
+    amount = _payable(ctx)
+    if amount <= AUTOMATIC_MAX_EUR:
+        return None
+    return ctx.decide(
+        "undetermined",
+        "human_review",
+        ["C-05"],
+        [e.evidence_id for e in ctx.payment_evidence()],
+        f"The amount of {amount:g} EUR is above the {AUTOMATIC_MAX_EUR:g} EUR limit for "
+        "automatic payment.",
+    )
+
+
 def _covered(ctx: RuleContext) -> Decision:
     estimate = ctx.estimate_eur()
     deductible = ctx.attr("ev-policy-deductible", "deductible_eur")
-    amount = round(max(0.0, estimate - deductible), 2)
+    amount = _payable(ctx)
     return ctx.decide(
         "covered",
         "automatic",
@@ -329,6 +362,7 @@ RULES: tuple[Rule, ...] = (
     _other_area,
     _no_visible_damage,
     _weak_evidence,
+    _above_limit,
     _covered,  # always answers
 )
 

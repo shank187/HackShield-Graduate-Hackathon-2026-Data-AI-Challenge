@@ -50,7 +50,7 @@ Storage: runs/<claim_id>/ (files, records, trace)
 | --- | --- | --- | --- | --- |
 | 1 | invalid input | undetermined | human_review | none |
 | 2 | no usable evidence of the incident type, or it disagrees with the claim | undetermined | human_review | none |
-| 3 | mechanical failure, or no collision cover | not_covered | automatic | C-02 (no cover: C-01) |
+| 3 | mechanical failure, or no collision cover (a mechanical claim whose description names bodywork damage goes to a person instead) | not_covered | automatic | C-02 (no cover: C-01) |
 | 4 | other incident type | undetermined | human_review | none |
 | 5 | date, description, image or estimate missing, or any unusable file | undetermined | human_review | C-03 |
 | 6 | contradiction that affects payment | undetermined | fraud_review | C-01, C-04 |
@@ -59,9 +59,10 @@ Storage: runs/<claim_id>/ (files, records, trace)
 | 9 | the description, the estimate and the drawing's words name different parts or sides of the vehicle | undetermined | human_review | C-01 |
 | 10 | no image shows damage | undetermined | human_review | C-01 |
 | 11 | evidence for the payment below 0.5 confidence | undetermined | human_review | C-01 |
-| 12 | otherwise | covered (estimate - deductible) | automatic | C-01, C-05 |
+| 12 | amount payable above 5,000 EUR | undetermined | human_review | C-05 |
+| 13 | otherwise | covered (estimate - deductible) | automatic | C-01, C-05 |
 
-Rules 12, 5, 6 and 3 give the expected results for CLM-SYN-001 to 004 (run end to end by the evaluation harness). The order and the choices for rows 2, 4, 7, 8, 9, 10 and 11, and "any unusable file" in row 5, are ours. Rule 1 lives in the pipeline; rules 2-12 in `adjudication/adjudicator.py`.
+Rules 13, 5, 6 and 3 give the expected results for CLM-SYN-001 to 004 (run end to end by the evaluation harness). The order and the choices for rows 2, 4, 7, 8, 9, 10, 11 and 12, and "any unusable file" in row 5, are ours. Rule 1 lives in the pipeline; rules 2-13 in `adjudication/adjudicator.py`.
 
 **Fraud values:** estimate dated before the incident 0.5; declared amount more than 10% from the estimate 0.4; a photo already sent with another claim 0.5; review threshold 0.4; sum capped at 1.
 
