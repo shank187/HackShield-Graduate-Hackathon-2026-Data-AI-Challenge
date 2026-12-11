@@ -10,6 +10,7 @@ const RULES: [string, string][] = [
   ["contradiction", "No contradiction affects payment"],
   ["outside_policy_dates", "The incident is inside the policy period"],
   ["other_currency", "The estimate is in euros"],
+  ["other_area", "The description and the estimate name the same area"],
   ["no_visible_damage", "A picture shows damage"],
   ["weak_evidence", "The evidence is strong enough to pay automatically"],
   ["covered", "Covered: estimate minus deductible"],

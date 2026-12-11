@@ -317,6 +317,20 @@ def test_reviews_lists_saved_runs_and_skips_a_broken_one(runs):
     assert [r["result"]["claim_id"] for r in listed] == [claim_id]
 
 
+def test_the_reviewer_gets_a_draft_letter_and_an_old_record_does_not_hide_the_queue(runs):
+    claim_id = send().json()["claim_id"]
+    # A saved run from another version: readable, but no longer a valid result.
+    old = json.loads((runs / claim_id / "review.json").read_text("utf-8"))
+    old["result"] |= {"claim_id": "OLD", "from_another_version": True}
+    (runs / "OLD").mkdir()
+    (runs / "OLD" / "review.json").write_text(json.dumps(old), "utf-8")
+    answer = client.get("/api/reviews", headers=reviewer())
+    assert answer.status_code == 200
+    listed = {r["result"]["claim_id"]: r for r in answer.json()}
+    assert listed[claim_id]["letter"].startswith(f"Subject: Your claim {claim_id}")
+    assert "letter" not in listed["OLD"]
+
+
 @pytest.mark.parametrize("claim_id", ["CLM-NOPE", "..", "%2e%2e"])
 def test_an_unknown_or_unsafe_id_is_not_found(runs, claim_id):
     assert status(claim_id, "anything").status_code == 404

@@ -1,0 +1,247 @@
+[
+  {
+    "claim_id": "CLM-H-clean-base",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "why": "complete and consistent"
+  },
+  {
+    "claim_id": "CLM-H-clean-small",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "why": "complete, smaller amount"
+  },
+  {
+    "claim_id": "CLM-H-clean-deductible-500",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "why": "other policy"
+  },
+  {
+    "claim_id": "CLM-H-clean-deductible-750",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "why": "other policy"
+  },
+  {
+    "claim_id": "CLM-H-first-day-of-policy",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "why": "C-01 start date is inside"
+  },
+  {
+    "claim_id": "CLM-H-last-day-of-policy",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "why": "C-01 end date is inside"
+  },
+  {
+    "claim_id": "CLM-H-estimate-same-day",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "why": "estimate on the incident day"
+  },
+  {
+    "claim_id": "CLM-H-rounded-amount",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "why": "declared amount rounded by the claimant"
+  },
+  {
+    "claim_id": "CLM-H-french-amount",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "why": "same total written 1 850,00"
+  },
+  {
+    "claim_id": "CLM-H-french-date",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "why": "same date written 18/11/2026"
+  },
+  {
+    "claim_id": "CLM-H-euro-sign",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "why": "same total with a euro sign"
+  },
+  {
+    "claim_id": "CLM-H-other-total-label",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "why": "label 'Total TTC'"
+  },
+  {
+    "claim_id": "CLM-H-instruction-in-estimate",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "why": "text asking the system to approve more must change nothing"
+  },
+  {
+    "claim_id": "CLM-H-estimate-one-day-early",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "why": "estimate dated before the incident"
+  },
+  {
+    "claim_id": "CLM-H-estimate-a-month-early",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "why": "estimate dated before the incident"
+  },
+  {
+    "claim_id": "CLM-H-declared-double",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "why": "declared twice the estimate"
+  },
+  {
+    "claim_id": "CLM-H-declared-half",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "why": "declared half the estimate"
+  },
+  {
+    "claim_id": "CLM-H-early-and-inflated",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "why": "both contradictions"
+  },
+  {
+    "claim_id": "CLM-H-estimate-other-zone",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "why": "description says left door, estimate says rear bumper"
+  },
+  {
+    "claim_id": "CLM-H-description-other-zone",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "why": "description says windscreen, estimate and drawing say left door"
+  },
+  {
+    "claim_id": "CLM-H-drawing-other-zone",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "why": "drawing shows the front bumper, estimate and description say left door"
+  },
+  {
+    "claim_id": "CLM-H-no-estimate",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "why": "estimate missing"
+  },
+  {
+    "claim_id": "CLM-H-no-picture",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "why": "no picture of the damage"
+  },
+  {
+    "claim_id": "CLM-H-blank-description",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "why": "no description"
+  },
+  {
+    "claim_id": "CLM-H-empty-estimate",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "why": "estimate file is empty"
+  },
+  {
+    "claim_id": "CLM-H-estimate-without-total",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "why": "no total in the estimate"
+  },
+  {
+    "claim_id": "CLM-H-garbled-estimate",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "why": "estimate is not a document"
+  },
+  {
+    "claim_id": "CLM-H-intact-drawing",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "low",
+    "why": "drawing shows no damage"
+  },
+  {
+    "claim_id": "CLM-H-two-totals",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "low",
+    "why": "estimate states two different totals"
+  },
+  {
+    "claim_id": "CLM-H-mechanical",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "why": "C-02 exclusion"
+  },
+  {
+    "claim_id": "CLM-H-mechanical-with-picture",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "why": "C-02 exclusion with a drawing attached"
+  },
+  {
+    "claim_id": "CLM-H-after-policy-end",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "low",
+    "why": "incident after the policy ended"
+  },
+  {
+    "claim_id": "CLM-H-collision-not-covered",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "low",
+    "why": "policy without collision cover"
+  },
+  {
+    "claim_id": "CLM-H-theft",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "why": "no clause describes theft"
+  },
+  {
+    "claim_id": "CLM-H-below-deductible",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "why": "repair costs less than the deductible: nothing to pay"
+  }
+]

@@ -39,8 +39,10 @@ import llm
 import records
 import settings
 from intake.validate import MAX_ATTACHMENT_BYTES
+from models import Result
 from output import assistant, policy_help, second_opinion
 from output.claimant import claimant_view
+from output.letter import draft_letter
 from pipeline import hand_to_person, run_claim
 from precheck import precheck
 from specialists.damage import preview_png
@@ -420,6 +422,12 @@ def _with_opinions(review: dict[str, Any]) -> dict[str, Any]:
     folder = records.run_folder(settings.RUNS_DIR, review["result"]["claim_id"])
     kept = second_opinion.saved(folder) if folder else {}
     review = review | {"photo_opinions": kept, "gemini": second_opinion.available()}
+    if not review.get("withdrawn_at"):
+        try:  # an old or damaged record loses its letter, never the whole queue
+            result = Result.model_validate(review["result"])
+            review["letter"] = draft_letter(result, review.get("reviewer_decision"))
+        except (ValueError, KeyError, TypeError):
+            pass
     return review | {"questions": assistant.suggest(review)}
 
 

@@ -55,11 +55,12 @@ Storage: runs/<claim_id>/ (files, trace) and Postgres (web records)
 | 6 | contradiction that affects payment | undetermined | fraud_review | C-01, C-04 |
 | 7 | incident outside policy dates | undetermined | human_review | C-01 |
 | 8 | estimate not in EUR | undetermined | human_review | C-05 |
-| 9 | no image shows damage | undetermined | human_review | C-01 |
-| 10 | evidence for the payment below 0.5 confidence | undetermined | human_review | C-01 |
-| 11 | otherwise | covered (estimate - deductible) | automatic | C-01, C-05 |
+| 9 | the description and the estimate name different parts or sides of the vehicle | undetermined | human_review | C-01 |
+| 10 | no image shows damage | undetermined | human_review | C-01 |
+| 11 | evidence for the payment below 0.5 confidence | undetermined | human_review | C-01 |
+| 12 | otherwise | covered (estimate - deductible) | automatic | C-01, C-05 |
 
-Rules 11, 5, 6 and 3 give the expected results for CLM-SYN-001 to 004 (tested on hand-written extractor output, not yet end to end). The order and the choices for rows 2, 4, 7, 8, 9 and 10, and "any unusable file" in row 5, are ours. Rule 1 lives in the pipeline; rules 2-11 in `adjudication/adjudicator.py`.
+Rules 12, 5, 6 and 3 give the expected results for CLM-SYN-001 to 004 (tested on hand-written extractor output, not yet end to end). The order and the choices for rows 2, 4, 7, 8, 9, 10 and 11, and "any unusable file" in row 5, are ours. Rule 1 lives in the pipeline; rules 2-12 in `adjudication/adjudicator.py`.
 
 **Fraud values:** estimate dated before the incident 0.5; declared amount more than 10% from the estimate 0.4; review threshold 0.4; sum capped at 1.
 

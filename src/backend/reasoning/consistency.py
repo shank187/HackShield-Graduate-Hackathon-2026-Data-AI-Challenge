@@ -8,6 +8,7 @@ from __future__ import annotations
 from datetime import date
 
 from models import Classification, Consistency, Evidence, EvidenceStore, Finding
+from reasoning.areas import conflict
 from settings import load_fraud_config
 
 
@@ -16,6 +17,7 @@ def run_checks(store: EvidenceStore, classification: Classification) -> list[Fin
     return [
         *_missing(store),
         *_contradictions(store, classification.category == "collision_damage"),
+        *_areas(store),
         *_policy_dates(store),
     ]
 
@@ -116,6 +118,22 @@ def _contradictions(store: EvidenceStore, affects_payment: bool) -> list[Finding
             )
         )
     return findings
+
+
+def _areas(store: EvidenceStore) -> list[Finding]:
+    """Never affects the score: a reading of free text is too weak to raise a fraud flag."""
+    described = str(_value(store, "ev-form-incident-description", "value") or "")
+    quoted = str(_value(store, "ev-pdf-estimate-zone", "zone") or "")
+    if not conflict(described, quoted):
+        return []
+    return [
+        Finding(
+            code="ZONE_MISMATCH",
+            kind="contradiction",
+            message="The description and the estimate name different parts of the vehicle.",
+            evidence_ids=["ev-form-incident-description", "ev-pdf-estimate-zone"],
+        )
+    ]
 
 
 def _policy_dates(store: EvidenceStore) -> list[Finding]:

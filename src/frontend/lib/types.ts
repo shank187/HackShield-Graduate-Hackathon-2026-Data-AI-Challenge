@@ -69,6 +69,8 @@ export type Review = {
   } | null;
   // What the claimant did after sending. The assessment above does not include it.
   withdrawn_at?: string | null;
+  // A draft for the handler to check and send; absent on the hand-written examples.
+  letter?: string;
   additions?: { at: string; note: string; photos: string[]; readings: string[] }[];
   // Set by the frontend on the hand-written examples.
   sample?: boolean;

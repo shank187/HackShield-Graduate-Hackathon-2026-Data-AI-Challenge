@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { DecisionPanel } from "@/components/decision-panel";
 import { ClaimNav } from "@/components/review/claim-nav";
+import { Letter } from "@/components/review/letter";
 import { Assistant } from "@/components/review/assistant";
 import { DecisionPath } from "@/components/review/decision-path";
 import { Amounts, FraudMeter, Timeline } from "@/components/review/facts";
@@ -222,6 +223,7 @@ export default async function ClaimReview({ params, searchParams }: Props) {
           { id: "review", label: "Review", content: overview },
           { id: "proof", label: `Evidence (${evidences.length + clauses.length})`, content: proof },
           { id: "how", label: "How decided", content: how },
+          ...(review.letter ? [{ id: "letter", label: "Letter", content: <Letter text={review.letter} /> }] : []),
         ]}
       />
 

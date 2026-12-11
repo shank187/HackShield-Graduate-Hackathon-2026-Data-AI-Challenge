@@ -19,6 +19,7 @@ const EVIDENCE: Record<string, string> = {
 const FINDINGS: Record<string, string> = {
   DATE_ORDER: "The estimate is dated before the incident",
   AMOUNT_MISMATCH: "The declared and estimated amounts differ",
+  ZONE_MISMATCH: "The description and the estimate name different parts",
   MISSING_DESCRIPTION: "No description of the incident",
   MISSING_IMAGE: "No photo of the damage",
   MISSING_ESTIMATE: "No repair estimate",
@@ -68,6 +69,7 @@ type Guide = { means: string; todo: string };
 const FINDING_GUIDE: Record<string, Guide> = {
   DATE_ORDER: { means: "A repair cannot normally be priced before the damage happened.", todo: "Ask the garage to confirm the date of the estimate." },
   AMOUNT_MISMATCH: { means: "The claimant asks for an amount the estimate does not support.", todo: "Ask the claimant to explain the difference, or send a new estimate." },
+  ZONE_MISMATCH: { means: "The damage described is not the damage priced.", todo: "Ask which damage the claim is about, and for photos of it." },
   MISSING_DESCRIPTION: { means: "It is not known what happened.", todo: "Ask the claimant to describe the incident." },
   MISSING_IMAGE: { means: "The damage cannot be checked.", todo: "Ask the claimant for photos of the damage." },
   MISSING_ESTIMATE: { means: "Without an estimate the amount to pay cannot be worked out.", todo: "Ask the claimant for a dated repair estimate." },
@@ -78,6 +80,7 @@ const RULE_GUIDE: Record<string, Guide & { title: string }> = {
   weak_evidence: { title: "The picture cannot be judged automatically", means: "The reader is not reliable enough on this picture to pay without a person.", todo: "Look at the photo and check that the damage matches the description and the estimate." },
   no_visible_damage: { title: "The reader found no damage in the pictures", means: "It only matches colour, so it can miss real damage.", todo: "Look at the pictures yourself." },
   incomplete: { title: "A file is missing or could not be read", means: "The claim cannot be decided with what arrived.", todo: "Open the file listed under Evidence, or ask for it again." },
+  other_area: { title: "The damaged part does not match", means: "The description and the estimate name different parts of the vehicle.", todo: "Ask which damage the claim is about, and for photos of it." },
   other_currency: { title: "The estimate is not in euros", means: "The amount cannot be compared or paid as it is.", todo: "Ask for an estimate in euros." },
   unproven_type: { title: "The type of incident is not established", means: "Cover depends on what happened.", todo: "Confirm the type of incident with the claimant." },
   unknown_incident: { title: "No automatic rule for this type of incident", means: "Only collision and mechanical failure are decided automatically.", todo: "Decide it from the policy." },

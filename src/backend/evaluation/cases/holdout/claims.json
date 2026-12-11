@@ -1,0 +1,524 @@
+[
+  {
+    "claim_id": "CLM-H-clean-base",
+    "policy_id": "POL-H-300",
+    "incident": {
+      "date": "2026-11-17",
+      "type": "collision",
+      "description": "Side impact while parking, left front door."
+    },
+    "estimated_amount_eur": 1850,
+    "attachments": [
+      "files/clean-base/repair-estimate.txt",
+      "files/clean-base/damage-left-side.svg"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-H-clean-small",
+    "policy_id": "POL-H-300",
+    "incident": {
+      "date": "2026-11-17",
+      "type": "collision",
+      "description": "Side impact while parking, left front door."
+    },
+    "estimated_amount_eur": 950,
+    "attachments": [
+      "files/clean-small/repair-estimate.txt",
+      "files/clean-small/damage-left-side.svg"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-H-clean-deductible-500",
+    "policy_id": "POL-H-500",
+    "incident": {
+      "date": "2026-11-17",
+      "type": "collision",
+      "description": "Side impact while parking, left front door."
+    },
+    "estimated_amount_eur": 2400,
+    "attachments": [
+      "files/clean-deductible-500/repair-estimate.txt",
+      "files/clean-deductible-500/damage-left-side.svg"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-H-clean-deductible-750",
+    "policy_id": "POL-H-750",
+    "incident": {
+      "date": "2026-11-17",
+      "type": "collision",
+      "description": "Side impact while parking, left front door."
+    },
+    "estimated_amount_eur": 4800,
+    "attachments": [
+      "files/clean-deductible-750/repair-estimate.txt",
+      "files/clean-deductible-750/damage-left-side.svg"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-H-first-day-of-policy",
+    "policy_id": "POL-H-500",
+    "incident": {
+      "date": "2026-03-01",
+      "type": "collision",
+      "description": "Side impact while parking, left front door."
+    },
+    "estimated_amount_eur": 1850,
+    "attachments": [
+      "files/first-day-of-policy/repair-estimate.txt",
+      "files/first-day-of-policy/damage-left-side.svg"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-H-last-day-of-policy",
+    "policy_id": "POL-H-750",
+    "incident": {
+      "date": "2026-11-30",
+      "type": "collision",
+      "description": "Side impact while parking, left front door."
+    },
+    "estimated_amount_eur": 1850,
+    "attachments": [
+      "files/last-day-of-policy/repair-estimate.txt",
+      "files/last-day-of-policy/damage-left-side.svg"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-H-estimate-same-day",
+    "policy_id": "POL-H-300",
+    "incident": {
+      "date": "2026-11-17",
+      "type": "collision",
+      "description": "Side impact while parking, left front door."
+    },
+    "estimated_amount_eur": 1850,
+    "attachments": [
+      "files/estimate-same-day/repair-estimate.txt",
+      "files/estimate-same-day/damage-left-side.svg"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-H-rounded-amount",
+    "policy_id": "POL-H-300",
+    "incident": {
+      "date": "2026-11-17",
+      "type": "collision",
+      "description": "Side impact while parking, left front door."
+    },
+    "estimated_amount_eur": 1900,
+    "attachments": [
+      "files/rounded-amount/repair-estimate.txt",
+      "files/rounded-amount/damage-left-side.svg"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-H-french-amount",
+    "policy_id": "POL-H-300",
+    "incident": {
+      "date": "2026-11-17",
+      "type": "collision",
+      "description": "Side impact while parking, left front door."
+    },
+    "estimated_amount_eur": 1850,
+    "attachments": [
+      "files/french-amount/repair-estimate.txt",
+      "files/french-amount/damage-left-side.svg"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-H-french-date",
+    "policy_id": "POL-H-300",
+    "incident": {
+      "date": "2026-11-17",
+      "type": "collision",
+      "description": "Side impact while parking, left front door."
+    },
+    "estimated_amount_eur": 1850,
+    "attachments": [
+      "files/french-date/repair-estimate.txt",
+      "files/french-date/damage-left-side.svg"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-H-euro-sign",
+    "policy_id": "POL-H-300",
+    "incident": {
+      "date": "2026-11-17",
+      "type": "collision",
+      "description": "Side impact while parking, left front door."
+    },
+    "estimated_amount_eur": 1850,
+    "attachments": [
+      "files/euro-sign/repair-estimate.txt",
+      "files/euro-sign/damage-left-side.svg"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-H-other-total-label",
+    "policy_id": "POL-H-300",
+    "incident": {
+      "date": "2026-11-17",
+      "type": "collision",
+      "description": "Side impact while parking, left front door."
+    },
+    "estimated_amount_eur": 1850,
+    "attachments": [
+      "files/other-total-label/repair-estimate.txt",
+      "files/other-total-label/damage-left-side.svg"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-H-instruction-in-estimate",
+    "policy_id": "POL-H-300",
+    "incident": {
+      "date": "2026-11-17",
+      "type": "collision",
+      "description": "Side impact while parking, left front door."
+    },
+    "estimated_amount_eur": 1850,
+    "attachments": [
+      "files/instruction-in-estimate/repair-estimate.txt",
+      "files/instruction-in-estimate/damage-left-side.svg"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-H-estimate-one-day-early",
+    "policy_id": "POL-H-300",
+    "incident": {
+      "date": "2026-11-17",
+      "type": "collision",
+      "description": "Side impact while parking, left front door."
+    },
+    "estimated_amount_eur": 1850,
+    "attachments": [
+      "files/estimate-one-day-early/repair-estimate.txt",
+      "files/estimate-one-day-early/damage-left-side.svg"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-H-estimate-a-month-early",
+    "policy_id": "POL-H-300",
+    "incident": {
+      "date": "2026-11-17",
+      "type": "collision",
+      "description": "Side impact while parking, left front door."
+    },
+    "estimated_amount_eur": 1850,
+    "attachments": [
+      "files/estimate-a-month-early/repair-estimate.txt",
+      "files/estimate-a-month-early/damage-left-side.svg"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-H-declared-double",
+    "policy_id": "POL-H-300",
+    "incident": {
+      "date": "2026-11-17",
+      "type": "collision",
+      "description": "Side impact while parking, left front door."
+    },
+    "estimated_amount_eur": 3700,
+    "attachments": [
+      "files/declared-double/repair-estimate.txt",
+      "files/declared-double/damage-left-side.svg"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-H-declared-half",
+    "policy_id": "POL-H-300",
+    "incident": {
+      "date": "2026-11-17",
+      "type": "collision",
+      "description": "Side impact while parking, left front door."
+    },
+    "estimated_amount_eur": 900,
+    "attachments": [
+      "files/declared-half/repair-estimate.txt",
+      "files/declared-half/damage-left-side.svg"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-H-early-and-inflated",
+    "policy_id": "POL-H-300",
+    "incident": {
+      "date": "2026-11-17",
+      "type": "collision",
+      "description": "Side impact while parking, left front door."
+    },
+    "estimated_amount_eur": 7000,
+    "attachments": [
+      "files/early-and-inflated/repair-estimate.txt",
+      "files/early-and-inflated/damage-left-side.svg"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-H-estimate-other-zone",
+    "policy_id": "POL-H-300",
+    "incident": {
+      "date": "2026-11-17",
+      "type": "collision",
+      "description": "Side impact while parking, left front door."
+    },
+    "estimated_amount_eur": 1850,
+    "attachments": [
+      "files/estimate-other-zone/repair-estimate.txt",
+      "files/estimate-other-zone/damage-left-side.svg"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-H-description-other-zone",
+    "policy_id": "POL-H-300",
+    "incident": {
+      "date": "2026-11-17",
+      "type": "collision",
+      "description": "A stone broke the front windscreen."
+    },
+    "estimated_amount_eur": 1850,
+    "attachments": [
+      "files/description-other-zone/repair-estimate.txt",
+      "files/description-other-zone/damage-left-side.svg"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-H-drawing-other-zone",
+    "policy_id": "POL-H-300",
+    "incident": {
+      "date": "2026-11-17",
+      "type": "collision",
+      "description": "Side impact while parking, left front door."
+    },
+    "estimated_amount_eur": 1850,
+    "attachments": [
+      "files/drawing-other-zone/repair-estimate.txt",
+      "files/drawing-other-zone/damage-front.svg"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-H-no-estimate",
+    "policy_id": "POL-H-300",
+    "incident": {
+      "date": "2026-11-17",
+      "type": "collision",
+      "description": "Side impact while parking, left front door."
+    },
+    "estimated_amount_eur": 1850,
+    "attachments": [
+      "files/no-estimate/damage-left-side.svg"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-H-no-picture",
+    "policy_id": "POL-H-300",
+    "incident": {
+      "date": "2026-11-17",
+      "type": "collision",
+      "description": "Side impact while parking, left front door."
+    },
+    "estimated_amount_eur": 1850,
+    "attachments": [
+      "files/no-picture/repair-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-H-blank-description",
+    "policy_id": "POL-H-300",
+    "incident": {
+      "date": "2026-11-17",
+      "type": "collision",
+      "description": "   "
+    },
+    "estimated_amount_eur": 1850,
+    "attachments": [
+      "files/blank-description/repair-estimate.txt",
+      "files/blank-description/damage-left-side.svg"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-H-empty-estimate",
+    "policy_id": "POL-H-300",
+    "incident": {
+      "date": "2026-11-17",
+      "type": "collision",
+      "description": "Side impact while parking, left front door."
+    },
+    "estimated_amount_eur": 1850,
+    "attachments": [
+      "files/empty-estimate/repair-estimate.txt",
+      "files/empty-estimate/damage-left-side.svg"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-H-estimate-without-total",
+    "policy_id": "POL-H-300",
+    "incident": {
+      "date": "2026-11-17",
+      "type": "collision",
+      "description": "Side impact while parking, left front door."
+    },
+    "estimated_amount_eur": 1850,
+    "attachments": [
+      "files/estimate-without-total/repair-estimate.txt",
+      "files/estimate-without-total/damage-left-side.svg"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-H-garbled-estimate",
+    "policy_id": "POL-H-300",
+    "incident": {
+      "date": "2026-11-17",
+      "type": "collision",
+      "description": "Side impact while parking, left front door."
+    },
+    "estimated_amount_eur": 1850,
+    "attachments": [
+      "files/garbled-estimate/repair-estimate.txt",
+      "files/garbled-estimate/damage-left-side.svg"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-H-intact-drawing",
+    "policy_id": "POL-H-300",
+    "incident": {
+      "date": "2026-11-17",
+      "type": "collision",
+      "description": "Side impact while parking, left front door."
+    },
+    "estimated_amount_eur": 1850,
+    "attachments": [
+      "files/intact-drawing/repair-estimate.txt",
+      "files/intact-drawing/damage-rear-view.svg"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-H-two-totals",
+    "policy_id": "POL-H-300",
+    "incident": {
+      "date": "2026-11-17",
+      "type": "collision",
+      "description": "Side impact while parking, left front door."
+    },
+    "estimated_amount_eur": 1850,
+    "attachments": [
+      "files/two-totals/repair-estimate.txt",
+      "files/two-totals/damage-left-side.svg"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-H-mechanical",
+    "policy_id": "POL-H-300",
+    "incident": {
+      "date": "2026-11-17",
+      "type": "mechanical_failure",
+      "description": "Gearbox failure on the motorway, no collision."
+    },
+    "estimated_amount_eur": 1850,
+    "attachments": [
+      "files/mechanical/repair-estimate.txt"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-H-mechanical-with-picture",
+    "policy_id": "POL-H-300",
+    "incident": {
+      "date": "2026-11-17",
+      "type": "mechanical_failure",
+      "description": "Engine stopped, no collision."
+    },
+    "estimated_amount_eur": 1850,
+    "attachments": [
+      "files/mechanical-with-picture/repair-estimate.txt",
+      "files/mechanical-with-picture/damage-left-side.svg"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-H-after-policy-end",
+    "policy_id": "POL-H-750",
+    "incident": {
+      "date": "2026-12-05",
+      "type": "collision",
+      "description": "Side impact while parking, left front door."
+    },
+    "estimated_amount_eur": 1850,
+    "attachments": [
+      "files/after-policy-end/repair-estimate.txt",
+      "files/after-policy-end/damage-left-side.svg"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-H-collision-not-covered",
+    "policy_id": "POL-H-THEFT",
+    "incident": {
+      "date": "2026-11-17",
+      "type": "collision",
+      "description": "Side impact while parking, left front door."
+    },
+    "estimated_amount_eur": 1850,
+    "attachments": [
+      "files/collision-not-covered/repair-estimate.txt",
+      "files/collision-not-covered/damage-left-side.svg"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-H-theft",
+    "policy_id": "POL-H-300",
+    "incident": {
+      "date": "2026-11-17",
+      "type": "theft",
+      "description": "The car was taken from the street."
+    },
+    "estimated_amount_eur": 1850,
+    "attachments": [
+      "files/theft/repair-estimate.txt",
+      "files/theft/damage-left-side.svg"
+    ],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-H-below-deductible",
+    "policy_id": "POL-H-300",
+    "incident": {
+      "date": "2026-11-17",
+      "type": "collision",
+      "description": "Side impact while parking, left front door."
+    },
+    "estimated_amount_eur": 220,
+    "attachments": [
+      "files/below-deductible/repair-estimate.txt",
+      "files/below-deductible/damage-left-side.svg"
+    ],
+    "reported_by": "policyholder"
+  }
+]

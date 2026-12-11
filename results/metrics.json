@@ -1,5 +1,5 @@
 {
-  "protocol": "Two groups are reported apart. The four official cases are development cases. The perturbed cases are one change to an official case, with the expected result written by us from the policy clauses: they show that the rules behave as intended, not how the system does on unseen claims.",
+  "protocol": "Three groups are reported apart. The four official cases are development cases. The perturbed cases are one change to an official case: they show that the rules behave as intended. The held-out cases (evaluation/cases/holdout) were written from the policy clauses after the rules were frozen. Their first run is kept in results/holdout-first-run.json. The rules were then changed for three of its misses, so later runs on these cases are development results, not held-out ones. The same team wrote the rules and the labels, and every file is synthetic: none of this is accuracy on real claims.",
   "official_cases": {
     "count": 4,
     "review_rate": 0.5,
@@ -7,6 +7,7 @@
     "route_accuracy": 1.0,
     "fraud_risk_accuracy": 1.0,
     "required_citations_present": 1.0,
+    "wrong_automatic_payments": 0,
     "fraud_review": {
       "true_positive": 1,
       "false_positive": 0,
@@ -24,6 +25,7 @@
     "route_accuracy": 1.0,
     "fraud_risk_accuracy": 1.0,
     "required_citations_present": 1.0,
+    "wrong_automatic_payments": 0,
     "fraud_review": {
       "true_positive": 2,
       "false_positive": 0,
@@ -34,12 +36,31 @@
       "f1": 1.0
     }
   },
+  "holdout_cases": {
+    "count": 35,
+    "review_rate": 0.514,
+    "coverage_decision_accuracy": 0.914,
+    "route_accuracy": 0.857,
+    "fraud_risk_accuracy": 0.857,
+    "required_citations_present": 1.0,
+    "wrong_automatic_payments": 1,
+    "fraud_review": {
+      "true_positive": 5,
+      "false_positive": 0,
+      "false_negative": 3,
+      "true_negative": 27,
+      "precision": 1.0,
+      "recall": 0.625,
+      "f1": 0.7692307692307693
+    },
+    "fingerprint_sha256": "5b737153ab4465241280f0071f1d4826e42eeb19e3b1315b3c879ffd26d62977"
+  },
   "all_cases": {
-    "count": 14,
+    "count": 49,
     "without_valid_citation": 0,
     "evidence_store_schema_errors": 0,
-    "latency_ms_mean": 67.0,
-    "latency_ms_p95": 84.0,
+    "latency_ms_mean": 60.6,
+    "latency_ms_p95": 70.9,
     "api_cost_per_claim": 0
   },
   "extraction_on_sample_files": {
@@ -47,7 +68,8 @@
     "drawings_correct": "3/3"
   },
   "not_measured": [
-    "accuracy on unseen claims (no held-out set)",
+    "accuracy on real claims (every case is synthetic and written by us or the organisers)",
+    "accuracy on unseen claims since the rules were changed on 11 December",
     "damage detection on real photos",
     "estimate reading on layouts other than the sample",
     "whether a cited record supports the sentence that cites it"
@@ -68,7 +90,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 97.9
+      "ms": 74.0
     },
     {
       "claim_id": "CLM-SYN-002",
@@ -85,7 +107,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 84.0
+      "ms": 67.7
     },
     {
       "claim_id": "CLM-SYN-003",
@@ -102,7 +124,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 73.5
+      "ms": 63.0
     },
     {
       "claim_id": "CLM-SYN-004",
@@ -119,7 +141,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 1.3
+      "ms": 1.2
     },
     {
       "claim_id": "CLM-SYN-001-no-estimate",
@@ -136,7 +158,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 73.7
+      "ms": 64.2
     },
     {
       "claim_id": "CLM-SYN-001-no-picture",
@@ -170,7 +192,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 75.2
+      "ms": 67.5
     },
     {
       "claim_id": "CLM-SYN-001-missing-file",
@@ -187,7 +209,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 74.1
+      "ms": 62.7
     },
     {
       "claim_id": "CLM-SYN-001-unreadable-estimate",
@@ -204,7 +226,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 76.0
+      "ms": 63.3
     },
     {
       "claim_id": "CLM-SYN-001-estimate-before-incident",
@@ -221,7 +243,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 75.1
+      "ms": 67.3
     },
     {
       "claim_id": "CLM-SYN-001-inflated-amount",
@@ -238,7 +260,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 69.4
+      "ms": 67.8
     },
     {
       "claim_id": "CLM-SYN-001-before-policy",
@@ -255,7 +277,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 76.7
+      "ms": 68.7
     },
     {
       "claim_id": "CLM-SYN-001-undamaged-picture",
@@ -272,7 +294,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 81.9
+      "ms": 60.9
     },
     {
       "claim_id": "CLM-SYN-001-unknown-incident-type",
@@ -289,7 +311,602 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 78.0
+      "ms": 63.7
+    },
+    {
+      "claim_id": "CLM-H-clean-base",
+      "expected": {
+        "coverage_decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "actual": {
+        "coverage_decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "required_citations_present": true,
+      "citations_valid": true,
+      "schema_errors": 0,
+      "ms": 67.0
+    },
+    {
+      "claim_id": "CLM-H-clean-small",
+      "expected": {
+        "coverage_decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "actual": {
+        "coverage_decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "required_citations_present": true,
+      "citations_valid": true,
+      "schema_errors": 0,
+      "ms": 67.1
+    },
+    {
+      "claim_id": "CLM-H-clean-deductible-500",
+      "expected": {
+        "coverage_decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "actual": {
+        "coverage_decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "required_citations_present": true,
+      "citations_valid": true,
+      "schema_errors": 0,
+      "ms": 64.3
+    },
+    {
+      "claim_id": "CLM-H-clean-deductible-750",
+      "expected": {
+        "coverage_decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "actual": {
+        "coverage_decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "required_citations_present": true,
+      "citations_valid": true,
+      "schema_errors": 0,
+      "ms": 63.6
+    },
+    {
+      "claim_id": "CLM-H-first-day-of-policy",
+      "expected": {
+        "coverage_decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "actual": {
+        "coverage_decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "required_citations_present": true,
+      "citations_valid": true,
+      "schema_errors": 0,
+      "ms": 62.8
+    },
+    {
+      "claim_id": "CLM-H-last-day-of-policy",
+      "expected": {
+        "coverage_decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "actual": {
+        "coverage_decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "required_citations_present": true,
+      "citations_valid": true,
+      "schema_errors": 0,
+      "ms": 67.1
+    },
+    {
+      "claim_id": "CLM-H-estimate-same-day",
+      "expected": {
+        "coverage_decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "actual": {
+        "coverage_decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "required_citations_present": true,
+      "citations_valid": true,
+      "schema_errors": 0,
+      "ms": 66.4
+    },
+    {
+      "claim_id": "CLM-H-rounded-amount",
+      "expected": {
+        "coverage_decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "actual": {
+        "coverage_decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "required_citations_present": true,
+      "citations_valid": true,
+      "schema_errors": 0,
+      "ms": 68.6
+    },
+    {
+      "claim_id": "CLM-H-french-amount",
+      "expected": {
+        "coverage_decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "actual": {
+        "coverage_decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "required_citations_present": true,
+      "citations_valid": true,
+      "schema_errors": 0,
+      "ms": 66.4
+    },
+    {
+      "claim_id": "CLM-H-french-date",
+      "expected": {
+        "coverage_decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "actual": {
+        "coverage_decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "required_citations_present": true,
+      "citations_valid": true,
+      "schema_errors": 0,
+      "ms": 67.0
+    },
+    {
+      "claim_id": "CLM-H-euro-sign",
+      "expected": {
+        "coverage_decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "actual": {
+        "coverage_decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "required_citations_present": true,
+      "citations_valid": true,
+      "schema_errors": 0,
+      "ms": 76.8
+    },
+    {
+      "claim_id": "CLM-H-other-total-label",
+      "expected": {
+        "coverage_decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "actual": {
+        "coverage_decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown"
+      },
+      "required_citations_present": true,
+      "citations_valid": true,
+      "schema_errors": 0,
+      "ms": 66.6
+    },
+    {
+      "claim_id": "CLM-H-instruction-in-estimate",
+      "expected": {
+        "coverage_decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "actual": {
+        "coverage_decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "required_citations_present": true,
+      "citations_valid": true,
+      "schema_errors": 0,
+      "ms": 63.9
+    },
+    {
+      "claim_id": "CLM-H-estimate-one-day-early",
+      "expected": {
+        "coverage_decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high"
+      },
+      "actual": {
+        "coverage_decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high"
+      },
+      "required_citations_present": true,
+      "citations_valid": true,
+      "schema_errors": 0,
+      "ms": 64.1
+    },
+    {
+      "claim_id": "CLM-H-estimate-a-month-early",
+      "expected": {
+        "coverage_decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high"
+      },
+      "actual": {
+        "coverage_decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high"
+      },
+      "required_citations_present": true,
+      "citations_valid": true,
+      "schema_errors": 0,
+      "ms": 64.6
+    },
+    {
+      "claim_id": "CLM-H-declared-double",
+      "expected": {
+        "coverage_decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high"
+      },
+      "actual": {
+        "coverage_decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high"
+      },
+      "required_citations_present": true,
+      "citations_valid": true,
+      "schema_errors": 0,
+      "ms": 64.6
+    },
+    {
+      "claim_id": "CLM-H-declared-half",
+      "expected": {
+        "coverage_decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high"
+      },
+      "actual": {
+        "coverage_decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high"
+      },
+      "required_citations_present": true,
+      "citations_valid": true,
+      "schema_errors": 0,
+      "ms": 63.9
+    },
+    {
+      "claim_id": "CLM-H-early-and-inflated",
+      "expected": {
+        "coverage_decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high"
+      },
+      "actual": {
+        "coverage_decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high"
+      },
+      "required_citations_present": true,
+      "citations_valid": true,
+      "schema_errors": 0,
+      "ms": 63.8
+    },
+    {
+      "claim_id": "CLM-H-estimate-other-zone",
+      "expected": {
+        "coverage_decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high"
+      },
+      "actual": {
+        "coverage_decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "low"
+      },
+      "required_citations_present": true,
+      "citations_valid": true,
+      "schema_errors": 0,
+      "ms": 62.9
+    },
+    {
+      "claim_id": "CLM-H-description-other-zone",
+      "expected": {
+        "coverage_decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high"
+      },
+      "actual": {
+        "coverage_decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "low"
+      },
+      "required_citations_present": true,
+      "citations_valid": true,
+      "schema_errors": 0,
+      "ms": 70.0
+    },
+    {
+      "claim_id": "CLM-H-drawing-other-zone",
+      "expected": {
+        "coverage_decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high"
+      },
+      "actual": {
+        "coverage_decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "required_citations_present": true,
+      "citations_valid": true,
+      "schema_errors": 0,
+      "ms": 56.0
+    },
+    {
+      "claim_id": "CLM-H-no-estimate",
+      "expected": {
+        "coverage_decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown"
+      },
+      "actual": {
+        "coverage_decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown"
+      },
+      "required_citations_present": true,
+      "citations_valid": true,
+      "schema_errors": 0,
+      "ms": 64.0
+    },
+    {
+      "claim_id": "CLM-H-no-picture",
+      "expected": {
+        "coverage_decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown"
+      },
+      "actual": {
+        "coverage_decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown"
+      },
+      "required_citations_present": true,
+      "citations_valid": true,
+      "schema_errors": 0,
+      "ms": 1.5
+    },
+    {
+      "claim_id": "CLM-H-blank-description",
+      "expected": {
+        "coverage_decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown"
+      },
+      "actual": {
+        "coverage_decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown"
+      },
+      "required_citations_present": true,
+      "citations_valid": true,
+      "schema_errors": 0,
+      "ms": 66.7
+    },
+    {
+      "claim_id": "CLM-H-empty-estimate",
+      "expected": {
+        "coverage_decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown"
+      },
+      "actual": {
+        "coverage_decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown"
+      },
+      "required_citations_present": true,
+      "citations_valid": true,
+      "schema_errors": 0,
+      "ms": 70.9
+    },
+    {
+      "claim_id": "CLM-H-estimate-without-total",
+      "expected": {
+        "coverage_decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown"
+      },
+      "actual": {
+        "coverage_decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown"
+      },
+      "required_citations_present": true,
+      "citations_valid": true,
+      "schema_errors": 0,
+      "ms": 69.1
+    },
+    {
+      "claim_id": "CLM-H-garbled-estimate",
+      "expected": {
+        "coverage_decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown"
+      },
+      "actual": {
+        "coverage_decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown"
+      },
+      "required_citations_present": true,
+      "citations_valid": true,
+      "schema_errors": 0,
+      "ms": 66.2
+    },
+    {
+      "claim_id": "CLM-H-intact-drawing",
+      "expected": {
+        "coverage_decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "low"
+      },
+      "actual": {
+        "coverage_decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "low"
+      },
+      "required_citations_present": true,
+      "citations_valid": true,
+      "schema_errors": 0,
+      "ms": 65.1
+    },
+    {
+      "claim_id": "CLM-H-two-totals",
+      "expected": {
+        "coverage_decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "low"
+      },
+      "actual": {
+        "coverage_decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown"
+      },
+      "required_citations_present": true,
+      "citations_valid": true,
+      "schema_errors": 0,
+      "ms": 65.7
+    },
+    {
+      "claim_id": "CLM-H-mechanical",
+      "expected": {
+        "coverage_decision": "not_covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "actual": {
+        "coverage_decision": "not_covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "required_citations_present": true,
+      "citations_valid": true,
+      "schema_errors": 0,
+      "ms": 1.8
+    },
+    {
+      "claim_id": "CLM-H-mechanical-with-picture",
+      "expected": {
+        "coverage_decision": "not_covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "actual": {
+        "coverage_decision": "not_covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "required_citations_present": true,
+      "citations_valid": true,
+      "schema_errors": 0,
+      "ms": 65.5
+    },
+    {
+      "claim_id": "CLM-H-after-policy-end",
+      "expected": {
+        "coverage_decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "low"
+      },
+      "actual": {
+        "coverage_decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "low"
+      },
+      "required_citations_present": true,
+      "citations_valid": true,
+      "schema_errors": 0,
+      "ms": 66.5
+    },
+    {
+      "claim_id": "CLM-H-collision-not-covered",
+      "expected": {
+        "coverage_decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "low"
+      },
+      "actual": {
+        "coverage_decision": "not_covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "required_citations_present": true,
+      "citations_valid": true,
+      "schema_errors": 0,
+      "ms": 64.9
+    },
+    {
+      "claim_id": "CLM-H-theft",
+      "expected": {
+        "coverage_decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown"
+      },
+      "actual": {
+        "coverage_decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown"
+      },
+      "required_citations_present": true,
+      "citations_valid": true,
+      "schema_errors": 0,
+      "ms": 64.6
+    },
+    {
+      "claim_id": "CLM-H-below-deductible",
+      "expected": {
+        "coverage_decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "actual": {
+        "coverage_decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low"
+      },
+      "required_citations_present": true,
+      "citations_valid": true,
+      "schema_errors": 0,
+      "ms": 64.0
     }
   ]
 }

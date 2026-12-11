@@ -18,7 +18,7 @@ src/backend/
   specialists/       form.py, document.py, damage.py              H
   reasoning/         policy.py, consistency.py, fraud.py          H
   adjudication/      adjudicator.py, validator.py, decision.py    A
-  output/            letter.py (later)                            A
+  output/            letter.py (draft letter)                     A
   evaluation/        harness.py, cases/dev/, cases/holdout/       H
   config/            fraud weights and thresholds                 H
   tests/             fixtures/ plus one test file per module      module owner

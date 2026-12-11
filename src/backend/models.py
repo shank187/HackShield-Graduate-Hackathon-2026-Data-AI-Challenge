@@ -36,6 +36,7 @@ Category = Literal["collision_damage", "mechanical", "other"]
 FindingCode = Literal[
     "DATE_ORDER",
     "AMOUNT_MISMATCH",
+    "ZONE_MISMATCH",
     "MISSING_DESCRIPTION",
     "MISSING_IMAGE",
     "MISSING_ESTIMATE",
@@ -181,6 +182,7 @@ class Classification(_Model):
 _KIND_OF_CODE: dict[str, str] = {
     "DATE_ORDER": "contradiction",
     "AMOUNT_MISMATCH": "contradiction",
+    "ZONE_MISMATCH": "contradiction",
     "MISSING_DESCRIPTION": "missing",
     "MISSING_IMAGE": "missing",
     "MISSING_ESTIMATE": "missing",

@@ -263,6 +263,20 @@ def _other_currency(ctx: RuleContext) -> Decision | None:
     )
 
 
+def _other_area(ctx: RuleContext) -> Decision | None:
+    """C-01 covers damage that is consistent with the declared event."""
+    found = next((f for f in ctx.findings if f.code == "ZONE_MISMATCH"), None)
+    if found is None:
+        return None
+    return ctx.decide(
+        "undetermined",
+        "human_review",
+        ["C-01"],
+        found.evidence_ids,
+        f"{found.message} A person must check which damage this claim is about.",
+    )
+
+
 def _no_visible_damage(ctx: RuleContext) -> Decision | None:
     if ctx.damaged_images():
         return None
@@ -312,6 +326,7 @@ RULES: tuple[Rule, ...] = (
     _contradiction,
     _outside_policy_dates,
     _other_currency,
+    _other_area,
     _no_visible_damage,
     _weak_evidence,
     _covered,  # always answers

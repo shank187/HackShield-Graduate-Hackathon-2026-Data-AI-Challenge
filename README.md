@@ -4,19 +4,28 @@ Auto-claim triage prototype with a blind adjudicator. A claim goes from form, ph
 
 ## Results
 
-| | Official cases (4, used for development) | Perturbed cases (10, written by us) |
-| --- | --- | --- |
-| Coverage, route and fraud risk as expected | 4/4 | 10/10 |
-| Decisions without a valid citation | 0 | 0 |
-| Sent to a person | 2/4 | 10/10 |
+| | Official cases (4, used for development) | Perturbed cases (10, written by us) | Held-out cases, first run (35) |
+| --- | --- | --- | --- |
+| Coverage, route and fraud risk all as expected | 4/4 | 10/10 | 29/35 |
+| Route as expected | 4/4 | 10/10 | 30/35 |
+| Paid automatically when a person should have looked | 0 | 0 | **3** |
+| Fraud review: precision / recall | 1.00 / 1.00 | 1.00 / 1.00 | 1.00 / 0.63 |
+| Decisions without a valid citation | 0 | 0 | 0 |
+| Sent to a person | 2/4 | 10/10 | 16/35 |
 
-Mean time per claim is under 0.1 s on one laptop, with no paid API. **There is no held-out set, so these numbers show that the rules behave as intended, not how well the system does on new claims.** Details: [results/metrics.json](results/metrics.json), [example decision](results/example-decision.json), [report (PDF)](docs/VeriClaim-Report.pdf).
+Mean time per claim is under 0.1 s on one laptop, with no paid API.
+
+**How to read the held-out column.** The 35 cases were written from the policy clauses after the rules were frozen, and run once. That run, with a fingerprint of the case files recorded in it, is kept in [results/holdout-first-run.json](results/holdout-first-run.json). The same team wrote the rules and the labels, and every file is synthetic, so this is not accuracy on real claims. All three wrong payments were one gap: the damaged part in the description, the estimate or the drawing did not match, and nothing compared them. We then added a check of the description against the estimate. On the same 35 cases it leaves 1 wrong payment (the drawing); that figure is not held out. [results/metrics.json](results/metrics.json) holds the current run.
+
+Other misses: a total labelled differently from the sample goes to a person (safe, but not automatic); the two damaged-part cases now go to a person rather than to fraud review, on purpose; for two totals only the risk label differs; and for a policy without collision cover the rules refuse where our label asked for a person.
+
+Also: [example decision](results/example-decision.json), [report (PDF)](docs/VeriClaim-Report.pdf).
 
 ## Limits
 
 - The photo reader marks red areas on the synthetic drawings. It is not a damage detector: a PNG or JPEG never leads to an automatic payment.
 - The estimate reader needs the labelled lines of the sample estimate (text or PDF).
-- Whether the damaged area matches the description is not checked.
+- The damaged part is compared between the description and the estimate only, by keywords in French and English. The picture is not compared: a drawing of another part can still be paid.
 - By default damage is not located on real photos. YOLO-World (an organizer-listed model) was tried on 4 openly licensed photos and did not locate damage, so it is not used.
 - Optional damage model for real photos, as a suggestion to the reviewer that changes no decision: set `VISION_URL=http://vision:9000` in `.env`, then `docker compose --profile vision up -d --build`. It is [AUTOPS YOLO11s-seg](https://huggingface.co/abdullahg7/AUTOPS-yolo_models) (AGPL-3.0, see `src/vision/NOTICE`), trained on CarDD (not cleared for commercial use). Its author reports 62.7 box AP on CarDD; On 2,047 test photos of a third-party copy of VehiDE (the uploader's split; its missing-part labels removed, torn panels counted as cracks, and holes in panels mislabelled as flat tyres; leaving those out does not change the picture) it found 6% of the labelled damage boxes with 17% precision at confidence 0.40 and overlap 0.5, and drew at least one box on 64% of damaged photos: far too weak to decide anything. By eye on about 20 web photos of cars it marked several clear lamp, glass and scratch damages, missed some heavy crash and smashed-window damage, called a cracked windscreen a dent, and once reported shattered glass on a windscreen that looked intact. It does not know missing or torn-off parts. The 0.40 threshold was chosen by eye.
 - The decision uses fixed rules; no language model is involved. Confidence values are fixed, not calibrated.

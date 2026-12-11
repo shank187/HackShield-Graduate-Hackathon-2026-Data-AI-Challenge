@@ -2,14 +2,18 @@
 
 Owner: Achraf. Signatures are fixed by docs/CONTRACT.md.
 
-Two groups are reported apart. The four official cases are development cases. The perturbed cases
-are one change to an official case, with the expected result written by us from the policy
-clauses: they show that the rules behave as intended, not how the system does on unseen claims.
+Three groups are reported apart. The four official cases are development cases. The perturbed cases
+are one change to an official case: they show that the rules behave as intended. The held-out cases
+(evaluation/cases/holdout) were written from the policy clauses after the rules were frozen. Their
+first run is kept in results/holdout-first-run.json. The rules were then changed for three of its
+misses, so later runs on these cases are development results, not held-out ones. The same team wrote
+the rules and the labels, and every file is synthetic: none of this is accuracy on real claims.
 """
 
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
 import re
 import shutil
@@ -27,6 +31,7 @@ from specialists.damage import extract_damage
 from specialists.document import extract_document
 
 _FIELDS = ("coverage_decision", "route", "fraud_risk")
+_HOLDOUT = Path(__file__).parent / "cases" / "holdout"
 _ESTIMATE = "repair-estimate.txt"
 
 
@@ -88,15 +93,20 @@ def run_eval(cases_dir: Path, output: Path = REPO_ROOT / "results") -> dict[str,
                 for name, base, change, edit, wanted in _PERTURBATIONS
                 for expected in [{"claim_id": f"{base}-{name}", **wanted}]
             ]
+            unseen = [
+                _run(_HOLDOUT / "claims.json", label, checker, clause_ids)
+                for label in json.loads((_HOLDOUT / "expected-results.json").read_text("utf-8"))
+            ]
         finally:
             pipeline.RUNS_DIR = saved_runs_dir
 
-    runs = official + perturbed
+    runs = official + perturbed + unseen
     times = sorted(run["ms"] for run in runs)
     metrics = {
-        "protocol": __doc__[__doc__.index("Two groups") :].replace("\n", " ").strip(),
+        "protocol": __doc__[__doc__.index("Three groups") :].replace("\n", " ").strip(),
         "official_cases": _score(official),
         "perturbed_cases": _score(perturbed),
+        "holdout_cases": {**_score(unseen), "fingerprint_sha256": _fingerprint(_HOLDOUT)},
         "all_cases": {
             "count": len(runs),
             "without_valid_citation": sum(not r["citations_valid"] for r in runs),
@@ -107,7 +117,8 @@ def run_eval(cases_dir: Path, output: Path = REPO_ROOT / "results") -> dict[str,
         },
         "extraction_on_sample_files": _extraction(),
         "not_measured": [
-            "accuracy on unseen claims (no held-out set)",
+            "accuracy on real claims (every case is synthetic and written by us or the organisers)",
+            "accuracy on unseen claims since the rules were changed on 11 December",
             "damage detection on real photos",
             "estimate reading on layouts other than the sample",
             "whether a cited record supports the sentence that cites it",
@@ -168,6 +179,14 @@ def _run(
     }
 
 
+def _fingerprint(folder: Path) -> str:
+    """Changes when any case file or label changes."""
+    digest = hashlib.sha256()
+    for path in sorted(p for p in folder.rglob("*") if p.is_file()):
+        digest.update(path.relative_to(folder).as_posix().encode() + b"\0" + path.read_bytes())
+    return digest.hexdigest()
+
+
 def _share(values) -> float:
     values = list(values)
     return round(sum(values) / len(values), 3)
@@ -193,6 +212,14 @@ def _score(runs: list[dict[str, Any]]) -> dict[str, Any]:
             for key in _FIELDS
         },
         "required_citations_present": _share(r["required_citations_present"] for r in runs),
+        # the costly mistake: paying by itself a claim a person should have seen
+        "wrong_automatic_payments": sum(
+            r["actual"]["route"] == "automatic"
+            and r["actual"]["coverage_decision"] == "covered"
+            and (r["expected"]["route"], r["expected"]["coverage_decision"])
+            != ("automatic", "covered")
+            for r in runs
+        ),
         "fraud_review": {
             **counts,
             "precision": precision,
