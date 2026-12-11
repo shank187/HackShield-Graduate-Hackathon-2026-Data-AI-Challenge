@@ -1,6 +1,6 @@
 # Repository design
 
-One backend folder per layer of `architecture.png`, one concern per folder.
+One backend folder per layer of `architecture.svg`, one concern per folder.
 
 ## Tree
 

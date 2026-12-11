@@ -2,7 +2,7 @@
 
 Section 9 records the choices applied so far.
 
-Related: `JUDGING.md` (judging checklist), `REPO.md` (folders), `ROADMAP.md` (what is next), `architecture.png` (target picture).
+Related: `JUDGING.md` (judging checklist), `REPO.md` (folders), `ROADMAP.md` (what is next), `architecture.svg` (workflow diagram).
 
 ## 1. Requirements
 

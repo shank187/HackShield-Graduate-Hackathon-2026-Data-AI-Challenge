@@ -71,7 +71,7 @@ Without `make`:
 cd src/backend && uv sync --frozen && uv run pytest -q
 ```
 
-Team documents: [system design](docs/SYSTEM_DESIGN.md), [contract](docs/CONTRACT.md), [repository](docs/REPO.md), [judging checklist](docs/JUDGING.md), [what is next](docs/ROADMAP.md).
+Team documents: [system design](docs/SYSTEM_DESIGN.md), [workflow diagram](docs/architecture.svg), [contract](docs/CONTRACT.md), [repository](docs/REPO.md), [judging checklist](docs/JUDGING.md), [what is next](docs/ROADMAP.md).
 
 ---
 
