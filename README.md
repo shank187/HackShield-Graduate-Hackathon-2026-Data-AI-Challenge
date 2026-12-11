@@ -4,28 +4,34 @@ Auto-claim triage prototype with a blind adjudicator. A claim goes from form, ph
 
 ## Results
 
-| | Official cases (4, used for development) | Perturbed cases (10, written by us) | Held-out cases, first run (35) |
-| --- | --- | --- | --- |
-| Coverage, route and fraud risk all as expected | 4/4 | 10/10 | 29/35 |
-| Route as expected | 4/4 | 10/10 | 30/35 |
-| Paid automatically when a person should have looked | 0 | 0 | **3** |
-| Fraud review: precision / recall | 1.00 / 1.00 | 1.00 / 1.00 | 1.00 / 0.63 |
-| Decisions without a valid citation | 0 | 0 | 0 |
-| Sent to a person | 2/4 | 10/10 | 16/35 |
+| | Official (4, development) | Perturbed (10) | First held-out set (35), first run | Second set (30), written alongside the fix |
+| --- | --- | --- | --- | --- |
+| Coverage, route and fraud risk all as expected | 4/4 | 10/10 | 29/35 | 29/30 |
+| Route as expected | 4/4 | 10/10 | 30/35 | 30/30 |
+| Paid automatically when a person should have looked | 0 | 0 | **3** | **0** |
+| Fraud review: precision / recall | 1.00 / 1.00 | 1.00 / 1.00 | 1.00 / 0.63 | 1.00 / 1.00 |
+| Decisions without a valid citation | 0 | 0 | 0 | 0 |
+| Sent to a person | 2/4 | 10/10 | 16/35 | 19/30 |
 
 Mean time per claim is under 0.1 s on one laptop, with no paid API.
 
-**How to read the held-out column.** The 35 cases were written from the policy clauses after the rules were frozen, and run once. That run, with a fingerprint of the case files recorded in it, is kept in [results/holdout-first-run.json](results/holdout-first-run.json). The same team wrote the rules and the labels, and every file is synthetic, so this is not accuracy on real claims. All three wrong payments were one gap: the damaged part in the description, the estimate or the drawing did not match, and nothing compared them. We then added a check of the description against the estimate. On the same 35 cases it leaves 1 wrong payment (the drawing); that figure is not held out. [results/metrics.json](results/metrics.json) holds the current run.
+**The figure that matters: claims paid automatically that a person should have seen.** 3 on the first held-out run; 0 now on that set, and 0 on the second.
 
-Other misses: a total labelled differently from the sample goes to a person (safe, but not automatic); the two damaged-part cases now go to a person rather than to fraud review, on purpose; for two totals only the risk label differs; and for a policy without collision cover the rules refuse where our label asked for a person.
+**How to read this.** All files are synthetic and the same team wrote the rules and the labels, so none of it is accuracy on real claims. Each of the two extra sets was written from the policy clauses before the code it tests, run once, and its first run is kept with a fingerprint of the case files: [first set](results/holdout-first-run.json), [second set](results/second-set-first-run.json).
+
+- **First set:** run on the rules as submitted on 10 December. All three wrong payments were one gap: the description, the estimate and the drawing could name different parts of the car and nothing compared them.
+- **Then:** we added that comparison and more wordings of the estimate total. On the first set this leaves 0 wrong payments, but that is no longer an unseen figure.
+- **Second set:** written before that code, by authors who knew what was about to be fixed, so read it as a check of the fix rather than of the unexpected. The two sets label a damaged-part mismatch differently: the first follows the wording of clause C-04 and expects a fraud review, the second expects a person, which is what the rules now do on purpose, because reading parts from keywords is too weak to raise a fraud flag. Their fraud figures are therefore not comparable. Its one miss is a risk label for two disagreeing estimates; the claim does go to a person.
+
+[results/metrics.json](results/metrics.json) holds the current run of everything.
 
 Also: [example decision](results/example-decision.json), [report (PDF)](docs/VeriClaim-Report.pdf).
 
 ## Limits
 
 - The photo reader marks red areas on the synthetic drawings. It is not a damage detector: a PNG or JPEG never leads to an automatic payment.
-- The estimate reader needs the labelled lines of the sample estimate (text or PDF).
-- The damaged part is compared between the description and the estimate only, by keywords in French and English. The picture is not compared: a drawing of another part can still be paid.
+- The estimate reader needs labelled lines for the total, date and zone (text or PDF with a text layer; no scans).
+- The damaged part is compared between the description, the estimate and the words written on a drawing, by keywords in French and English. Real photos carry no such words, so their content is not compared. Neighbouring parts are listed apart (boot and rear bumper, bonnet and front bumper), so some honest claims go to a person.
 - By default damage is not located on real photos. YOLO-World (an organizer-listed model) was tried on 4 openly licensed photos and did not locate damage, so it is not used.
 - Optional damage model for real photos, as a suggestion to the reviewer that changes no decision: set `VISION_URL=http://vision:9000` in `.env`, then `docker compose --profile vision up -d --build`. It is [AUTOPS YOLO11s-seg](https://huggingface.co/abdullahg7/AUTOPS-yolo_models) (AGPL-3.0, see `src/vision/NOTICE`), trained on CarDD (not cleared for commercial use). Its author reports 62.7 box AP on CarDD; On 2,047 test photos of a third-party copy of VehiDE (the uploader's split; its missing-part labels removed, torn panels counted as cracks, and holes in panels mislabelled as flat tyres; leaving those out does not change the picture) it found 6% of the labelled damage boxes with 17% precision at confidence 0.40 and overlap 0.5, and drew at least one box on 64% of damaged photos: far too weak to decide anything. By eye on about 20 web photos of cars it marked several clear lamp, glass and scratch damages, missed some heavy crash and smashed-window damage, called a cracked windscreen a dent, and once reported shattered glass on a windscreen that looked intact. It does not know missing or torn-off parts. The 0.40 threshold was chosen by eye.
 - The decision uses fixed rules; no language model is involved. Confidence values are fixed, not calibrated.

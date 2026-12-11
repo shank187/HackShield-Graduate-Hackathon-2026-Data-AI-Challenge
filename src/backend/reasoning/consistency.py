@@ -6,6 +6,7 @@ Owner: Achraf. Signatures are fixed by docs/CONTRACT.md.
 from __future__ import annotations
 
 from datetime import date
+from itertools import combinations
 
 from models import Classification, Consistency, Evidence, EvidenceStore, Finding
 from reasoning.areas import conflict
@@ -121,19 +122,44 @@ def _contradictions(store: EvidenceStore, affects_payment: bool) -> list[Finding
 
 
 def _areas(store: EvidenceStore) -> list[Finding]:
-    """Never affects the score: a reading of free text is too weak to raise a fraud flag."""
-    described = str(_value(store, "ev-form-incident-description", "value") or "")
-    quoted = str(_value(store, "ev-pdf-estimate-zone", "zone") or "")
-    if not conflict(described, quoted):
-        return []
-    return [
-        Finding(
-            code="ZONE_MISMATCH",
-            kind="contradiction",
-            message="The description and the estimate name different parts of the vehicle.",
-            evidence_ids=["ev-form-incident-description", "ev-pdf-estimate-zone"],
-        )
+    """Do the description, the estimate and the drawing name the same part of the vehicle?
+
+    Never affects the score: a reading of free text is too weak to raise a fraud flag.
+    """
+    drawings = [
+        e
+        for e in store.evidences
+        if e.source_type == "image" and e.attributes.get("damage_detected") is True
+        if e.attributes.get("caption")
     ]
+    texts = [
+        (
+            "description",
+            str(_value(store, "ev-form-incident-description", "value") or ""),
+            ["ev-form-incident-description"],
+        ),
+        (
+            "estimate",
+            str(_value(store, "ev-pdf-estimate-zone", "zone") or ""),
+            ["ev-pdf-estimate-zone"],
+        ),
+        (
+            "drawing",
+            " ".join(str(e.attributes["caption"]) for e in drawings),
+            [e.evidence_id for e in drawings],
+        ),
+    ]
+    for (first, one, ids), (second, other, more) in combinations(texts, 2):
+        if conflict(one, other):
+            return [
+                Finding(
+                    code="ZONE_MISMATCH",
+                    kind="contradiction",
+                    message=f"The {first} and the {second} name different parts of the vehicle.",
+                    evidence_ids=[*ids, *more],
+                )
+            ]
+    return []
 
 
 def _policy_dates(store: EvidenceStore) -> list[Finding]:

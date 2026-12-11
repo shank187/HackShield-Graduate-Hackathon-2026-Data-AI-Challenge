@@ -24,12 +24,15 @@ _MAX_PAGES = 10
 # The labelled lines are short. Longer ones are dropped: they can stall the patterns below.
 _MAX_LINE = 300
 # label in the file (accents removed) -> pattern for the rest of its line
+# The common names of the total to pay. "Total HT" (before tax) and line items are not among them.
 _AMOUNT = re.compile(
-    r"^[ \t]*Montant total TTC[ \t]*:[ \t]*(\d[\d .,]*?)[ \t]*(€|[A-Za-z]{3})[ \t]*$",
+    r"^[ \t]*(?:Montant total TTC|Montant TTC|Total TTC|Total a payer|Net a payer)[ \t]*:[ \t]*"
+    r"(\d[\d .,]*?)[ \t]*(€|[A-Za-z]{3})[ \t]*$",
     re.IGNORECASE | re.MULTILINE,
 )
 _DATE = re.compile(
-    r"^[ \t]*Date du devis[ \t]*:[ \t]*(\d{4}-\d{2}-\d{2}|\d{2}/\d{2}/\d{4})[ \t]*$",
+    r"^[ \t]*(?:Date du devis|Date d'emission|Date)[ \t]*:[ \t]*"
+    r"(\d{4}-\d{2}-\d{2}|\d{2}/\d{2}/\d{4})[ \t]*$",
     re.IGNORECASE | re.MULTILINE,
 )
 _ZONE = re.compile(r"^[ \t]*Zone[ \t]*:[ \t]*(\S.*?)[ \t]*$", re.IGNORECASE | re.MULTILINE)

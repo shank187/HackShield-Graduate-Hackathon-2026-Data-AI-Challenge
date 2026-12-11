@@ -55,7 +55,7 @@ Storage: runs/<claim_id>/ (files, trace) and Postgres (web records)
 | 6 | contradiction that affects payment | undetermined | fraud_review | C-01, C-04 |
 | 7 | incident outside policy dates | undetermined | human_review | C-01 |
 | 8 | estimate not in EUR | undetermined | human_review | C-05 |
-| 9 | the description and the estimate name different parts or sides of the vehicle | undetermined | human_review | C-01 |
+| 9 | the description, the estimate and the drawing's words name different parts or sides of the vehicle | undetermined | human_review | C-01 |
 | 10 | no image shows damage | undetermined | human_review | C-01 |
 | 11 | evidence for the payment below 0.5 confidence | undetermined | human_review | C-01 |
 | 12 | otherwise | covered (estimate - deductible) | automatic | C-01, C-05 |

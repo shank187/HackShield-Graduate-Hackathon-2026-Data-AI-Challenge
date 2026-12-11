@@ -2,12 +2,16 @@
 
 Owner: Achraf. Signatures are fixed by docs/CONTRACT.md.
 
-Three groups are reported apart. The four official cases are development cases. The perturbed cases
-are one change to an official case: they show that the rules behave as intended. The held-out cases
-(evaluation/cases/holdout) were written from the policy clauses after the rules were frozen. Their
-first run is kept in results/holdout-first-run.json. The rules were then changed for three of its
-misses, so later runs on these cases are development results, not held-out ones. The same team wrote
-the rules and the labels, and every file is synthetic: none of this is accuracy on real claims.
+Four groups are reported apart. The four official cases are development cases. The perturbed cases
+are one change to an official case: they show that the rules behave as intended. The first held-out
+set (evaluation/cases/holdout) was written after the rules were frozen; its first run is kept in
+results/holdout-first-run.json, and the rules were then changed for three of its misses, so later
+runs on it are development results. The second set (evaluation/cases/holdout2) was written just
+before that change by authors who knew what was being fixed; its first run is kept in
+results/second-set-first-run.json. The two sets label a damaged-part mismatch differently (fraud
+review in the first, human review in the second), so their fraud figures are not comparable. The
+same team wrote rules and labels, and every file is synthetic: none of this is accuracy on real
+claims.
 """
 
 from __future__ import annotations
@@ -32,6 +36,7 @@ from specialists.document import extract_document
 
 _FIELDS = ("coverage_decision", "route", "fraud_risk")
 _HOLDOUT = Path(__file__).parent / "cases" / "holdout"
+_SECOND = Path(__file__).parent / "cases" / "holdout2"
 _ESTIMATE = "repair-estimate.txt"
 
 
@@ -93,20 +98,24 @@ def run_eval(cases_dir: Path, output: Path = REPO_ROOT / "results") -> dict[str,
                 for name, base, change, edit, wanted in _PERTURBATIONS
                 for expected in [{"claim_id": f"{base}-{name}", **wanted}]
             ]
-            unseen = [
-                _run(_HOLDOUT / "claims.json", label, checker, clause_ids)
-                for label in json.loads((_HOLDOUT / "expected-results.json").read_text("utf-8"))
-            ]
+            unseen, second = (
+                [
+                    _run(folder / "claims.json", label, checker, clause_ids)
+                    for label in json.loads((folder / "expected-results.json").read_text("utf-8"))
+                ]
+                for folder in (_HOLDOUT, _SECOND)
+            )
         finally:
             pipeline.RUNS_DIR = saved_runs_dir
 
-    runs = official + perturbed + unseen
+    runs = official + perturbed + unseen + second
     times = sorted(run["ms"] for run in runs)
     metrics = {
-        "protocol": __doc__[__doc__.index("Three groups") :].replace("\n", " ").strip(),
+        "protocol": __doc__[__doc__.index("Four groups") :].replace("\n", " ").strip(),
         "official_cases": _score(official),
         "perturbed_cases": _score(perturbed),
         "holdout_cases": {**_score(unseen), "fingerprint_sha256": _fingerprint(_HOLDOUT)},
+        "second_set": {**_score(second), "fingerprint_sha256": _fingerprint(_SECOND)},
         "all_cases": {
             "count": len(runs),
             "without_valid_citation": sum(not r["citations_valid"] for r in runs),

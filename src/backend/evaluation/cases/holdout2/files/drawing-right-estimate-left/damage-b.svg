@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700" viewBox="0 0 1200 700" role="img">
+  <title>Illustration synthetique : portiere avant droite</title>
+  <desc>Zone a analyser : portiere avant droite</desc>
+  <rect width="1200" height="700" fill="#eef2f5"/>
+  <path d="M170 460 L260 300 L790 245 L1030 460 Z" fill="#f7f8f9" stroke="#243746" stroke-width="12"/>
+  <path d="M430 300 L640 300 L640 420 L430 420 Z" fill="#dc4b4b" fill-opacity=".72" stroke="#a82222" stroke-width="10"/>
+  <text x="55" y="80" font-size="34">DONNEE SYNTHETIQUE</text>
+  <text x="55" y="125" font-size="24">Zone a analyser : portiere avant droite</text>
+</svg>

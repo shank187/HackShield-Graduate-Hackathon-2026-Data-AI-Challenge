@@ -1,0 +1,37 @@
+{
+  "note": "First run of the second set, written before the drawing check and the extra estimate labels were coded, and run once after them.",
+  "second_set": {
+    "count": 30,
+    "review_rate": 0.633,
+    "coverage_decision_accuracy": 1.0,
+    "route_accuracy": 1.0,
+    "fraud_risk_accuracy": 0.967,
+    "required_citations_present": 1.0,
+    "wrong_automatic_payments": 0,
+    "fraud_review": {
+      "true_positive": 3,
+      "false_positive": 0,
+      "false_negative": 0,
+      "true_negative": 27,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "fingerprint_sha256": "fa23a34c8a88956a8d3bde4d47e4b7887645138439f9ebc63b2047f20e326753"
+  },
+  "misses": [
+    {
+      "claim_id": "CLM-I-two-different-estimates",
+      "expected": {
+        "coverage_decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "low"
+      },
+      "actual": {
+        "coverage_decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown"
+      }
+    }
+  ]
+}

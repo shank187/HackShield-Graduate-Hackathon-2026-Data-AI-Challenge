@@ -23,6 +23,7 @@ from specialists import damage_model
 _METHOD = "hsv-threshold"
 _MIN_AREA_RATIO = 0.005
 _MAX_SIDE = 4000
+_WORDS = re.compile(r"<(?:title|desc|text)\b[^<>]{0,300}>([^<]{1,300})<")
 # Fixed values, not calibrated on any data.
 _DRAWING_DAMAGE, _DRAWING_CLEAR, _PHOTO = 0.7, 0.6, 0.4
 # Red sits at both ends of OpenCV's 0-180 hue circle.
@@ -76,10 +77,17 @@ def extract_damage(path: Path) -> list[Evidence]:
                 "area_ratio": area_ratio,
                 "image_size": [image.shape[1], image.shape[0]],
                 "method": _METHOD,
+                **({} if is_photo else {"caption": _caption(content)}),
                 **suggestion,
             },
         )
     ]
+
+
+def _caption(content: bytes) -> str:
+    """The words written in a drawing (title, description, labels), read as plain text."""
+    text = content[:200_000].decode("utf-8", "ignore")
+    return " ".join(w.strip() for w in _WORDS.findall(text))[:600]
 
 
 def preview_png(path: Path) -> bytes | None:

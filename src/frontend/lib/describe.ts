@@ -19,7 +19,7 @@ const EVIDENCE: Record<string, string> = {
 const FINDINGS: Record<string, string> = {
   DATE_ORDER: "The estimate is dated before the incident",
   AMOUNT_MISMATCH: "The declared and estimated amounts differ",
-  ZONE_MISMATCH: "The description and the estimate name different parts",
+  ZONE_MISMATCH: "The files name different parts of the vehicle",
   MISSING_DESCRIPTION: "No description of the incident",
   MISSING_IMAGE: "No photo of the damage",
   MISSING_ESTIMATE: "No repair estimate",
@@ -80,7 +80,7 @@ const RULE_GUIDE: Record<string, Guide & { title: string }> = {
   weak_evidence: { title: "The picture cannot be judged automatically", means: "The reader is not reliable enough on this picture to pay without a person.", todo: "Look at the photo and check that the damage matches the description and the estimate." },
   no_visible_damage: { title: "The reader found no damage in the pictures", means: "It only matches colour, so it can miss real damage.", todo: "Look at the pictures yourself." },
   incomplete: { title: "A file is missing or could not be read", means: "The claim cannot be decided with what arrived.", todo: "Open the file listed under Evidence, or ask for it again." },
-  other_area: { title: "The damaged part does not match", means: "The description and the estimate name different parts of the vehicle.", todo: "Ask which damage the claim is about, and for photos of it." },
+  other_area: { title: "The damaged part does not match", means: "The description, the estimate and the drawing do not name the same part of the vehicle.", todo: "Ask which damage the claim is about, and for photos of it." },
   other_currency: { title: "The estimate is not in euros", means: "The amount cannot be compared or paid as it is.", todo: "Ask for an estimate in euros." },
   unproven_type: { title: "The type of incident is not established", means: "Cover depends on what happened.", todo: "Confirm the type of incident with the claimant." },
   unknown_incident: { title: "No automatic rule for this type of incident", means: "Only collision and mechanical failure are decided automatically.", todo: "Decide it from the policy." },

@@ -1,0 +1,8 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-H
+Vehicule: modele fictif VC-02
+Zone: aile avant gauche et portiere avant gauche
+Main d'oeuvre: 600 EUR
+Pieces: 1250 EUR
+Montant total TTC: 1850 EUR
+Date du devis: 2026-11-18

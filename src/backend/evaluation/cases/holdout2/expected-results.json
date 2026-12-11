@@ -1,0 +1,212 @@
+[
+  {
+    "claim_id": "CLM-I-paid-english",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "why": "complete and consistent"
+  },
+  {
+    "claim_id": "CLM-I-paid-french",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "why": "complete, French description"
+  },
+  {
+    "claim_id": "CLM-I-paid-vague",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "why": "vague but consistent"
+  },
+  {
+    "claim_id": "CLM-I-paid-everyday-words",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "why": "'right' and 'left' used as ordinary words"
+  },
+  {
+    "claim_id": "CLM-I-paid-drawing-same-part",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "why": "drawing caption names the same part"
+  },
+  {
+    "claim_id": "CLM-I-paid-total-a-payer",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "why": "total labelled 'Total a payer'"
+  },
+  {
+    "claim_id": "CLM-I-paid-total-capitals",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "why": "total labelled 'TOTAL TTC'"
+  },
+  {
+    "claim_id": "CLM-I-paid-short-date-label",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "why": "date labelled 'Date'"
+  },
+  {
+    "claim_id": "CLM-I-paid-with-parts-lines",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "why": "line items above the total"
+  },
+  {
+    "claim_id": "CLM-I-paid-dots",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "why": "total written 1.850,00"
+  },
+  {
+    "claim_id": "CLM-I-drawing-rear-estimate-front",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "low",
+    "why": "drawing shows the rear bumper"
+  },
+  {
+    "claim_id": "CLM-I-drawing-right-estimate-left",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "low",
+    "why": "drawing shows the right door"
+  },
+  {
+    "claim_id": "CLM-I-drawing-roof-estimate-door",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "low",
+    "why": "drawing shows the roof"
+  },
+  {
+    "claim_id": "CLM-I-text-bonnet-estimate-door",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "low",
+    "why": "description says bonnet"
+  },
+  {
+    "claim_id": "CLM-I-text-mirror-estimate-door",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "low",
+    "why": "description says mirror"
+  },
+  {
+    "claim_id": "CLM-I-text-french-rear",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "low",
+    "why": "French description says rear"
+  },
+  {
+    "claim_id": "CLM-I-text-right-side",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "low",
+    "why": "right side against left estimate"
+  },
+  {
+    "claim_id": "CLM-I-text-headlight",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "low",
+    "why": "headlight against door estimate"
+  },
+  {
+    "claim_id": "CLM-I-estimate-week-early",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "why": "estimate dated before the incident"
+  },
+  {
+    "claim_id": "CLM-I-declared-triple",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "why": "declared three times the estimate"
+  },
+  {
+    "claim_id": "CLM-I-early-french-date",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "why": "earlier date written 05/11/2026"
+  },
+  {
+    "claim_id": "CLM-I-two-different-estimates",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "low",
+    "why": "two estimate files with different totals"
+  },
+  {
+    "claim_id": "CLM-I-other-currency",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "low",
+    "why": "estimate in dollars"
+  },
+  {
+    "claim_id": "CLM-I-no-date-on-estimate",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "why": "estimate without a date"
+  },
+  {
+    "claim_id": "CLM-I-only-line-items",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "why": "no total at all"
+  },
+  {
+    "claim_id": "CLM-I-short-description-only",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "why": "no description"
+  },
+  {
+    "claim_id": "CLM-I-gearbox",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "why": "C-02 exclusion"
+  },
+  {
+    "claim_id": "CLM-I-glass-claim",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "why": "no clause describes glass breakage"
+  },
+  {
+    "claim_id": "CLM-I-before-start",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "low",
+    "why": "incident before the policy began"
+  },
+  {
+    "claim_id": "CLM-I-drawing-no-damage-text",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "low",
+    "why": "intact drawing of the same part"
+  }
+]

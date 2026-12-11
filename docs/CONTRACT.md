@@ -70,7 +70,7 @@ Only `reasoning/consistency.py` creates them.
 | --- | --- | --- |
 | `DATE_ORDER` | contradiction | estimate dated before the incident |
 | `AMOUNT_MISMATCH` | contradiction | declared amount differs from the estimate by more than the tolerance |
-| `ZONE_MISMATCH` | contradiction, never affects payment or the score | the description and the estimate name different parts or sides of the vehicle |
+| `ZONE_MISMATCH` | contradiction, never affects payment or the score | the description, the estimate and the drawing's `caption` name different parts or sides of the vehicle |
 | `MISSING_DESCRIPTION`, `MISSING_IMAGE`, `MISSING_ESTIMATE` | missing | no usable evidence |
 | `OUT_OF_POLICY_DATES` | condition | incident outside the policy dates |
 
@@ -95,3 +95,5 @@ Rules (not an LLM) as the first adjudicator; the values in `config/fraud.json`; 
 ## Draft letter
 
 `output/letter.py`: `draft_letter(result, decision=None) -> str`. Reviewer reads only: `GET /api/reviews[/{id}]` adds `letter` unless the claim is withdrawn. It is never sent, and a waiting claim reads the same in both reviews.
+
+`specialists/damage.py` also gives a drawing's image record a `caption` (the words written in it); photos have none.
