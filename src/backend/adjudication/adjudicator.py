@@ -60,7 +60,7 @@ def missing_inputs(store: EvidenceStore, findings: list[Finding]) -> list[str]:
     absent = {
         "date": not has_date,
         "description": not str(description or "").strip(),
-        "image": not any(e.source_type == "image" and not e.is_error for e in store.evidences),
+        "image": not any(e.is_picture for e in store.evidences),
         "estimate": _estimate_eur(store) is None,
     }
     missing = [name for name, is_absent in absent.items() if is_absent]
@@ -86,7 +86,7 @@ class RuleContext:
         return _estimate_eur(self.store)
 
     def images(self) -> list[Evidence]:
-        return [e for e in self.store.evidences if e.source_type == "image" and not e.is_error]
+        return [e for e in self.store.evidences if e.is_picture]
 
     def damaged_images(self) -> list[Evidence]:
         # `is True`: the text "false" must not count as damage.

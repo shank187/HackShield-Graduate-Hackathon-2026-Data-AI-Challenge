@@ -64,7 +64,7 @@ def _missing(store: EvidenceStore) -> list[Finding]:
                 evidence_ids=[record.evidence_id] if record else [],
             )
         )
-    if not any(e.source_type == "image" and not e.is_error for e in store.evidences):
+    if not any(e.is_picture for e in store.evidences):
         findings.append(
             Finding(
                 code="MISSING_IMAGE",

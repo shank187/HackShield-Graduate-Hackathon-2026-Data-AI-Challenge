@@ -2,7 +2,7 @@
 
 Section 9 records the choices applied so far.
 
-Related: `JUDGING.md` (judging checklist), `REPO.md` (folders and owners), `architecture.png` (target picture).
+Related: `JUDGING.md` (judging checklist), `REPO.md` (folders), `ROADMAP.md` (what is next), `architecture.png` (target picture).
 
 ## 1. Requirements
 
@@ -10,7 +10,7 @@ Related: `JUDGING.md` (judging checklist), `REPO.md` (folders and owners), `arch
 
 **Must:** be reproducible from the README; run without cloud accounts; reject invented citations; keep the adjudicator away from raw files; never state that fraud is proven; keep secrets out of Git.
 
-**Constraints:** two developers; submit Dec 10 by 22:00 (deadline Dec 11 00:00); synthetic data only; four labelled cases.
+**Constraints:** a two-day hackathon; synthetic data only; four labelled cases.
 
 **Scale:** a demo with one user. Claims run synchronously. No queue, cache or replicas.
 
@@ -61,7 +61,7 @@ Storage: runs/<claim_id>/ (files, records, trace)
 | 11 | evidence for the payment below 0.5 confidence | undetermined | human_review | C-01 |
 | 12 | otherwise | covered (estimate - deductible) | automatic | C-01, C-05 |
 
-Rules 12, 5, 6 and 3 give the expected results for CLM-SYN-001 to 004 (tested on hand-written extractor output, not yet end to end). The order and the choices for rows 2, 4, 7, 8, 9, 10 and 11, and "any unusable file" in row 5, are ours. Rule 1 lives in the pipeline; rules 2-12 in `adjudication/adjudicator.py`.
+Rules 12, 5, 6 and 3 give the expected results for CLM-SYN-001 to 004 (run end to end by the evaluation harness). The order and the choices for rows 2, 4, 7, 8, 9, 10 and 11, and "any unusable file" in row 5, are ours. Rule 1 lives in the pipeline; rules 2-12 in `adjudication/adjudicator.py`.
 
 **Fraud values:** estimate dated before the incident 0.5; declared amount more than 10% from the estimate 0.4; a photo already sent with another claim 0.5; review threshold 0.4; sum capped at 1.
 
@@ -110,7 +110,7 @@ The API is the only place that grants access; hiding a page in the frontend prot
 | Unreadable image | `low_quality` record, person reviews |
 | Extractor crashes | `extraction_failed` record, pipeline continues |
 | Invented citation | rejected and logged, `citation_invalid`, person reviews |
-| LLM unavailable (later) | rules still decide |
+| Language model unavailable | rules still decide; the reviewer is told why |
 
 Uploads: type read from the bytes, size limits, server-chosen file names, uploaded SVG never shown as SVG.
 
@@ -120,7 +120,7 @@ Each step writes its duration and outcome to `runs/<claim_id>/trace.jsonl`; metr
 
 | Choice | Gain | Cost |
 | --- | --- | --- |
-| Rules decide, LLM only later | explainable, testable, no key | less "AI" to show |
+| Rules decide, a model only advises | explainable, testable, no key | less "AI" to show |
 | Synchronous run | simple | would not suit slow models or load |
 | BM25 plus rules | no downloads | may miss wording ("engine failure" vs "mechanical failure") |
 | Basic image detection first | works offline | only fits the synthetic drawings; not real photos |
@@ -128,7 +128,7 @@ Each step writes its duration and outcome to `runs/<claim_id>/trace.jsonl`; metr
 
 ## 8. Later
 
-Background jobs for slow models, real authentication, real-photo damage detection, dense retrieval, claim history for fraud checks.
+Background jobs for slow models, real authentication, real-photo damage detection, dense retrieval, claim history beyond reused photos.
 
 ## 9. Decided (2026-12-10)
 

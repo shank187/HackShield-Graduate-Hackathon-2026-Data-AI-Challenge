@@ -2,6 +2,8 @@ import json
 
 import numpy as np
 
+from adjudication.adjudicator import missing_inputs
+from models import Consistency, Evidence, EvidenceStore, Fraud
 from safe_cv2 import cv2
 from specialists import history
 
@@ -56,3 +58,19 @@ def test_drawings_and_flat_pictures_are_not_compared(tmp_path):
     flat = tmp_path / "f.png"
     cv2.imwrite(str(flat), np.full((50, 50, 3), 200, np.uint8))
     assert history.fingerprint(drawing) is None and history.fingerprint(flat) is None
+
+
+def test_a_match_does_not_stand_in_for_a_missing_damage_photo():
+    store = EvidenceStore(
+        claim_id="CLM-A",
+        domain="auto",
+        evidences=[
+            Evidence(
+                evidence_id="ev-history-photo-1", source_type="image", claim="x", confidence=0.8
+            ),
+            Evidence.error("a.jpg", "image", "low_quality", "the image is too small"),
+        ],
+        fraud=Fraud(score=0.0, signals=[]),
+        consistency=Consistency(status="consistent", issues=[]),
+    )
+    assert "image" in missing_inputs(store, [])

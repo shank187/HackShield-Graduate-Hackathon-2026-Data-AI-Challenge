@@ -1,7 +1,7 @@
 """Shared data models (backend/models.py): the Python form of docs/CONTRACT.md.
 
-Anything here that changes the contract goes through the change rule in
-docs/CONTRACT.md (a pull request labelled `contract`, both developers approve).
+Anything here that changes the contract is changed in
+docs/CONTRACT.md in the same pull request.
 
 Design notes
 - `EvidenceStore` mirrors the official contracts/evidence-store.schema.json. On top of it we reject
@@ -91,6 +91,12 @@ class Evidence(_Model):
     @property
     def is_error(self) -> bool:
         return self.evidence_id.startswith(ERROR_EVIDENCE_PREFIX)
+
+    @property
+    def is_picture(self) -> bool:
+        """A usable picture of this claim. A match with an earlier claim is not one."""
+        is_history = self.evidence_id.startswith("ev-history-")
+        return self.source_type == "image" and not self.is_error and not is_history
 
 
 class Fraud(_Model):

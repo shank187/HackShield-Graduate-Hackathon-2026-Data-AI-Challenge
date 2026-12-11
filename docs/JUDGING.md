@@ -15,7 +15,7 @@ What the organizers' documents require. Design: `SYSTEM_DESIGN.md`.
 | CLM-SYN-002: missing evidence gives `human_review`, risk `unknown`, cites C-03, no invented conclusion | `expected-results.json`, `EVALUATOR_GUIDE.md` |
 | CLM-SYN-001 cites C-01, C-05 and pays 1850 - 300 = 1550 EUR; CLM-SYN-003 goes to `fraud_review`, cites C-01, C-04 | `expected-results.json`, `RESULTS_EXPECTATIONS.md` |
 | Routing and retries are plain code, never an LLM choice | `ARCHITECTURE.md` |
-| Rejected LLM output is regenerated a limited number of times, and counted | project sheet, `RESULTS_EXPECTATIONS.md` |
+| Rejected LLM output is regenerated a limited number of times, and counted. Not built: a rejected answer is discarded and the quoted records are shown; no decision uses a model | project sheet, `RESULTS_EXPECTATIONS.md` |
 | A test runs the adjudicator with the raw files unavailable | `ARCHITECTURE.md` |
 | Starts on the synthetic data, or the prerequisites (model, keys, accounts) are clearly explained | `EVALUATOR_GUIDE.md` |
 | Fraud signals cite evidence, the threshold is stated, nothing says fraud is proven | `RESULTS_EXPECTATIONS.md`, `EVALUATOR_GUIDE.md` |
