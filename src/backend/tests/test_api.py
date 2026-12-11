@@ -172,6 +172,7 @@ def test_the_code_is_not_stored_or_shown_to_reviewers(runs):
 
 REVIEW_CALLS = [
     ("GET", "/api/reviews"),
+    ("GET", "/api/reviews/evaluation"),
     ("GET", "/api/reviews/CLM-SYN-001"),
     ("POST", "/api/reviews/CLM-SYN-001/decision"),
     ("POST", "/api/reviews/CLM-SYN-001/ask"),
@@ -430,3 +431,26 @@ def test_added_files_do_not_change_the_assessment_and_are_capped(runs):
     fourth = change(sent, "documents", files=estimate)
     assert fourth.status_code == 409 and not list((folder / "added").glob("4-*"))
     assert change(sent, "withdraw").status_code == 200
+
+
+def test_a_photo_sent_twice_goes_to_fraud_review_and_the_claimant_is_not_told(runs, monkeypatch):
+    import numpy as np
+
+    from reasoning.consistency import run_checks
+    from reasoning.fraud import score_fraud
+    from safe_cv2 import cv2
+    from specialists.damage import extract_damage
+
+    monkeypatch.setattr(pipeline, "extract_damage", extract_damage)
+    monkeypatch.setattr(pipeline, "run_checks", run_checks)
+    monkeypatch.setattr(pipeline, "score_fraud", score_fraud)
+    pixels = np.random.default_rng(7).integers(0, 255, (12, 16, 3), dtype=np.uint8)
+    photo = cv2.imencode(".png", cv2.resize(pixels, (640, 480)))[1].tobytes()
+    first = send(files={"photo_left_side": ("a.png", photo)}).json()
+    second = send(files={"photo_left_side": ("a.png", photo)}).json()
+    seen = client.get(f"/api/reviews/{second['claim_id']}", headers=reviewer()).json()
+    assert seen["result"]["route"] == "fraud_review"
+    assert first["claim_id"] in seen["result"]["explanation"]
+    told = status(second["claim_id"], second["access_code"]).json()
+    assert told["status"] == "under_review"
+    assert first["claim_id"] not in json.dumps(told)

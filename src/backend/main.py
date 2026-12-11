@@ -336,6 +336,22 @@ def reviews() -> list[dict[str, Any]]:
     return [_with_opinions(r) for r in records.all_reviews(settings.RUNS_DIR)]
 
 
+@review_api.get("/evaluation")
+def evaluation() -> dict[str, Any]:
+    """The published test results, for the reviewer desk. Claim ids never look like this word."""
+    found = {}
+    for key, name in (
+        ("current", "metrics.json"),
+        ("first_set", "holdout-first-run.json"),
+        ("second_set", "second-set-first-run.json"),
+    ):
+        try:
+            found[key] = json.loads((settings.REPO_ROOT / "results" / name).read_text("utf-8"))
+        except (OSError, ValueError):
+            raise HTTPException(404, "The test results are not available.") from None
+    return found
+
+
 @review_api.get("/{claim_id}")
 def review(claim_id: str) -> dict[str, Any]:
     return _with_opinions(records.load_review(_folder(claim_id)))

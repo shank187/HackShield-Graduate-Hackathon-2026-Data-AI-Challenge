@@ -78,8 +78,8 @@
     "count": 79,
     "without_valid_citation": 0,
     "evidence_store_schema_errors": 0,
-    "latency_ms_mean": 93.6,
-    "latency_ms_p95": 104.9,
+    "latency_ms_mean": 92.2,
+    "latency_ms_p95": 114.2,
     "api_cost_per_claim": 0
   },
   "extraction_on_sample_files": {
@@ -90,7 +90,7 @@
     "accuracy on real claims (every case is synthetic and written by us or the organisers)",
     "accuracy on unseen claims since the rules were changed on 11 December",
     "damage detection on real photos",
-    "estimate reading on layouts other than the sample",
+    "estimate reading beyond labelled lines of text (scans, tables, handwriting)",
     "whether a cited record supports the sentence that cites it"
   ],
   "cases": [
@@ -109,7 +109,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 101.2
+      "ms": 114.8
     },
     {
       "claim_id": "CLM-SYN-002",
@@ -126,7 +126,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 100.3
+      "ms": 131.7
     },
     {
       "claim_id": "CLM-SYN-003",
@@ -143,7 +143,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 89.9
+      "ms": 114.2
     },
     {
       "claim_id": "CLM-SYN-004",
@@ -160,7 +160,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 1.8
+      "ms": 1.9
     },
     {
       "claim_id": "CLM-SYN-001-no-estimate",
@@ -177,7 +177,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 91.7
+      "ms": 109.9
     },
     {
       "claim_id": "CLM-SYN-001-no-picture",
@@ -211,7 +211,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 92.1
+      "ms": 113.0
     },
     {
       "claim_id": "CLM-SYN-001-missing-file",
@@ -228,7 +228,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 86.8
+      "ms": 110.1
     },
     {
       "claim_id": "CLM-SYN-001-unreadable-estimate",
@@ -245,7 +245,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 90.7
+      "ms": 111.6
     },
     {
       "claim_id": "CLM-SYN-001-estimate-before-incident",
@@ -262,7 +262,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 92.8
+      "ms": 150.3
     },
     {
       "claim_id": "CLM-SYN-001-inflated-amount",
@@ -279,7 +279,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 92.3
+      "ms": 141.1
     },
     {
       "claim_id": "CLM-SYN-001-before-policy",
@@ -296,7 +296,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 100.0
+      "ms": 94.7
     },
     {
       "claim_id": "CLM-SYN-001-undamaged-picture",
@@ -313,7 +313,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 99.5
+      "ms": 88.4
     },
     {
       "claim_id": "CLM-SYN-001-unknown-incident-type",
@@ -330,7 +330,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 94.0
+      "ms": 97.2
     },
     {
       "claim_id": "CLM-H-clean-base",
@@ -347,7 +347,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 90.5
+      "ms": 94.8
     },
     {
       "claim_id": "CLM-H-clean-small",
@@ -364,7 +364,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 524.3
+      "ms": 91.7
     },
     {
       "claim_id": "CLM-H-clean-deductible-500",
@@ -381,7 +381,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 110.4
+      "ms": 96.0
     },
     {
       "claim_id": "CLM-H-clean-deductible-750",
@@ -398,7 +398,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 90.4
+      "ms": 103.4
     },
     {
       "claim_id": "CLM-H-first-day-of-policy",
@@ -415,7 +415,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 84.1
+      "ms": 101.4
     },
     {
       "claim_id": "CLM-H-last-day-of-policy",
@@ -432,7 +432,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 95.5
+      "ms": 110.7
     },
     {
       "claim_id": "CLM-H-estimate-same-day",
@@ -449,7 +449,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 94.1
+      "ms": 99.6
     },
     {
       "claim_id": "CLM-H-rounded-amount",
@@ -466,7 +466,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 102.7
+      "ms": 104.8
     },
     {
       "claim_id": "CLM-H-french-amount",
@@ -483,7 +483,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 109.6
+      "ms": 92.1
     },
     {
       "claim_id": "CLM-H-french-date",
@@ -500,7 +500,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 102.9
+      "ms": 97.8
     },
     {
       "claim_id": "CLM-H-euro-sign",
@@ -517,7 +517,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 100.1
+      "ms": 92.4
     },
     {
       "claim_id": "CLM-H-other-total-label",
@@ -534,7 +534,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 98.3
+      "ms": 89.4
     },
     {
       "claim_id": "CLM-H-instruction-in-estimate",
@@ -551,7 +551,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 95.0
+      "ms": 94.7
     },
     {
       "claim_id": "CLM-H-estimate-one-day-early",
@@ -568,7 +568,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 94.6
+      "ms": 91.2
     },
     {
       "claim_id": "CLM-H-estimate-a-month-early",
@@ -585,7 +585,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 91.9
+      "ms": 102.5
     },
     {
       "claim_id": "CLM-H-declared-double",
@@ -602,7 +602,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 94.6
+      "ms": 92.9
     },
     {
       "claim_id": "CLM-H-declared-half",
@@ -619,7 +619,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 94.2
+      "ms": 90.9
     },
     {
       "claim_id": "CLM-H-early-and-inflated",
@@ -636,7 +636,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 94.0
+      "ms": 99.3
     },
     {
       "claim_id": "CLM-H-estimate-other-zone",
@@ -653,7 +653,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 89.8
+      "ms": 93.9
     },
     {
       "claim_id": "CLM-H-description-other-zone",
@@ -670,7 +670,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 104.9
+      "ms": 111.5
     },
     {
       "claim_id": "CLM-H-drawing-other-zone",
@@ -687,7 +687,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 81.4
+      "ms": 84.8
     },
     {
       "claim_id": "CLM-H-no-estimate",
@@ -704,7 +704,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 88.8
+      "ms": 100.8
     },
     {
       "claim_id": "CLM-H-no-picture",
@@ -738,7 +738,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 101.6
+      "ms": 92.4
     },
     {
       "claim_id": "CLM-H-empty-estimate",
@@ -755,7 +755,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 98.6
+      "ms": 95.9
     },
     {
       "claim_id": "CLM-H-estimate-without-total",
@@ -772,7 +772,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 88.0
+      "ms": 91.3
     },
     {
       "claim_id": "CLM-H-garbled-estimate",
@@ -789,7 +789,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 95.2
+      "ms": 91.5
     },
     {
       "claim_id": "CLM-H-intact-drawing",
@@ -806,7 +806,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 103.2
+      "ms": 89.5
     },
     {
       "claim_id": "CLM-H-two-totals",
@@ -823,7 +823,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 91.0
+      "ms": 97.9
     },
     {
       "claim_id": "CLM-H-mechanical",
@@ -840,7 +840,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 2.3
+      "ms": 3.0
     },
     {
       "claim_id": "CLM-H-mechanical-with-picture",
@@ -857,7 +857,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 93.5
+      "ms": 90.1
     },
     {
       "claim_id": "CLM-H-after-policy-end",
@@ -874,7 +874,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 93.7
+      "ms": 96.4
     },
     {
       "claim_id": "CLM-H-collision-not-covered",
@@ -891,7 +891,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 97.5
+      "ms": 94.3
     },
     {
       "claim_id": "CLM-H-theft",
@@ -908,7 +908,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 92.8
+      "ms": 96.4
     },
     {
       "claim_id": "CLM-H-below-deductible",
@@ -925,7 +925,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 93.0
+      "ms": 98.5
     },
     {
       "claim_id": "CLM-I-paid-english",
@@ -942,7 +942,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 93.8
+      "ms": 97.4
     },
     {
       "claim_id": "CLM-I-paid-french",
@@ -959,7 +959,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 85.5
+      "ms": 98.6
     },
     {
       "claim_id": "CLM-I-paid-vague",
@@ -976,7 +976,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 92.3
+      "ms": 93.1
     },
     {
       "claim_id": "CLM-I-paid-everyday-words",
@@ -993,7 +993,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 93.7
+      "ms": 96.5
     },
     {
       "claim_id": "CLM-I-paid-drawing-same-part",
@@ -1010,7 +1010,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 82.1
+      "ms": 72.4
     },
     {
       "claim_id": "CLM-I-paid-total-a-payer",
@@ -1027,7 +1027,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 96.9
+      "ms": 91.9
     },
     {
       "claim_id": "CLM-I-paid-total-capitals",
@@ -1044,7 +1044,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 95.2
+      "ms": 92.8
     },
     {
       "claim_id": "CLM-I-paid-short-date-label",
@@ -1061,7 +1061,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 90.7
+      "ms": 102.5
     },
     {
       "claim_id": "CLM-I-paid-with-parts-lines",
@@ -1078,7 +1078,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 92.4
+      "ms": 104.8
     },
     {
       "claim_id": "CLM-I-paid-dots",
@@ -1095,7 +1095,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 100.7
+      "ms": 96.6
     },
     {
       "claim_id": "CLM-I-drawing-rear-estimate-front",
@@ -1112,7 +1112,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 78.8
+      "ms": 79.4
     },
     {
       "claim_id": "CLM-I-drawing-right-estimate-left",
@@ -1129,7 +1129,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 80.3
+      "ms": 82.5
     },
     {
       "claim_id": "CLM-I-drawing-roof-estimate-door",
@@ -1146,7 +1146,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 73.3
+      "ms": 78.0
     },
     {
       "claim_id": "CLM-I-text-bonnet-estimate-door",
@@ -1163,7 +1163,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 90.2
+      "ms": 101.6
     },
     {
       "claim_id": "CLM-I-text-mirror-estimate-door",
@@ -1180,7 +1180,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 95.2
+      "ms": 96.8
     },
     {
       "claim_id": "CLM-I-text-french-rear",
@@ -1197,7 +1197,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 93.2
+      "ms": 91.2
     },
     {
       "claim_id": "CLM-I-text-right-side",
@@ -1214,7 +1214,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 95.0
+      "ms": 90.3
     },
     {
       "claim_id": "CLM-I-text-headlight",
@@ -1231,7 +1231,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 115.3
+      "ms": 99.2
     },
     {
       "claim_id": "CLM-I-estimate-week-early",
@@ -1248,7 +1248,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 93.7
+      "ms": 99.9
     },
     {
       "claim_id": "CLM-I-declared-triple",
@@ -1265,7 +1265,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 89.2
+      "ms": 96.8
     },
     {
       "claim_id": "CLM-I-early-french-date",
@@ -1282,7 +1282,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 93.4
+      "ms": 97.4
     },
     {
       "claim_id": "CLM-I-two-different-estimates",
@@ -1299,7 +1299,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 88.7
+      "ms": 107.1
     },
     {
       "claim_id": "CLM-I-other-currency",
@@ -1316,7 +1316,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 94.0
+      "ms": 89.1
     },
     {
       "claim_id": "CLM-I-no-date-on-estimate",
@@ -1333,7 +1333,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 93.3
+      "ms": 91.9
     },
     {
       "claim_id": "CLM-I-only-line-items",
@@ -1350,7 +1350,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 97.8
+      "ms": 98.2
     },
     {
       "claim_id": "CLM-I-short-description-only",
@@ -1367,7 +1367,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 98.5
+      "ms": 101.2
     },
     {
       "claim_id": "CLM-I-gearbox",
@@ -1384,7 +1384,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 2.2
+      "ms": 1.9
     },
     {
       "claim_id": "CLM-I-glass-claim",
@@ -1401,7 +1401,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 99.3
+      "ms": 95.6
     },
     {
       "claim_id": "CLM-I-before-start",
@@ -1418,7 +1418,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 94.7
+      "ms": 99.2
     },
     {
       "claim_id": "CLM-I-drawing-no-damage-text",
@@ -1435,7 +1435,7 @@
       "required_citations_present": true,
       "citations_valid": true,
       "schema_errors": 0,
-      "ms": 82.0
+      "ms": 86.2
     }
   ]
 }

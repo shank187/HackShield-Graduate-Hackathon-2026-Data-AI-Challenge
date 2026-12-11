@@ -1,7 +1,8 @@
 {
   "weights": {
     "DATE_ORDER": 0.5,
-    "AMOUNT_MISMATCH": 0.4
+    "AMOUNT_MISMATCH": 0.4,
+    "PHOTO_REUSED": 0.5
   },
   "review_threshold": 0.4,
   "amount_tolerance": 0.1

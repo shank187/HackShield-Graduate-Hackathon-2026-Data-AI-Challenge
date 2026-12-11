@@ -61,6 +61,7 @@ Only `reasoning/consistency.py` creates them.
 | `DATE_ORDER` | contradiction | estimate dated before the incident |
 | `AMOUNT_MISMATCH` | contradiction | declared amount differs from the estimate by more than the tolerance |
 | `ZONE_MISMATCH` | contradiction, never affects payment or the score | the description, the estimate and the drawing's `caption` name different parts or sides of the vehicle |
+| `PHOTO_REUSED` | contradiction | a photo matches one sent with another claim (`ev-history-photo-N`, kept as a 64-bit fingerprint in `runs/<id>/photos.json`; withdrawn claims are ignored) |
 | `MISSING_DESCRIPTION`, `MISSING_IMAGE`, `MISSING_ESTIMATE` | missing | no usable evidence |
 | `OUT_OF_POLICY_DATES` | condition | incident outside the policy dates |
 

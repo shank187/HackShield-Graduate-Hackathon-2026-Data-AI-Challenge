@@ -6,6 +6,7 @@
 !contracts
 !data
 !db
+!results/*.json
 !RESULTS_EXPECTATIONS.md
 
 # Never inside the image, even under an allowed folder.

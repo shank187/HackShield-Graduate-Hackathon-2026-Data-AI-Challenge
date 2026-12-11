@@ -23,7 +23,7 @@ Mean time per claim is under 0.1 s on one laptop, with no paid API.
 - **Then:** we added that comparison and more wordings of the estimate total. On the first set this leaves 0 wrong payments, but that is no longer an unseen figure.
 - **Second set:** written before that code, by authors who knew what was about to be fixed, so read it as a check of the fix rather than of the unexpected. The two sets label a damaged-part mismatch differently: the first follows the wording of clause C-04 and expects a fraud review, the second expects a person, which is what the rules now do on purpose, because reading parts from keywords is too weak to raise a fraud flag. Their fraud figures are therefore not comparable. Its one miss is a risk label for two disagreeing estimates; the claim does go to a person.
 
-[results/metrics.json](results/metrics.json) holds the current run of everything.
+[results/metrics.json](results/metrics.json) holds the current run of everything. The reviewer desk shows the same figures under Test results.
 
 Also: [example decision](results/example-decision.json), [report (PDF)](docs/VeriClaim-Report.pdf).
 
@@ -34,6 +34,7 @@ Also: [example decision](results/example-decision.json), [report (PDF)](docs/Ver
 - The damaged part is compared between the description, the estimate and the words written on a drawing, by keywords in French and English. Real photos carry no such words, so their content is not compared. Neighbouring parts are listed apart (boot and rear bumper, bonnet and front bumper), so some honest claims go to a person.
 - By default damage is not located on real photos. YOLO-World (an organizer-listed model) was tried on 4 openly licensed photos and did not locate damage, so it is not used.
 - Optional damage model for real photos, as a suggestion to the reviewer that changes no decision: set `VISION_URL=http://vision:9000` in `.env`, then `docker compose --profile vision up -d --build`. It is [AUTOPS YOLO11s-seg](https://huggingface.co/abdullahg7/AUTOPS-yolo_models) (AGPL-3.0, see `src/vision/NOTICE`), trained on CarDD (not cleared for commercial use). Its author reports 62.7 box AP on CarDD; On 2,047 test photos of a third-party copy of VehiDE (the uploader's split; its missing-part labels removed, torn panels counted as cracks, and holes in panels mislabelled as flat tyres; leaving those out does not change the picture) it found 6% of the labelled damage boxes with 17% precision at confidence 0.40 and overlap 0.5, and drew at least one box on 64% of damaged photos: far too weak to decide anything. By eye on about 20 web photos of cars it marked several clear lamp, glass and scratch damages, missed some heavy crash and smashed-window damage, called a cracked windscreen a dent, and once reported shattered glass on a windscreen that looked intact. It does not know missing or torn-off parts. The 0.40 threshold was chosen by eye.
+- A photo already sent with another claim is recognised from a 64-bit fingerprint (it survives resizing and recompression, not cropping or mirroring) and sends the claim to fraud review.
 - The decision uses fixed rules; no language model is involved. Confidence values are fixed, not calibrated.
 
 ## Run the claims

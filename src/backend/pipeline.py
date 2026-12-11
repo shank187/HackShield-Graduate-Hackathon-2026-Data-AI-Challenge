@@ -17,6 +17,7 @@ import re
 import sys
 import time
 from collections.abc import Callable
+from functools import partial
 from pathlib import Path
 from typing import Any
 
@@ -45,6 +46,7 @@ from reasoning.consistency import run_checks, summarize
 from reasoning.fraud import score_fraud
 from reasoning.policy import retrieve_clauses
 from settings import CONTRACT_FILE, RUNS_DIR
+from specialists import history
 from specialists.damage import extract_damage, preview_png
 from specialists.document import extract_document
 from specialists.form import extract_form
@@ -148,6 +150,8 @@ def _extract(claim: Claim, trace: _Trace) -> list[Evidence]:
     records = _read("form", "claim form", "form", trace, extract_form, claim)
     for attachment in claim.attachments:
         records += _from_file(attachment, {record.evidence_id for record in records}, trace)
+    seen = partial(history.reused, runs=RUNS_DIR)
+    records += _read("history", "earlier claims", "image", trace, seen, claim)
     return records
 
 
@@ -285,5 +289,7 @@ def _save(
         lines = "".join(json.dumps(event, ensure_ascii=False) + "\n" for event in trace.events)
         (folder / "trace.jsonl").write_text(lines, "utf-8")
         _save_previews(claim, folder / "previews")
+        if claim:
+            history.save(claim, folder)
     except OSError as error:  # the decision still stands; losing the log must not lose it
         print(f"could not save the records of {claim_id}: {error.strerror}", file=sys.stderr)

@@ -1,6 +1,6 @@
 "use client";
 
-import { Bot, Flag, Inbox, Layers, LogOut, ShieldCheck } from "lucide-react";
+import { Bot, Flag, FlaskConical, Inbox, Layers, LogOut, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { signOut } from "@/app/login/actions";
@@ -36,6 +36,13 @@ export function Sidebar({ counts }: { counts: Record<(typeof VIEWS)[number]["key
           </Link>
         ))}
       </nav>
+      <Link
+        href="/reviews/evaluation"
+        aria-current={path === "/reviews/evaluation" ? "page" : undefined}
+        className="mx-3 mb-2 flex items-center gap-2.5 rounded-md border-l-[3px] border-transparent px-2.5 py-2 text-sm font-medium text-shell-text hover:bg-white/10 hover:no-underline aria-[current=page]:border-ice-400 aria-[current=page]:bg-white/10 aria-[current=page]:text-white"
+      >
+        <FlaskConical aria-hidden="true" className="size-4" /> Test results
+      </Link>
       <div className="mt-auto flex items-center justify-between gap-3 border-t border-white/10 px-5 py-3 text-sm text-shell-soft max-lg:hidden">
         <span>Updates live</span>
       </div>

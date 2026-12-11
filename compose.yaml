@@ -74,6 +74,7 @@ services:
       - ./data:/app/data:ro
       - ./db:/app/db:ro
       - ./RESULTS_EXPECTATIONS.md:/app/RESULTS_EXPECTATIONS.md:ro
+      - ./results:/app/results:ro
       - runs:/app/runs
     networks: [default, vision]
     restart: unless-stopped

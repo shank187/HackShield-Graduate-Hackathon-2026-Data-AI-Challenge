@@ -19,6 +19,7 @@ def run_checks(store: EvidenceStore, classification: Classification) -> list[Fin
         *_missing(store),
         *_contradictions(store, classification.category == "collision_damage"),
         *_areas(store),
+        *_reused(store, classification.category == "collision_damage"),
         *_policy_dates(store),
     ]
 
@@ -160,6 +161,20 @@ def _areas(store: EvidenceStore) -> list[Finding]:
                 )
             ]
     return []
+
+
+def _reused(store: EvidenceStore, affects_payment: bool) -> list[Finding]:
+    return [
+        Finding(
+            code="PHOTO_REUSED",
+            kind="contradiction",
+            message=record.claim,
+            evidence_ids=[record.evidence_id],
+            affects_payment=affects_payment,
+        )
+        for record in store.evidences
+        if record.evidence_id.startswith("ev-history-photo-")
+    ][:1]
 
 
 def _policy_dates(store: EvidenceStore) -> list[Finding]:

@@ -29,6 +29,7 @@ COPY src/backend/ ./
 COPY contracts /app/contracts
 COPY data /app/data
 COPY db /app/db
+COPY results /app/results
 COPY RESULTS_EXPECTATIONS.md /app/
 RUN mkdir /app/runs && chown app:app /app/runs
 

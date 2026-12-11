@@ -62,7 +62,7 @@ Storage: runs/<claim_id>/ (files, trace) and Postgres (web records)
 
 Rules 12, 5, 6 and 3 give the expected results for CLM-SYN-001 to 004 (tested on hand-written extractor output, not yet end to end). The order and the choices for rows 2, 4, 7, 8, 9, 10 and 11, and "any unusable file" in row 5, are ours. Rule 1 lives in the pipeline; rules 2-12 in `adjudication/adjudicator.py`.
 
-**Fraud values:** estimate dated before the incident 0.5; declared amount more than 10% from the estimate 0.4; review threshold 0.4; sum capped at 1.
+**Fraud values:** estimate dated before the incident 0.5; declared amount more than 10% from the estimate 0.4; a photo already sent with another claim 0.5; review threshold 0.4; sum capped at 1.
 
 ## 5. Web access and API
 
