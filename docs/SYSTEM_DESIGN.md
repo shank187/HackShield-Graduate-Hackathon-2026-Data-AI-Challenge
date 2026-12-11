@@ -21,7 +21,7 @@ Browser -> Next.js -> FastAPI --+
                      CLI -------+-> pipeline.py
 pipeline: intake -> specialists -> EvidenceStore -> reasoning -> EvidenceStore
           -> adjudicator -> citation validator -> result
-Storage: runs/<claim_id>/ (files, trace) and Postgres (web records)
+Storage: runs/<claim_id>/ (files, records, trace)
 ```
 
 | Component | In | Out |
@@ -39,7 +39,8 @@ Storage: runs/<claim_id>/ (files, trace) and Postgres (web records)
 
 - **Evidence:** `evidence_id` (`ev-<source>-<subject>`), `source_type`, `claim`, `confidence`, `source_ref`, `attributes`. Rules read `attributes`, never free text.
 - **Result:** claim ID, decision, route, fraud score and risk, signals, eligible amount, citations, confidence, explanation, error state.
-- **Postgres** (`db/schema.sql`): users, policies, claims, attachments, decisions, reviews. A reviewer's decision is a new row; the system decision is never overwritten.
+- **Postgres** (`db/schema.sql`): tables prepared for users, claims and decisions, not read by the code yet. Today everything is files under `runs/`, and a reviewer's decision is a separate file that never overwrites the system's.
+- **No vector database**: clauses are found by keyword search (BM25) over the one policy contract, with no embeddings.
 
 - **Run records** (`runs/<claim_id>/`): `evidence-store.json`, `result.json`, `review.json` (what `GET /api/reviews/{id}` returns), `trace.jsonl`.
 
@@ -123,7 +124,7 @@ Each step writes its duration and outcome to `runs/<claim_id>/trace.jsonl`; metr
 | Synchronous run | simple | would not suit slow models or load |
 | BM25 plus rules | no downloads | may miss wording ("engine failure" vs "mechanical failure") |
 | Basic image detection first | works offline | only fits the synthetic drawings; not real photos |
-| Postgres now, Supabase later | reproducible | needs Docker for the web app |
+| Files in `runs/`, database later | simple, inspectable | one machine, no concurrent writers at scale |
 
 ## 8. Later
 

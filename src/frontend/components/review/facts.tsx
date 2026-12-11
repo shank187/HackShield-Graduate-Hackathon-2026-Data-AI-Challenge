@@ -114,7 +114,8 @@ export function Sources({ review: { claim, evidences, findings, parts } }: { rev
   const has = (...codes: string[]) => findings.some((f) => codes.includes(f.code));
   const date = text(find(evidences, "ev-pdf-estimate-date").date);
   const amount = number(find(evidences, "ev-pdf-estimate-amount").amount_eur);
-  const damaged = evidences.filter((e) => e.source_type === "image" && e.attributes?.damage_detected === true).length;
+  // A caption exists only on drawings: on a real photo a red area is paint or a lamp, not damage.
+  const drawn = evidences.some((e) => e.attributes?.damage_detected === true && "caption" in e.attributes);
   const rows = [
     {
       what: "Date",
@@ -126,12 +127,15 @@ export function Sources({ review: { claim, evidences, findings, parts } }: { rev
       cells: [claim ? formatEuros(claim.declared_amount_eur) : undefined, amount === undefined ? undefined : formatEuros(amount), undefined],
       conflict: has("AMOUNT_MISMATCH"),
     },
-    {
-      what: "Part of the car",
-      cells: [parts?.form, parts?.estimate, parts?.picture || (damaged ? "Damage marked, part not named" : undefined)],
-      conflict: has("ZONE_MISMATCH"),
-    },
   ];
+  // Records saved before this table have no parts: leave the row out rather than show false blanks.
+  if (parts) {
+    rows.push({
+      what: "Part of the car",
+      cells: [parts.form, parts.estimate, parts.picture || (drawn ? "Damage marked, part not named" : undefined)],
+      conflict: has("ZONE_MISMATCH"),
+    });
+  }
   return (
     <Panel title="What each source says" note="A blank means the source does not say">
       <div className="-m-5 overflow-x-auto">

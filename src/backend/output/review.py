@@ -49,7 +49,11 @@ def _parts(claim: Claim | None, store: EvidenceStore) -> dict[str, str]:
     texts = {
         "form": (claim.incident.description if claim else None) or "",
         "estimate": str(zone.attributes.get("zone", "")) if zone else "",
-        "picture": " ".join(str(e.attributes.get("caption") or "") for e in store.evidences),
+        "picture": " ".join(
+            str(e.attributes.get("caption") or "")
+            for e in store.evidences
+            if e.attributes.get("damage_detected") is True
+        ),
     }
     named = {}
     for source, text in texts.items():

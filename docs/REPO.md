@@ -23,7 +23,7 @@ src/backend/
   config/            fraud weights and thresholds
   tests/             fixtures/ plus one test file per module
 src/frontend/app/    all frontend source
-db/schema.sql        Postgres tables
+db/schema.sql        Postgres tables, not used yet
 results/             example-decision.json, decisions, metrics    A and H
 runs/                per-claim working files (ignored by Git)
 docs/                design, contract, workflow, diagrams
@@ -44,7 +44,7 @@ compose.yaml         db, backend, frontend
 | Backend | Python 3.12, `uv`, FastAPI, Pydantic, pytest, ruff |
 | Specialists and retrieval | OpenCV (headless), `pypdf`, `rank_bm25`, `resvg-py` for SVG |
 | Frontend | Next.js, TypeScript |
-| Storage | Postgres in Docker Compose; Supabase later |
+| Storage | Files in `runs/`; a Postgres service is set up for later |
 | Heavy models | added later, in an optional `uv` group |
 
 The pipeline, tests and command line run without Docker.
