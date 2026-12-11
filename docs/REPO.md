@@ -27,7 +27,7 @@ src/vision/          optional damage model service
 db/schema.sql        Postgres tables, not used yet
 results/             example decision and measured results
 runs/                per-claim working files (ignored by Git)
-docs/                design, contract, patterns, report
+docs/                design, contract, diagrams, report
 contracts/, data/    organizer files: never edit
 compose.yaml         db, backend, frontend, optional vision
 ```
