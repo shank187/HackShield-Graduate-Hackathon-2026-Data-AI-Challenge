@@ -454,3 +454,10 @@ def test_a_photo_sent_twice_goes_to_fraud_review_and_the_claimant_is_not_told(ru
     told = status(second["claim_id"], second["access_code"]).json()
     assert told["status"] == "under_review"
     assert first["claim_id"] not in json.dumps(told)
+
+
+def test_the_reviewer_sees_which_part_of_the_car_each_source_names(runs):
+    claim = send().json()
+    seen = client.get(f"/api/reviews/{claim['claim_id']}", headers=reviewer()).json()
+    assert seen["parts"]["form"] == ""
+    assert set(seen["parts"]) == {"form", "estimate", "picture"}

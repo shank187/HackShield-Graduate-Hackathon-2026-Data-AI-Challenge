@@ -238,6 +238,7 @@ def test_the_saved_review_holds_what_the_screen_shows(stand_ins):
         "clauses",
         "rule",
         "fraud_threshold",
+        "parts",
     }
     assert review["claim"]["declared_amount_eur"] == 1850
     assert [c["clause_id"] for c in review["clauses"]] == ["C-01", "C-05"]

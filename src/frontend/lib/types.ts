@@ -59,6 +59,8 @@ export type Review = {
   questions?: string[];
   // The decision rule that answered (adjudicator.py); null when a step failed before deciding.
   rule?: string | null;
+  // The side, end and part of the car each source names; empty when it names none.
+  parts?: { form: string; estimate: string; picture: string };
   fraud_threshold?: number;
   // Added by the API once a reviewer has decided; never part of what the pipeline concluded.
   reviewer_decision?: {

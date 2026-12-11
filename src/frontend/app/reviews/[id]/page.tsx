@@ -5,7 +5,7 @@ import { ClaimNav } from "@/components/review/claim-nav";
 import { Letter } from "@/components/review/letter";
 import { Assistant } from "@/components/review/assistant";
 import { DecisionPath } from "@/components/review/decision-path";
-import { Amounts, FraudMeter, Timeline } from "@/components/review/facts";
+import { Amounts, FraudMeter, Sources, Timeline } from "@/components/review/facts";
 import { Panel } from "@/components/review/panel";
 import { Photos } from "@/components/review/photos";
 import { ClaimTabs } from "@/components/review/tabs";
@@ -122,6 +122,7 @@ export default async function ClaimReview({ params, searchParams }: Props) {
           </Panel>
         </div>
 
+        <Sources review={review} />
         <div id="photos" className="scroll-mt-16">
           <Photos review={review} />
         </div>

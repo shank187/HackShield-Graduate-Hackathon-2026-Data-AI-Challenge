@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from models import Claim, EvidenceStore, Finding, Result
+from reasoning.areas import areas
 from settings import load_fraud_config
 
 _CLAUSE_HEADING = re.compile(r"^## Clause (C-[0-9]+) - (.+)$")
@@ -38,7 +39,23 @@ def build_review(
         "clauses": cited_clauses(result.citations, contract),
         "rule": rule,
         "fraud_threshold": load_fraud_config().review_threshold,
+        "parts": _parts(claim, store),
     }
+
+
+def _parts(claim: Claim | None, store: EvidenceStore) -> dict[str, str]:
+    """The side, end and part each source names, for the reviewer to compare."""
+    zone = store.get("ev-pdf-estimate-zone")
+    texts = {
+        "form": (claim.incident.description if claim else None) or "",
+        "estimate": str(zone.attributes.get("zone", "")) if zone else "",
+        "picture": " ".join(str(e.attributes.get("caption") or "") for e in store.evidences),
+    }
+    named = {}
+    for source, text in texts.items():
+        found = areas(text)
+        named[source] = " ".join(w for g in ("end", "side", "part") for w in sorted(found[g]))
+    return named
 
 
 def cited_clauses(citations: list[str], contract: Path) -> list[dict[str, str]]:
