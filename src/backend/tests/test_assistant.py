@@ -150,6 +150,31 @@ def test_the_gemini_key_travels_in_a_header(monkeypatch):
     assert sent[0].get_header("X-goog-api-key") == "test-key"
 
 
+@pytest.mark.parametrize(("failures", "answered"), [(1, True), (2, False)])
+def test_a_busy_provider_is_tried_once_more(monkeypatch, failures, answered):
+    access.model_calls.clear()
+    monkeypatch.delenv("LLM_BASE_URL", raising=False)
+    monkeypatch.setenv("LLM_API_KEY", "test-key")
+    monkeypatch.setenv("LLM_MODEL", "some-model")
+    monkeypatch.setattr(llm.time, "sleep", lambda _: None)
+    calls = []
+
+    def reply(request, timeout):
+        calls.append(request)
+        if len(calls) <= failures:
+            raise urllib.error.HTTPError(request.full_url, 503, "busy", {}, None)
+        body = {"candidates": [{"content": {"parts": [{"text": "hi"}]}}]}
+        return io.BytesIO(json.dumps(body).encode())
+
+    monkeypatch.setattr(llm.urllib.request, "urlopen", reply)
+    if answered:
+        assert llm.complete("question") == "hi"
+    else:
+        with pytest.raises(llm.Unavailable, match="busy"):
+            llm.complete("question")
+    assert len(calls) == 2
+
+
 def test_the_screen_lists_the_rules_the_adjudicator_runs():
     """components/review/decision-path.tsx repeats the rule names; keep the two together."""
     screen = Path(__file__).parents[2] / "frontend/components/review/decision-path.tsx"

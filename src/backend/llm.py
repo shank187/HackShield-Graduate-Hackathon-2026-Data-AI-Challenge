@@ -12,6 +12,7 @@ from __future__ import annotations
 import base64
 import json
 import os
+import time
 import urllib.error
 import urllib.request
 
@@ -76,7 +77,7 @@ def complete(
     return "".join(part.get("text", "") for part in parts if not part.get("thought"))
 
 
-def _post(url: str, body: dict, headers: dict[str, str], timeout: int) -> dict:
+def _post(url: str, body: dict, headers: dict[str, str], timeout: int, retries: int = 1) -> dict:
     request = urllib.request.Request(
         url, json.dumps(body).encode(), {"Content-Type": "application/json", **headers}
     )
@@ -86,10 +87,15 @@ def _post(url: str, body: dict, headers: dict[str, str], timeout: int) -> dict:
         with urllib.request.urlopen(request, timeout=timeout) as response:
             return json.load(response)
     except urllib.error.HTTPError as error:
+        # 503 is the provider being busy for a moment; one more try usually gets through.
+        if error.code == 503 and retries:
+            time.sleep(1)
+            return _post(url, body, headers, timeout, retries - 1)
         reasons = {
             429: f"{name}'s usage limit is reached. Wait a minute and try again.",
             401: f"{name} refused the key. Check the server's settings.",
             403: f"{name} refused the key. Check the server's settings.",
+            503: f"{name} is busy right now (error 503). Try again in a moment.",
         }
         message = reasons.get(error.code, f"{name} has a problem (error {error.code}).")
         raise Unavailable(message) from error
