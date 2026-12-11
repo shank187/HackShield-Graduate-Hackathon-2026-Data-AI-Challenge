@@ -1,6 +1,6 @@
 """A draft letter for the claimant, which a claims handler checks and sends.
 
-Owner: Aymane. Signatures are fixed by docs/CONTRACT.md.
+Signatures are fixed by docs/CONTRACT.md.
 
 One fixed template per outcome, written only from the result and the handler's decision. A claim
 waiting for a person reads the same whichever review it is in, and nothing here mentions fraud,

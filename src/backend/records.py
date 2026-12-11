@@ -1,4 +1,4 @@
-"""The saved runs, and what a reviewer decided about them. Owner: Aymane.
+"""The saved runs, and what a reviewer decided about them.
 
 A reviewer's decision is written once, in its own file. What the pipeline concluded
 (result.json, review.json) is never rewritten, so both stay visible.

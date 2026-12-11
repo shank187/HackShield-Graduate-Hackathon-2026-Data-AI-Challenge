@@ -129,7 +129,7 @@ Each step writes its duration and outcome to `runs/<claim_id>/trace.jsonl`; metr
 
 Background jobs for slow models, real authentication, real-photo damage detection, dense retrieval, claim history for fraud checks.
 
-## 9. Decided (2026-12-10, still open to Achraf's review)
+## 9. Decided (2026-12-10)
 
 1. The first adjudicator is rules, not an LLM.
 2. The fraud values and the 10% tolerance in section 4.

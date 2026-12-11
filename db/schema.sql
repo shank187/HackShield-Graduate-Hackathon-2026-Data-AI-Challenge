@@ -2,7 +2,7 @@
 -- Target: PostgreSQL 17 (image pgvector/pgvector:pg17). Plain SQL, loaded once by the db container on
 -- first start (compose.yaml mounts it into /docker-entrypoint-initdb.d). Reset: docker compose down -v
 -- Design: docs/SYSTEM_DESIGN.md.
--- Owner: Aymane. The enum lists below must match src/backend/models.py (src/backend/tests/test_models.py checks).
+-- The enum lists below must match src/backend/models.py (src/backend/tests/test_models.py checks).
 -- Never copy or edit anything under data/.
 --
 -- What is NOT stored here:

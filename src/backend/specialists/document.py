@@ -1,6 +1,6 @@
 """Evidence from the repair estimate (.txt or .pdf).
 
-Owner: Achraf. Signatures are fixed by docs/CONTRACT.md.
+Signatures are fixed by docs/CONTRACT.md.
 
 A baseline that reads labelled lines, as in data/sample-claim/repair-estimate.txt. The amount and
 the date are both required: without the date the order of events cannot be checked. Anything

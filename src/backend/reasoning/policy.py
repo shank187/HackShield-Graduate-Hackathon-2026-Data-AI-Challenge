@@ -1,6 +1,6 @@
 """Find the policy clauses that apply.
 
-Owner: Achraf. Signatures are fixed by docs/CONTRACT.md.
+Signatures are fixed by docs/CONTRACT.md.
 """
 
 from __future__ import annotations

@@ -1,6 +1,6 @@
 """The blind arbiter: it never opens a file from the claim.
 
-Owner: Aymane. Signatures are fixed by docs/CONTRACT.md.
+Signatures are fixed by docs/CONTRACT.md.
 
 Pattern (rule list): each rule looks at a `RuleContext` and returns a `Decision`, or None to
 pass. `RULES` holds them in order and the first answer wins. The table is in

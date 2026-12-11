@@ -1,6 +1,6 @@
 """The coordinator: plain code that runs every step in order.
 
-Owner: Aymane. Signatures are fixed by docs/CONTRACT.md.
+Signatures are fixed by docs/CONTRACT.md.
 
 Every run leaves its records in runs/<claim_id>/: evidence-store.json, result.json, review.json
 (what the reviewer screen shows) and trace.jsonl, one line per step with its duration and

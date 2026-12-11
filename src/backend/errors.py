@@ -1,4 +1,4 @@
-"""Exceptions shared between modules. Owner: both."""
+"""Exceptions shared between modules."""
 
 
 class InvalidInput(ValueError):

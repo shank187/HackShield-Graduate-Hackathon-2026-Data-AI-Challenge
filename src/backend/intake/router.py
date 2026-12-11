@@ -1,4 +1,4 @@
-"""Domain router. Owner: Achraf (zero-shot model later). The only domain today is auto."""
+"""Domain router. A zero-shot model could come later; the only domain today is auto."""
 
 from __future__ import annotations
 

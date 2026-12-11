@@ -1,6 +1,6 @@
 """What a claimant can still fix before sending: files that are missing or cannot be read.
 
-Owner: Aymane. Nothing is stored. It reports completeness and file quality only, never whether
+Nothing is stored. It reports completeness and file quality only, never whether
 dates or amounts agree: saying which contradiction is flagged would teach people to edit the
 estimate until it passes.
 """

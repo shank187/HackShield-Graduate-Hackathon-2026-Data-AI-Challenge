@@ -1,6 +1,5 @@
 """Save a claim sent by the web form as runs/<claim_id>/, in the shape `load_claim` reads.
 
-Owner: Aymane.
 
 The server chooses the claim id and every file name; the uploaded names are never used. The
 claim file holds only the policy id, so the policy terms always come from our own data.

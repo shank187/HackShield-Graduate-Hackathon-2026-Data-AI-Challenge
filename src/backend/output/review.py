@@ -1,7 +1,4 @@
-"""One claim as the reviewer screen shows it (src/frontend/lib/types.ts, `Review`).
-
-Owner: Aymane.
-"""
+"""One claim as the reviewer screen shows it (src/frontend/lib/types.ts, `Review`)."""
 
 from __future__ import annotations
 

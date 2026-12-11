@@ -1,6 +1,6 @@
 """Shared data models (backend/models.py): the Python form of docs/CONTRACT.md.
 
-Owner: both. Anything here that changes the contract goes through the change rule in
+Anything here that changes the contract goes through the change rule in
 docs/CONTRACT.md (a pull request labelled `contract`, both developers approve).
 
 Design notes

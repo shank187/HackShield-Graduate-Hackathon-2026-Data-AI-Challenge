@@ -1,4 +1,4 @@
-"""Gemini's view of one photo, when a reviewer asks for it. Owner: Aymane.
+"""Gemini's view of one photo, when a reviewer asks for it.
 
 Shown to the reviewer and nothing else: no record, rule, score or payment reads it. The photo sent
 is a downscaled copy of our own preview, so it carries no camera or location data. Each answer is

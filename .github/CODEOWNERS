@@ -1,10 +1,1 @@
-# Who reviews what (docs/CONTRACT.md section 1). Later lines win.
-*                                   @shank187 @achrafOuk
-/src/backend/specialists/           @achrafOuk
-/src/backend/reasoning/             @achrafOuk
-/src/backend/evaluation/            @achrafOuk
-/src/backend/config/                @achrafOuk
-/src/backend/intake/                @shank187
-/src/backend/intake/router.py       @achrafOuk
-/src/backend/adjudication/          @shank187
-/src/frontend/                      @shank187
+* @shank187

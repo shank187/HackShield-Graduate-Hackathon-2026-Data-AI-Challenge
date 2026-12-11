@@ -1,6 +1,6 @@
 """Build the EvidenceStore: the only thing the later steps read.
 
-Owner: Aymane. Signatures are fixed by docs/CONTRACT.md.
+Signatures are fixed by docs/CONTRACT.md.
 
 Extractors write form, image and document evidence; this module adds the policy evidence.
 Fraud and consistency start empty and are filled by the pipeline after the reasoning steps.

@@ -1,6 +1,6 @@
 """Load, validate and classify a claim.
 
-Owner: Aymane. Signatures are fixed by docs/CONTRACT.md.
+Signatures are fixed by docs/CONTRACT.md.
 
 The starter ships two claim shapes; both become one `Claim`:
   * a list, as in data/synthetic-dataset/claims.json (policy looked up by id);

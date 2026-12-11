@@ -1,7 +1,4 @@
-"""Command line: `uv run python cli.py CLM-SYN-001` or `uv run python cli.py --all`.
-
-Owner: Aymane.
-"""
+"""Command line: `uv run python cli.py CLM-SYN-001` or `uv run python cli.py --all`."""
 
 from __future__ import annotations
 

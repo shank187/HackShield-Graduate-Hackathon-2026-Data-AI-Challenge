@@ -1,6 +1,5 @@
 """What the person who sent a claim may see (SYSTEM_DESIGN.md §5).
 
-Owner: Aymane.
 
 Never the fraud score, its signals, the findings or a reviewer's note. A claim routed to a
 person and a claim routed to the fraud team look the same: "under review".

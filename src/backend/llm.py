@@ -1,6 +1,6 @@
 """The only module allowed to call a language model.
 
-Owner: Aymane. Signatures are fixed by docs/CONTRACT.md.
+Signatures are fixed by docs/CONTRACT.md.
 
 Off unless LLM_MODEL is set with either LLM_BASE_URL (an Ollama server on your machine, used first)
 or LLM_API_KEY (Google's Gemini API: the text of the prompt leaves the machine). Only the

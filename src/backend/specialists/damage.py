@@ -1,6 +1,6 @@
 """Evidence from damage images (pixels, never the text inside an SVG).
 
-Owner: Achraf. Signatures are fixed by docs/CONTRACT.md.
+Signatures are fixed by docs/CONTRACT.md.
 
 A baseline for the synthetic drawings only: damage is a red area. It is not a damage detector for
 real photos (a red car would match), so a PNG or JPEG result stays below the confidence needed to

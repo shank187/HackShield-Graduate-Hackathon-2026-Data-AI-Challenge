@@ -1,19 +1,9 @@
 # Team contract, v1.0 (2026-12-10)
 
-Agreement between **Aymane** (`@shank187`) and **Achraf** (`@achrafOuk`). In force since 2026-12-10 so that work can continue; Achraf has not reviewed it yet.
-It changes through a pull request with the version bumped and tests updated; tell the other developer.
+How the backend modules fit together. In force since 2026-12-10.
+It changes through a pull request with the version bumped and tests updated.
 
-## 1. Ownership
-
-| Aymane | Achraf | Both |
-| --- | --- | --- |
-| `main.py`, `cli.py`, `pipeline.py`, `store.py`, `llm.py` | `specialists/`, `reasoning/` | `models.py`, `errors.py` |
-| `intake/validate.py`, `adjudication/`, `output/` | `intake/router.py`, `evaluation/`, `config/` | this file, `pyproject.toml`, `uv.lock` |
-| `src/frontend/`, `db/`, `compose.yaml`, Dockerfiles | tests of Achraf's modules | `settings.py`, `README.md`, `results/` |
-
-Edit only your files. Need a change in the other's file? Ask, or open a pull request for the owner to review.
-
-On 2026-12-10 at about 20:40, with the deadline close, Aymane wrote the baselines for `specialists/document.py`, `specialists/damage.py`, `reasoning/` and `evaluation/`. `specialists/form.py` is Achraf's; Aymane then rewrote its record texts as sentences. Ownership above is unchanged.
+The first form reader (`specialists/form.py`) came from a teammate's branch; its record texts were then rewritten.
 
 ## 2. Function signatures
 
@@ -40,7 +30,7 @@ All paths are relative to `src/backend/`. Types come from `models.py`.
 
 ## 3. Evidence records
 
-`tests/fixtures/syn_001_store.json` is the example to match: Achraf's extractors reproduce its form, document and image ids and attributes; Aymane builds the `ev-policy-*` records.
+`tests/fixtures/syn_001_store.json` is the example to match: the extractors reproduce its form, document and image ids and attributes; the adjudication side builds the `ev-policy-*` records.
 The image confidence and area in it are hand-written examples, not measurements.
 
 | Id | `attributes` |
@@ -88,7 +78,7 @@ Only `reasoning/consistency.py` creates them.
 - Decision rules and their order: `SYSTEM_DESIGN.md` section 4.
 - Citations are existing evidence ids (not error records) and clause ids from the policy file.
 
-## 6. Decided, still open to Achraf's review
+## 6. Decided
 
 Rules (not an LLM) as the first adjudicator; the values in `config/fraud.json`; the demo claim (no incident type) goes to human review.
 

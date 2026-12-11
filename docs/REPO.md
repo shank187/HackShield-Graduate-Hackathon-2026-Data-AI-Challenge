@@ -1,34 +1,34 @@
 # Repository design
 
-One backend folder per layer of `architecture.png`, one owner per folder. **A** = Aymane, **H** = Achraf.
+One backend folder per layer of `architecture.png`, one concern per folder.
 
 ## Tree
 
 ```text
 src/backend/
-  main.py            API                                          A
-  cli.py             run one claim or all four                    A
-  pipeline.py        coordinator and error states                 A
-  models.py          shared types                                 shared
-  store.py           builds and validates the EvidenceStore       A
-  errors.py          shared exceptions                            shared
-  settings.py        shared paths and fraud values                shared
-  llm.py             the only place that calls an LLM (later)     A
-  intake/            validate.py (A), router.py (H, later)
-  specialists/       form.py, document.py, damage.py              H
-  reasoning/         policy.py, consistency.py, fraud.py          H
-  adjudication/      adjudicator.py, validator.py, decision.py    A
-  output/            letter.py (draft letter)                     A
-  evaluation/        harness.py, cases/dev/, cases/holdout/       H
-  config/            fraud weights and thresholds                 H
-  tests/             fixtures/ plus one test file per module      module owner
-src/frontend/app/    all frontend source                          A
-db/schema.sql        Postgres tables                              A
+  main.py            API
+  cli.py             run one claim or all four
+  pipeline.py        coordinator and error states
+  models.py          shared types
+  store.py           builds and validates the EvidenceStore
+  errors.py          shared exceptions
+  settings.py        shared paths and fraud values
+  llm.py             the only place that calls an LLM (later)
+  intake/            validate.py, router.py (later)
+  specialists/       form.py, document.py, damage.py
+  reasoning/         policy.py, consistency.py, fraud.py
+  adjudication/      adjudicator.py, validator.py, decision.py
+  output/            letter.py (draft letter)
+  evaluation/        harness.py, cases/dev/, cases/holdout/
+  config/            fraud weights and thresholds
+  tests/             fixtures/ plus one test file per module
+src/frontend/app/    all frontend source
+db/schema.sql        Postgres tables
 results/             example-decision.json, decisions, metrics    A and H
 runs/                per-claim working files (ignored by Git)
 docs/                design, contract, workflow, diagrams
 contracts/, data/    organizer files: never edit
-compose.yaml         db, backend, frontend                        A
+compose.yaml         db, backend, frontend
 ```
 
 ## Flow

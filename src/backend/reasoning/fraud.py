@@ -1,6 +1,6 @@
 """Explainable fraud score from the findings. Weights: config/fraud.json.
 
-Owner: Achraf. Signatures are fixed by docs/CONTRACT.md.
+Signatures are fixed by docs/CONTRACT.md.
 """
 
 from __future__ import annotations

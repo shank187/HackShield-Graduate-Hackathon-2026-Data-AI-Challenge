@@ -1,6 +1,6 @@
 """Run labelled cases and measure: `uv run python -m evaluation.harness`.
 
-Owner: Achraf. Signatures are fixed by docs/CONTRACT.md.
+Signatures are fixed by docs/CONTRACT.md.
 
 Four groups are reported apart. The four official cases are development cases. The perturbed cases
 are one change to an official case: they show that the rules behave as intended. The first held-out

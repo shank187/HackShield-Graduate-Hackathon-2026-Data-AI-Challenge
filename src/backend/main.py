@@ -3,7 +3,7 @@
 Run locally:  uv run uvicorn main:app --reload      (from backend/)
 In Docker:    docker compose up -d --build           (the backend image starts uvicorn)
 
-Owner: Aymane. Who may call what is in access.py:
+Who may call what is in access.py:
 - anyone: /health, /api/policies, sending a claim;
 - a claimant with the code of a claim: that claim's status;
 - a signed-in reviewer: everything under /api/reviews. New review endpoints go on `review_api`,

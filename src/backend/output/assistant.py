@@ -1,4 +1,4 @@
-"""Answers a reviewer's question from one claim's saved records. Owner: Aymane.
+"""Answers a reviewer's question from one claim's saved records.
 
 Retrieval with citation control: every quoted sentence comes from the saved review and names the
 records it rests on, and a question the records cannot answer gets no guess. A language model,

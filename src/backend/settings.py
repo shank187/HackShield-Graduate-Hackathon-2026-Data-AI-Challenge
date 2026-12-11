@@ -1,6 +1,6 @@
 """Where the shared files live, and the tunable values.
 
-No other module builds paths from `__file__`. Owner: both.
+No other module builds paths from `__file__`.
 """
 
 from __future__ import annotations

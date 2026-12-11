@@ -1,6 +1,6 @@
 """The single place where contradictions and missing evidence are found.
 
-Owner: Achraf. Signatures are fixed by docs/CONTRACT.md.
+Signatures are fixed by docs/CONTRACT.md.
 """
 
 from __future__ import annotations

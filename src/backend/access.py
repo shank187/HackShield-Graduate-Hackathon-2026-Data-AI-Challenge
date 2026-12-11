@@ -1,4 +1,4 @@
-"""Who may see what (SYSTEM_DESIGN.md §5). Owner: Aymane.
+"""Who may see what (SYSTEM_DESIGN.md §5).
 
 Two kinds of visitor, two kinds of secret:
 - a reviewer signs in with the password from REVIEWER_PASSWORD and gets a session that expires.

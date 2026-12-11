@@ -5,10 +5,10 @@ Ownership and function signatures: `CONTRACT.md` (this file does not change them
 
 ## Done
 
-- [x] Intake, evidence store, decision rules, citation validator, result builder, pipeline (Aymane)
-- [x] API, claimant and reviewer pages, command line (Aymane)
-- [x] Form reader (Achraf, from `feat/specialists`)
-- [x] Estimate and photo readers, consistency, fraud score, policy clauses, evaluation (baselines written by Aymane at about 20:40; Achraf can review and take them over)
+- [x] Intake, evidence store, decision rules, citation validator, result builder, pipeline
+- [x] API, claimant and reviewer pages, command line
+- [x] Form reader
+- [x] Estimate and photo readers, consistency, fraud score, policy clauses, evaluation (baselines)
 - [x] The 4 official cases and 10 perturbed cases run end to end; `results/metrics.json`, `results/example-decision.json`
 - [x] PDF report: `docs/VeriClaim-Report.pdf` (numbers match `results/metrics.json`)
 
