@@ -13,12 +13,13 @@ export default async function ReviewsLayout({ children }: { children: ReactNode 
     all: reviews.length,
   };
   return (
-    <div className="flex-1 lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
+    <div className="flex flex-1 flex-col lg:grid lg:grid-cols-[14.5rem_minmax(0,1fr)]">
       <Sidebar counts={counts} />
       <Live />
-      <main id="content" tabIndex={-1} className="min-w-0 px-4 py-6 lg:px-8">
-        <div className="mx-auto max-w-6xl">{children}</div>
+      <main id="content" tabIndex={-1} className="min-w-0 flex-1 px-4 py-7 sm:px-6 lg:px-8 lg:py-9 xl:px-10">
+        <div className="mx-auto w-full max-w-6xl 2xl:max-w-7xl">{children}</div>
       </main>
+      <footer className="border-t border-line px-4 py-4 text-sm text-soft sm:px-6 lg:hidden">Prototype using fictional data.</footer>
     </div>
   );
 }

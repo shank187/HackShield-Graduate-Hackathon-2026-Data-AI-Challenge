@@ -1,8 +1,8 @@
 "use client";
 
-import { ArrowDownUp, Search } from "lucide-react";
+import { ArrowRight, ChevronRight, Inbox, Search, SearchX } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { RouteBadge } from "@/components/status";
 import { formatEuros, formatScore } from "@/lib/format";
 import type { Route } from "@/lib/types";
@@ -13,116 +13,153 @@ export type Row = {
   why: string;
   route: Route;
   declared: number | null;
-  score: number;
-  payable: string;
+  score: number | null;
+  eligible: number | null;
+  waiting: boolean;
 };
 
 const SORTS = {
   urgency: { label: "Most urgent", by: null },
-  score: { label: "Fraud score", by: (a: Row, b: Row) => b.score - a.score },
-  amount: { label: "Amount", by: (a: Row, b: Row) => (b.declared ?? 0) - (a.declared ?? 0) },
+  score: { label: "Fraud score", by: (a: Row, b: Row) => (b.score ?? -1) - (a.score ?? -1) },
+  amount: { label: "Declared amount", by: (a: Row, b: Row) => (b.declared ?? -1) - (a.declared ?? -1) },
 };
 
-const FILTERS: { value: Route | "all"; label: string; dot?: string }[] = [
-  { value: "all", label: "All" },
-  { value: "fraud_review", label: "Fraud review", dot: "bg-flag" },
-  { value: "human_review", label: "Human review", dot: "bg-wait" },
-  { value: "automatic", label: "Automatic", dot: "bg-ok" },
+const ROUTES: { value: Route; label: string }[] = [
+  { value: "fraud_review", label: "Fraud review" },
+  { value: "human_review", label: "Human review" },
+  { value: "automatic", label: "Automatic" },
 ];
 
-export function Queue({ rows }: { rows: Row[] }) {
+const COLUMNS = "@min-[48rem]:grid-cols-[minmax(10rem,0.85fr)_minmax(0,1.6fr)_8.75rem_9.25rem_1.25rem]";
+const SELECT = "min-h-control w-full rounded-lg border border-input bg-paper px-2.5 text-base text-ink sm:w-auto sm:text-sm";
+
+export function Queue({ rows, empty, showAll }: { rows: Row[]; empty: string; showAll: boolean }) {
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<keyof typeof SORTS>("urgency");
   const [route, setRoute] = useState<Route | "all">("all");
   const [type, setType] = useState("all");
+  const searchInput = useRef<HTMLInputElement>(null);
   const wanted = query.trim().toLowerCase().split(/\s+/);
-  // Every word must be found, in any order. Route and type narrow what the words found.
-  const matching = rows.filter((r) => {
-    const text = `${r.id} ${r.type} ${r.why} ${r.route.replace("_", " ")} ${r.declared ?? ""}`.toLowerCase();
-    return wanted.every((word) => text.includes(word)) && (type === "all" || r.type === type);
+  // Every word must match. Type and system route narrow the result further.
+  const matching = rows.filter((row) => {
+    const content = `${row.id} ${row.type} ${row.why} ${row.route.replace("_", " ")} ${row.declared ?? ""}`.toLowerCase();
+    return wanted.every((word) => content.includes(word)) && (type === "all" || row.type === type);
   });
-  const found = matching.filter((r) => route === "all" || r.route === route);
-  const types = [...new Set(rows.map((r) => r.type))].sort();
-  // A control appears only when it can change what is listed.
-  const routes = new Set(rows.map((r) => r.route));
+  const found = matching.filter((row) => route === "all" || row.route === route);
+  const types = [...new Set(rows.map((row) => row.type))].sort();
+  const routes = new Set(rows.map((row) => row.route));
   const filtered = query !== "" || route !== "all" || type !== "all";
+  const by = SORTS[sort].by;
+  const shown = by ? [...found].sort(by) : found;
   const clear = () => {
     setQuery("");
     setRoute("all");
     setType("all");
+    searchInput.current?.focus();
   };
-  const by = SORTS[sort].by;
-  const shown = by ? [...found].sort(by) : found;
+
+  if (rows.length === 0) {
+    return (
+      <div className="flex items-start gap-4 rounded-xl border border-line bg-paper p-5 sm:p-7">
+        <div className="grid size-control shrink-0 place-items-center rounded-lg bg-band text-primary">
+          <Inbox aria-hidden="true" className="size-5" />
+        </div>
+        <div>
+          <h2 className="text-lg font-semibold tracking-tight">{empty}</h2>
+          {showAll ? (
+            <Link href="/reviews?show=all" className="inline-flex min-h-control items-center gap-2 text-sm font-semibold underline">
+              View all claims <ArrowRight aria-hidden="true" className="size-4" />
+            </Link>
+          ) : <p className="mt-1 text-soft">Claims appear here as they come in.</p>}
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="mt-4 overflow-hidden rounded-xl border border-line bg-paper">
-      <div className="flex flex-wrap items-center gap-3 border-b border-line p-3">
-        <label className="flex min-w-48 flex-1 items-center gap-2 rounded-lg border border-input px-3">
-          <Search aria-hidden="true" className="size-4 text-soft" />
-          <span className="sr-only">Search claims</span>
-          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search by claim, problem, type or amount…" className="h-10 w-full outline-none" />
+    <section aria-label="Claims" className="@container rounded-xl border border-line bg-paper">
+      <div className="flex flex-wrap items-end gap-3 p-4 sm:px-5">
+        <label className="min-w-0 basis-full sm:min-w-44 sm:flex-1">
+          <span className="mb-1.5 block text-sm font-semibold">Search claims</span>
+          <span className="flex min-h-control items-center gap-2 rounded-lg border border-input px-3 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring">
+            <Search aria-hidden="true" className="size-4 shrink-0 text-soft" />
+            <input ref={searchInput} type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Reference, incident or reason" className="min-h-10 w-full min-w-0 placeholder:text-soft focus-visible:outline-none" />
+          </span>
         </label>
-        {types.length > 1 && <label className="text-sm">
-          <span className="sr-only">Incident type</span>
-          <select value={type} onChange={(e) => setType(e.target.value)} className="h-10 rounded-lg border border-input bg-paper px-2 first-letter:uppercase">
-            <option value="all">All incident types</option>
-            {types.map((t) => <option key={t} value={t}>{t}</option>)}
-          </select>
-        </label>}
-        <label className="flex items-center gap-2 text-sm">
-          <ArrowDownUp aria-hidden="true" className="size-4 text-soft" />
-          <span className="sr-only">Sort by</span>
-          <select value={sort} onChange={(e) => setSort(e.target.value as keyof typeof SORTS)} className="h-10 rounded-lg border border-input bg-paper px-2">
+        {routes.size > 1 && (
+          <label className="min-w-32 flex-1 sm:flex-none">
+            <span className="mb-1.5 block text-sm font-semibold">System route</span>
+            <select value={route} onChange={(event) => setRoute(event.target.value as Route | "all")} className={SELECT}>
+              <option value="all">All routes</option>
+              {ROUTES.filter(({ value }) => routes.has(value)).map(({ value, label }) => (
+                <option key={value} value={value}>{label} ({matching.filter((row) => row.route === value).length})</option>
+              ))}
+            </select>
+          </label>
+        )}
+        {types.length > 1 && (
+          <label className="min-w-32 flex-1 sm:flex-none">
+            <span className="mb-1.5 block text-sm font-semibold">Incident type</span>
+            <select value={type} onChange={(event) => setType(event.target.value)} className={SELECT}>
+              <option value="all">All incidents</option>
+              {types.map((incident) => <option key={incident} value={incident}>{incident}</option>)}
+            </select>
+          </label>
+        )}
+        <label className="min-w-32 flex-1 sm:flex-none">
+          <span className="mb-1.5 block text-sm font-semibold">Sort by</span>
+          <select value={sort} onChange={(event) => setSort(event.target.value as keyof typeof SORTS)} className={SELECT}>
             {Object.entries(SORTS).map(([key, { label }]) => <option key={key} value={key}>{label}</option>)}
           </select>
         </label>
       </div>
-      {(routes.size > 1 || filtered) && <div className="flex flex-wrap items-center gap-2 border-b border-line px-3 py-2 text-sm">
-        {routes.size > 1 && FILTERS.filter(({ value }) => value === "all" || routes.has(value)).map(({ value, label, dot }) => {
-          const count = value === "all" ? matching.length : matching.filter((r) => r.route === value).length;
-          return (
-            <button key={value} type="button" aria-pressed={route === value} onClick={() => setRoute(value)} className="flex cursor-pointer items-center gap-2 rounded-full border border-line px-3 py-1 font-medium hover:bg-desk aria-pressed:border-primary aria-pressed:bg-primary/10">
-              {dot && <span aria-hidden="true" className={`size-2.5 rounded-full ${dot}`} />}
-              {label} <span className="text-soft tabular-nums">{count}</span>
-            </button>
-          );
-        })}
-        {filtered && (
-          <>
-            <span className="ml-auto text-soft" aria-live="polite">{shown.length} of {rows.length} shown</span>
-            <button type="button" onClick={clear} className="cursor-pointer font-medium text-link underline">Clear</button>
-          </>
-        )}
-      </div>}
+      <div className="flex min-h-9 flex-wrap items-center justify-between gap-x-3 border-t border-line bg-desk px-4 text-sm sm:px-5">
+        <p role="status" className="font-medium text-soft tabular-nums">
+          {filtered ? `${shown.length} of ${rows.length} claims` : `${rows.length} ${rows.length === 1 ? "claim" : "claims"}`}
+        </p>
+        {filtered && <button type="button" onClick={clear} className="min-h-control cursor-pointer font-semibold text-link underline">Clear filters</button>}
+      </div>
       {shown.length === 0 ? (
-        <p className="p-6 text-soft">No claim matches. Clear the filters to see them all.</p>
+        <div className="flex items-start gap-3 border-t border-line px-4 py-6 sm:px-5">
+          <SearchX aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-primary" />
+          <div>
+            <h2 className="font-semibold">No claims match.</h2>
+            <p className="mt-1 text-sm text-soft">Try searching by claim reference or clear the filters to see the full queue.</p>
+          </div>
+        </div>
       ) : (
-        <ul className="divide-y divide-line">
-          {shown.map((row) => (
-            <li key={row.id}>
-              <Link href={`/reviews/${row.id}`} className="grid items-center gap-x-4 gap-y-1 px-4 py-4 text-ink transition-colors hover:bg-desk hover:no-underline md:grid-cols-[17rem_1fr_10rem_7rem_8rem]">
-                <span>
-                  <span className="block text-sm font-semibold break-all" translate="no">{row.id}</span>
-                  <span className="block text-sm text-soft first-letter:uppercase">{row.type}</span>
-                </span>
-                <span>{row.why}</span>
-                <span className="text-sm"><span className="block text-soft">System route</span><RouteBadge route={row.route} /></span>
-                <span className="text-sm">
-                  <span className="text-soft">Score </span>
-                  <span className={`font-semibold tabular-nums ${row.score > 0 ? "text-flag" : ""}`}>{formatScore(row.score)}</span>
-                  <span aria-hidden="true" className="mt-1 block h-1.5 rounded-full bg-line">
-                    <span className="block h-1.5 rounded-full bg-flag" style={{ width: `${row.score * 100}%` }} />
+        <>
+          <div aria-hidden="true" className={`hidden items-center gap-3 border-t border-line bg-band px-5 py-2.5 text-sm font-semibold text-ink @min-[48rem]:grid ${COLUMNS}`}>
+            <span>Claim</span><span>Outcome or next step</span><span>System route</span><span>Amounts</span>
+          </div>
+          <ul className="divide-y divide-line border-t border-line">
+            {shown.map((row) => (
+              <li key={row.id} className="last:rounded-b-xl">
+                <Link href={`/reviews/${row.id}`} className={`group grid grid-cols-[minmax(7rem,1fr)_minmax(0,1fr)_1.25rem] items-start gap-x-3 gap-y-2.5 rounded-[inherit] px-4 py-4 text-ink transition-colors outline-offset-[-3px] hover:bg-selected hover:no-underline sm:px-5 @min-[48rem]:items-center ${COLUMNS}`}>
+                  <span className="col-span-2 col-start-1 row-start-1 min-w-0 @min-[48rem]:col-span-1">
+                    <span className="block font-semibold wrap-anywhere text-primary group-hover:underline" translate="no">{row.id}</span>
+                    <span className="mt-0.5 block text-sm text-soft">{row.type}</span>
                   </span>
-                </span>
-                <span className="text-sm tabular-nums md:text-right">
-                  <span className="block font-semibold">{row.declared === null ? "Unknown" : formatEuros(row.declared)}</span>
-                  <span className="block text-soft">{row.payable === "Not decided" ? "Not decided" : `Pays ${row.payable}`}</span>
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+                  <span className="col-span-2 col-start-1 row-start-2 min-w-0 leading-snug font-medium wrap-anywhere @min-[48rem]:col-span-1 @min-[48rem]:col-start-2 @min-[48rem]:row-start-1">{row.why}</span>
+                  <span className="col-start-1 row-start-3 min-w-0 text-sm @min-[48rem]:col-start-3 @min-[48rem]:row-start-1">
+                    <span className="sr-only">System route </span>
+                    <RouteBadge route={row.route} />
+                    <span className="mt-1 block text-soft tabular-nums">{row.score === null ? "Score unavailable" : <>Score <span className="font-semibold text-ink">{formatScore(row.score)}</span></>}</span>
+                  </span>
+                  <span className="col-start-2 row-start-3 min-w-0 space-y-0.5 text-sm leading-snug text-soft tabular-nums @min-[48rem]:col-start-4 @min-[48rem]:row-start-1">
+                    <span className="block">
+                      {row.declared === null ? "No declared amount" : <>Declared <span className="font-semibold text-ink">{formatEuros(row.declared)}</span></>}
+                    </span>
+                    {row.eligible !== null && <span className="block">Eligible <span className="font-semibold text-ink">{formatEuros(row.eligible)}</span></span>}
+                    {row.waiting && <span className="block">Pending decision</span>}
+                  </span>
+                  <ChevronRight aria-hidden="true" className="col-start-3 row-start-1 size-5 self-center text-link transition-transform group-hover:translate-x-0.5 @min-[48rem]:col-start-5" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </>
       )}
-    </div>
+    </section>
   );
 }

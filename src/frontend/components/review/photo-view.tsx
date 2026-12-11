@@ -1,8 +1,9 @@
 "use client";
 
-import { ScanSearch, Sparkles } from "lucide-react";
+import { ImageOff, Sparkles } from "lucide-react";
 import { type ReactNode, useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { askAboutPhoto, type Opinion } from "@/app/reviews/actions";
+import { Button } from "@/components/ui/button";
 import { formatPercent } from "@/lib/format";
 
 export type Suggestion = { label: string; score: number; bbox: number[] };
@@ -39,25 +40,44 @@ function Swatch({ colour, dashed }: { colour: string; dashed?: boolean }) {
   return <span aria-hidden="true" className={`inline-block h-3 w-4 shrink-0 rounded-sm border-2 border-ink/60 ${dashed ? "border-dashed" : ""}`} style={{ background: colour }} />;
 }
 
-// One header for each reader of a photo: its mark in the colour of its boxes, what it is, where it
-// runs and what it concluded. These are our own marks, not a company's logo.
-function Reader({ icon: Icon, colour, name, detail, where, status, alert }: { icon: typeof ScanSearch; colour: string; name: string; detail: string; where: string; status: string; alert?: boolean }) {
+type PreviewProps = { source: string; alt: string; size: number[] | null; drawing?: boolean; children?: ReactNode };
+
+export function PhotoPreview({ source, alt, size, drawing, children }: PreviewProps) {
+  const [status, setStatus] = useState<"loading" | "loaded" | "failed">("loading");
+  const image = useRef<HTMLImageElement>(null);
+
+  useEffect(() => {
+    const element = image.current;
+    if (element?.complete) setStatus(element.naturalWidth > 0 ? "loaded" : "failed");
+  }, []);
+
+  if (status === "failed") {
+    return (
+      <div className="flex min-h-32 items-center justify-center gap-2 rounded-lg bg-desk p-4 text-sm text-soft">
+        <ImageOff aria-hidden="true" className="size-5 shrink-0" />
+        Preview unavailable
+      </div>
+    );
+  }
+
   return (
-    <>
-      <dt className="flex items-start gap-3">
-        <span className="grid size-10 shrink-0 place-items-center rounded-lg text-ink" style={{ background: colour }}>
-          <Icon aria-hidden="true" className="size-5" />
-        </span>
-        <span className="min-w-0">
-          <span className="block font-semibold">{name}</span>
-          <span className="block text-xs break-words text-soft">{detail}</span>
-        </span>
-      </dt>
-      <dd className="mt-2 flex flex-wrap gap-1.5 text-xs font-medium">
-        <span className="rounded-full bg-desk px-2 py-0.5">{where}</span>
-        <span className={`rounded-full px-2 py-0.5 ${alert ? "bg-flag-bg text-flag" : status.startsWith("Not ") || status === "Off" ? "bg-desk text-soft" : "bg-ok-bg text-ok"}`}>{status}</span>
-      </dd>
-    </>
+    <a href={source} target="_blank" rel="noopener" className="block rounded-lg border border-line bg-desk hover:border-link">
+      <span className="sr-only">Open full size in a new tab</span>
+      <span className={`relative mx-auto block max-w-full ${drawing ? "w-full max-w-md" : "w-fit"}`}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          ref={image}
+          src={source}
+          alt={alt}
+          width={size?.[0]}
+          height={size?.[1]}
+          onLoad={() => setStatus("loaded")}
+          onError={() => setStatus("failed")}
+          className={`block h-auto max-w-full rounded-lg ${drawing ? "w-full" : "max-h-96 w-auto"}`}
+        />
+        {status === "loaded" && children}
+      </span>
+    </a>
   );
 }
 
@@ -113,108 +133,91 @@ export function PhotoView({ claimId, name, alt, size, found, unavailable, model,
 
   return (
     <figure>
-      <a href={source} target="_blank" rel="noopener" className="block rounded-lg border border-line bg-desk">
-        <span className="relative mx-auto block w-fit max-w-full">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={source} alt={alt} className="block max-h-96 w-auto max-w-full" />
-          {size && placed.length > 0 && (
-            <svg viewBox={`0 0 ${size[0]} ${size[1]}`} aria-hidden="true" className="absolute inset-0 h-full w-full">
-              {placed.map(({ bbox: [x, y, width, height], colour, dashed }, i) => (
-                <rect key={i} x={x} y={y} width={width} height={height} fill="none" stroke={colour} strokeWidth={stroke} strokeDasharray={dashed ? `${stroke * 3} ${stroke * 1.5}` : undefined} />
-              ))}
-              {placed.map(({ x, y, width, text, colour }, i) => (
-                <g key={i}>
-                  <rect x={x} y={y} width={width} height={stroke * 6} fill={colour} />
-                  <text x={x + stroke * 1.5} y={y + stroke * 4.5} fontSize={stroke * 4.5} fontWeight="600" fill="var(--color-ink)">
-                    {text}
-                  </text>
-                </g>
-              ))}
-            </svg>
-          )}
-        </span>
-      </a>
+      <PhotoPreview source={source} alt={alt} size={size}>
+        {size && placed.length > 0 && (
+          <svg viewBox={`0 0 ${size[0]} ${size[1]}`} aria-hidden="true" className="absolute inset-0 h-full w-full">
+            {placed.map(({ bbox: [x, y, width, height], colour, dashed }, i) => (
+              <rect key={i} x={x} y={y} width={width} height={height} fill="none" stroke={colour} strokeWidth={stroke} strokeDasharray={dashed ? `${stroke * 3} ${stroke * 1.5}` : undefined} />
+            ))}
+            {placed.map(({ x, y, width, text, colour }, i) => (
+              <g key={i}>
+                <rect x={x} y={y} width={width} height={stroke * 6} fill={colour} />
+                <text x={x + stroke * 1.5} y={y + stroke * 4.5} fontSize={stroke * 4.5} fontWeight="600" fill="var(--color-ink)">
+                  {text}
+                </text>
+              </g>
+            ))}
+          </svg>
+        )}
+      </PhotoPreview>
       <figcaption className="mt-3 space-y-3 text-sm">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p>
             {children}
-            <span className="text-soft"> (uploaded photo)</span>
+            <span className="text-soft"> · Uploaded photo</span>
           </p>
           <p className="flex flex-wrap gap-3">
             {found && found.length > 0 && (
-              <label className="flex cursor-pointer items-center gap-1.5">
+              <label className="flex min-h-9 cursor-pointer items-center gap-1.5">
                 <input type="checkbox" checked={shown.ours} onChange={(e) => setShown({ ...shown, ours: e.target.checked })} />
-                <Swatch colour={OURS} /> Our model
+                <Swatch colour={OURS} /> Local markings
               </label>
             )}
             {opinion?.damage.some((d) => d.bbox) && (
-              <label className="flex cursor-pointer items-center gap-1.5">
+              <label className="flex min-h-9 cursor-pointer items-center gap-1.5">
                 <input type="checkbox" checked={shown.gemini} onChange={(e) => setShown({ ...shown, gemini: e.target.checked })} />
-                <Swatch colour={GEMINI} dashed /> Gemini
+                <Swatch colour={GEMINI} dashed /> Gemini markings
               </label>
             )}
           </p>
         </div>
 
-        <section aria-label="Who looked at this photo" aria-live="polite" className="rounded-lg border border-line">
-          <h3 className="border-b border-line px-3 py-2 font-semibold">Who looked at this photo</h3>
-          <dl className="grid gap-px overflow-hidden rounded-b-lg bg-line md:grid-cols-2">
-            <div className="bg-paper p-3">
-              <Reader
-                icon={ScanSearch}
-                colour={OURS}
-                name="Our damage model"
-                detail={model ? `${model}, when the claim arrived` : "Local detector"}
-                where="Runs on our server"
-                status={found ? (found.length ? `${found.length} marked` : "Nothing marked") : unavailable ? "No answer" : "Off"}
-                alert={Boolean(found && !found.length) || unavailable}
-              />
-              <dd className="mt-2">
+        <details className="border-t border-line">
+          <summary className="min-h-10 cursor-pointer py-2.5 font-semibold">Photo analysis</summary>
+          <dl className="divide-y divide-line" aria-live="polite">
+            <div className="pb-3">
+              <dt className="flex items-center gap-2 font-semibold"><Swatch colour={OURS} />Local damage model</dt>
+              <dd className="mt-1 text-soft">{model ? `${model} · checked when the claim arrived` : "Runs on this server"}</dd>
+              <dd className="mt-2 break-words">
                 {found ? (
                   found.length ? (
-                    <ul className="space-y-2">
+                    <ul className="space-y-1">
                       {found.map((s, i) => (
                         <li key={i}>
                           <span className="flex justify-between gap-3">
                             <span className="first-letter:uppercase">{s.label.replaceAll("_", " ")}</span>
                             <span className="font-medium tabular-nums">{formatPercent(s.score)}</span>
                           </span>
-                          <span aria-hidden="true" className="mt-1 block h-1.5 rounded-full bg-desk">
-                            <span className="block h-1.5 rounded-full" style={{ width: `${s.score * 100}%`, background: OURS }} />
-                          </span>
                         </li>
                       ))}
                     </ul>
                   ) : (
-                    <strong className="text-flag">Marked nothing. This does not mean there is no damage.</strong>
+                    <p className="font-medium">No area marked. Check the photo manually for damage.</p>
                   )
                 ) : unavailable ? (
-                  "Did not answer."
+                  "The model did not return an answer."
                 ) : (
-                  "Not switched on."
+                  "The local model is off."
                 )}
-                {found && <span className="mt-2 block text-xs text-soft">It cannot see missing or torn-off parts.</span>}
+                {found && <span className="mt-2 block text-soft">Missing or torn-off parts require a manual check.</span>}
               </dd>
             </div>
-            <div className="bg-paper p-3">
-              <Reader
-                icon={Sparkles}
-                colour={GEMINI}
-                name="Gemini"
-                detail={opinion ? `${opinion.model}, ${opinion.trigger === "automatic" ? "asked automatically" : "asked by a reviewer"}, ${when(opinion.asked_at)}` : "Google's model, asked only when needed"}
-                where="Runs at Google"
-                status={opinion ? (opinion.matches_description === "no" ? "Does not match the description" : `${opinion.damage.length} found`) : busy ? "Looking…" : "Not asked"}
-                alert={opinion?.matches_description === "no"}
-              />
-              <dd className="mt-3">
+            <div className="pt-3">
+              <dt className="flex items-center gap-2 font-semibold"><Swatch colour={GEMINI} dashed />Gemini</dt>
+              {opinion && (
+                <dd className="mt-1 break-words text-soft">
+                  {opinion.model} · {opinion.trigger === "automatic" ? "asked automatically" : "asked by a reviewer"} · {when(opinion.asked_at)}
+                </dd>
+              )}
+              <dd className="mt-2 min-w-0 break-words">
                 {opinion ? (
                   <>
                     {opinion.damage.length ? (
                       <ul className="list-disc pl-5">
                         {opinion.damage.map((d, i) => (
                           <li key={i}>
-                            <strong>{d.part}:</strong> {d.damage}
-                            {d.sure != null && <span className="text-soft"> ({formatPercent(d.sure)} sure, by its own account)</span>}
+                            <strong>{d.part}</strong> · {d.damage}
+                            {d.sure != null && <span className="text-soft"> ({formatPercent(d.sure)} confidence reported)</span>}
                           </li>
                         ))}
                       </ul>
@@ -227,20 +230,20 @@ export function PhotoView({ claimId, name, alt, size, found, unavailable, model,
                   <span className="text-soft">Looking at the photo…</span>
                 ) : gemini ? (
                   <>
-                    <button type="button" onClick={() => ask(false)} className="mt-1 flex w-full cursor-pointer items-center justify-center gap-2 rounded-md bg-primary px-3 py-2 font-medium text-primary-foreground hover:bg-primary/90">
-                      <Sparkles aria-hidden="true" className="size-4" /> Ask Gemini about this photo
-                    </button>
-                    <span className="mt-1 block text-soft">Sends this photo and the claimant&apos;s description to Google.</span>
+                    <Button type="button" variant="outline" onClick={() => ask(false)} className="min-h-10 max-w-full cursor-pointer border-input px-3 text-left whitespace-normal">
+                      <Sparkles aria-hidden="true" /> {problem ? "Try Gemini again" : "Ask Gemini about this photo"}
+                    </Button>
+                    <span className="mt-2 block text-soft">Sends this photo and the claimant&apos;s description to Google.</span>
                   </>
                 ) : (
                   <span className="text-soft">Not set up.</span>
                 )}
-                {problem && <p className="mt-1 text-flag">{problem}</p>}
+                {problem && <p className="mt-2 text-flag">{problem}</p>}
               </dd>
             </div>
           </dl>
-        </section>
-        <p className="text-soft">Suggestions only. Neither model changes the decision or the amount.</p>
+          <p className="mt-3 text-soft">Reviewers assess these suggestions when deciding coverage and payment.</p>
+        </details>
       </figcaption>
     </figure>
   );

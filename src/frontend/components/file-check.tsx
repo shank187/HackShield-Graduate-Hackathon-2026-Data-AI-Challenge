@@ -1,58 +1,60 @@
-import { Camera, CircleAlert, CircleCheck, FileText, Info, PencilLine } from "lucide-react";
+import { CircleAlert, CircleCheck, Info } from "lucide-react";
+import { useRef } from "react";
+import { Button } from "@/components/ui/button";
 
 export type CheckItem = { level: "missing" | "problem" | "tip" | "ok"; field: string | null; text: string };
 
-const READY = [
-  { Icon: Camera, title: "Two photos", text: "The damage close up and the whole car, in daylight." },
-  { Icon: FileText, title: "Repair estimate", text: "Typed PDF or text, with its date and total." },
-  { Icon: PencilLine, title: "Date and amount", text: "When it happened and what you are claiming." },
-];
+export type CheckState =
+  | { status: "idle" | "checking" | "failed" }
+  | { status: "ready"; items: CheckItem[] };
 
-const LOOK = {
-  problem: { Icon: CircleAlert, tone: "text-flag", word: "Fix this" },
-  missing: { Icon: CircleAlert, tone: "text-flag", word: "Missing" },
-  tip: { Icon: Info, tone: "text-ink", word: "Tip" },
-  ok: { Icon: CircleCheck, tone: "text-soft", word: "Good" },
+const LEVEL = {
+  problem: { Icon: CircleAlert, tone: "text-flag", label: "File problem" },
+  missing: { Icon: CircleAlert, tone: "text-wait", label: "Missing file" },
+  tip: { Icon: Info, tone: "text-link", label: "Tip" },
+  ok: { Icon: CircleCheck, tone: "text-ok", label: "Readable" },
 } as const;
 
-// What to have ready, and what the server found in the files chosen so far.
-export function FileCheck({ items, checking, failed }: { items: CheckItem[] | null; checking: boolean; failed: boolean }) {
+export function FileCheck({ state, onRetry }: { state: CheckState; onRetry: () => void }) {
+  const title = useRef<HTMLHeadingElement>(null);
   return (
-    <section aria-labelledby="file-check" aria-live="polite" className="rounded-xl border border-line bg-paper p-4">
-      <h2 id="file-check" className="font-semibold">Before you send</h2>
-      {!items && !checking && (
-        <ul className="mt-3 space-y-3 text-sm">
-          {READY.map(({ Icon, title, text }) => (
-            <li key={title} className="flex gap-3">
-              <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-ice-50 text-ice-800">
-                <Icon aria-hidden="true" className="size-4" />
-              </span>
-              <span>
-                <span className="block font-semibold">{title}</span>
-                <span className="block text-soft">{text}</span>
-              </span>
-            </li>
-          ))}
-        </ul>
+    <div aria-live="polite">
+      {state.status !== "idle" && (
+        <section aria-labelledby="file-check" className="mt-4 border-t border-line pt-4 text-sm">
+          <h3 ref={title} id="file-check" tabIndex={-1} className="font-semibold">File check</h3>
+          {state.status === "checking" && <p className="mt-1 text-soft">Checking your files…</p>}
+          {state.status === "failed" && (
+            <div className="mt-1 flex flex-wrap items-center gap-x-3 text-soft">
+              <p>We couldn’t check your files. You can still send your claim.</p>
+              <Button type="button" variant="link" className="min-h-11 px-0" onClick={() => {
+                title.current?.focus();
+                onRetry();
+              }}>Try again</Button>
+            </div>
+          )}
+          {state.status === "ready" && (
+            <>
+              {state.items.length > 0 && (
+                <ul className="mt-2 space-y-2">
+                  {state.items.map((item) => {
+                    const { Icon, tone, label } = LEVEL[item.level];
+                    return (
+                      <li key={`${item.field ?? ""}-${item.text}`} className="flex items-start gap-2.5">
+                        <Icon aria-hidden="true" className={`mt-0.5 size-4 shrink-0 ${tone}`} />
+                        <span>
+                          <span className="sr-only">{label}. </span>
+                          {item.text}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+              <p className="mt-2 text-soft">This check looks at file readability. The claim decision comes after you send it.</p>
+            </>
+          )}
+        </section>
       )}
-      {checking && <p className="mt-2 text-sm text-soft">Checking your files…</p>}
-      {failed && !checking && <p className="mt-2 text-sm text-soft">The files could not be checked. You can still send your claim.</p>}
-      {items && !checking && (
-        <ul className="mt-2 space-y-2 text-sm">
-          {items.map((item, index) => {
-            const { Icon, tone, word } = LOOK[item.level];
-            return (
-              <li key={index} className={`flex gap-2 ${tone}`}>
-                <Icon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-                <span>
-                  <strong>{word}:</strong> {item.text}
-                </span>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-      <p className="mt-3 border-t border-line pt-3 text-xs text-soft">Your files are checked as you add them. This does not decide your claim.</p>
-    </section>
+    </div>
   );
 }

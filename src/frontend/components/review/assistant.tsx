@@ -1,24 +1,29 @@
 "use client";
 
-import { CornerDownLeft, MessageCircleQuestion, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight, FileText, LoaderCircle, MessageCircleQuestion, Sparkles, X } from "lucide-react";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { askClaim, type Answer } from "@/app/reviews/actions";
 import { Ref } from "@/components/evidence";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 type Turn = { question: string; answer: Answer | null };
 
-// Sentences taken word for word from the saved records.
+const MODES = [
+  { model: true, label: "Gemini", icon: Sparkles },
+  { model: false, label: "Records only", icon: FileText },
+];
+
 function Quotes({ parts }: { parts: Answer["parts"] }) {
   return (
-    <ul className="mt-2 divide-y divide-line">
-      {parts.map((part, i) => (
-        <li key={i} className="py-2 text-sm break-words">
+    <ul className="divide-y divide-line">
+      {parts.map((part, index) => (
+        <li key={index} className="py-3 text-sm leading-relaxed break-words">
           <p>{part.text}</p>
           {part.citations.length > 0 && (
-            <p className="mt-1.5 flex flex-wrap items-center gap-1 text-soft">
-              Source:
+            <div className="mt-2 flex flex-wrap gap-1.5">
               {part.citations.map((id) => <Ref key={id} id={id} />)}
-            </p>
+            </div>
           )}
         </li>
       ))}
@@ -31,168 +36,165 @@ export function Assistant({ claimId, questions, gemini }: { claimId: string; que
   const [open, setOpen] = useState(false);
   const [turns, setTurns] = useState<Turn[]>([]);
   const [draft, setDraft] = useState("");
-  const [pending, setPending] = useState("");
+  const [pendingIndex, setPendingIndex] = useState<number | null>(null);
   const [busy, start] = useTransition();
-  const input = useRef<HTMLInputElement>(null);
-  const trigger = useRef<HTMLButtonElement>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
   const latest = useRef<HTMLElement>(null);
 
-  const close = () => {
-    setOpen(false);
-    setTimeout(() => trigger.current?.focus());
-  };
-
-  useEffect(() => {
-    if (open) input.current?.focus();
-  }, [open]);
-
-  // The newest question goes to the top of the view, so its answer is read from the start.
-  useEffect(() => {
-    latest.current?.scrollIntoView({ block: "start" });
-  }, [turns, pending]);
-
+  const working = busy || pendingIndex !== null;
   const suggestions = turns.at(-1)?.answer?.next ?? questions;
 
-  const ask = (question: string) => {
-    if (!question.trim() || busy) return;
-    setDraft("");
-    setPending(question);
+  useEffect(() => {
+    if (pendingIndex !== null) latest.current?.scrollIntoView({ block: "start" });
+  }, [pendingIndex]);
+
+  const ask = (question: string, retryIndex?: number) => {
+    const cleaned = question.trim();
+    if (!cleaned || working) return;
+    const index = retryIndex ?? turns.length;
+    const priorQuestions = turns.slice(0, index).map((turn) => turn.question);
+    if (retryIndex === undefined) {
+      setDraft("");
+      setTurns((prior) => [...prior, { question: cleaned, answer: null }]);
+    }
+    setPendingIndex(index);
     start(async () => {
-      const answer = await askClaim(claimId, question, turns.map((t) => t.question), useModel).catch(() => null);
-      setTurns((before) => [...before, { question, answer }]);
-      setPending("");
+      const answer = await askClaim(claimId, cleaned, priorQuestions, useModel).catch(() => null);
+      setTurns((prior) => prior.map((turn, position) => position === index ? { ...turn, answer } : turn));
+      setPendingIndex(null);
     });
   };
 
   return (
     <>
-      <button
-        ref={trigger}
+      <Button
         type="button"
-        onClick={() => setOpen(true)}
+        variant="outline"
+        size="lg"
+        onClick={() => {
+          dialog.current?.showModal();
+          setOpen(true);
+        }}
+        aria-haspopup="dialog"
+        aria-controls="claim-assistant"
         aria-expanded={open}
-        className="my-1 flex cursor-pointer items-center gap-2 rounded-md border border-input bg-paper px-3 py-1.5 text-sm font-medium text-ink shadow-xs hover:bg-desk"
+        className="min-h-10 cursor-pointer border-input bg-ice-50 px-3 text-ice-950 hover:border-primary hover:bg-ice-200"
       >
-        <MessageCircleQuestion aria-hidden="true" className="size-4" /> Ask about this claim
-      </button>
-      {/* The page behind is dimmed and blurred while the panel is open; a click on it closes. */}
-      {open && <div aria-hidden="true" onClick={close} className="fixed inset-0 z-30 bg-ink/30 backdrop-blur-sm" />}
-      <aside
-        aria-labelledby="assistant"
-        hidden={!open}
-        onKeyDown={(event) => event.key === "Escape" && close()}
-        className="fixed inset-y-0 right-0 z-40 flex w-full animate-[slide-in_200ms_cubic-bezier(0.16,1,0.3,1)] flex-col overflow-hidden bg-paper shadow-2xl motion-reduce:animate-none sm:inset-y-3 sm:right-3 sm:w-[28rem] sm:rounded-xl [&[hidden]]:hidden"
+        <MessageCircleQuestion aria-hidden="true" /> Ask about this claim
+      </Button>
+      <dialog
+        ref={dialog}
+        id="claim-assistant"
+        aria-labelledby="assistant-title"
+        onClose={() => setOpen(false)}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) dialog.current?.close();
+        }}
+        className="fixed inset-x-0 top-auto bottom-0 m-0 max-h-[94dvh] w-full max-w-none overflow-hidden rounded-t-xl bg-paper text-ink shadow-xl backdrop:bg-ink/45 open:flex sm:inset-x-auto sm:top-4 sm:right-4 sm:bottom-auto sm:max-h-[min(48rem,calc(100dvh-2rem))] sm:w-[30rem] sm:rounded-xl"
       >
-        <header className="flex items-start justify-between gap-3 border-b border-line px-4 py-3">
-          <div>
-            <h2 id="assistant" className="font-semibold">Ask about this claim</h2>
-            <p className="text-sm text-soft">Answers with sources. It cannot change a decision.</p>
-          </div>
-          <button type="button" onClick={close} aria-label="Close the assistant" className="cursor-pointer rounded p-1">
-            <X aria-hidden="true" className="size-5" />
-          </button>
-        </header>
-
-        <div
-          aria-live="polite"
-          className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-3"
-          // The panel can cover the record that was picked, so it closes. The answers are kept.
-          onClick={(event) => {
-            if ((event.target as Element).closest("a")) setOpen(false);
-          }}
-        >
-          <p className="mb-3 text-sm"><a href="#photos">Show the pictures</a></p>
-          {turns.map((turn, index) => (
-            <article key={index} ref={index === turns.length - 1 && !pending ? latest : undefined} className="mb-5">
-              <h3 className="ml-auto w-fit max-w-[85%] rounded-2xl bg-primary px-3 py-2 text-sm text-primary-foreground">{turn.question}</h3>
-              {!turn.answer ? (
-                <p className="mt-2 text-sm text-flag">
-                  Could not load an answer.{" "}
-                  <button type="button" disabled={busy} onClick={() => ask(turn.question)} className="cursor-pointer font-semibold underline">Retry</button>
-                </p>
-              ) : turn.answer.summary ? (
-                <>
-                  <div className="mt-2 rounded-lg bg-desk p-3 text-sm">
-                    {turn.answer.summary.sentences.map((sentence, i) => (
-                      <div key={i} className={i ? "mt-3" : ""}>
-                        <p className={`break-words ${i ? "" : "font-medium"}`}>{sentence.text}</p>
-                        <p className="mt-1 flex flex-wrap items-center gap-1 text-soft">
-                          {sentence.citations.map((id) => <Ref key={id} id={id} />)}
-                        </p>
-                      </div>
-                    ))}
-                    <p className="mt-2 text-xs text-soft">
-                      Written by {turn.answer.summary.model} {turn.answer.summary.local ? "on this machine" : "(the records were sent to Google)"}. Check the sources before you rely on it.
-                    </p>
-                  </div>
-                  <details className="mt-2 text-sm">
-                    <summary className="cursor-pointer text-soft">Quoted records</summary>
-                    <Quotes parts={turn.answer.parts} />
-                  </details>
-                </>
-              ) : (
-                <>
-                  {turn.answer.notice && <p className="mt-2 rounded-lg border border-line bg-desk p-3 text-sm">{turn.answer.notice} Here are the records themselves.</p>}
-                  <Quotes parts={turn.answer.parts} />
-                </>
-              )}
-            </article>
-          ))}
-          {pending && (
-            <article ref={latest}>
-              <h3 className="ml-auto w-fit max-w-[85%] rounded-2xl bg-primary px-3 py-2 text-sm text-primary-foreground">{pending}</h3>
-              <p className="mt-2 text-sm text-soft">Reading the records…</p>
-            </article>
-          )}
-          {!pending && suggestions.length > 0 && (
-            <div className="mt-2">
-              <p className="mb-2 text-sm text-soft">{turns.length ? "Ask next" : "Suggested for this claim"}</p>
-              <ul className="space-y-2">
-                {suggestions.map((starter) => (
-                  <li key={starter}>
-                    <button type="button" disabled={busy} onClick={() => ask(starter)} className="w-full cursor-pointer rounded-lg border border-line px-3 py-2.5 text-left text-sm font-medium hover:border-primary hover:bg-desk disabled:opacity-50">
-                      {starter}
-                    </button>
-                  </li>
-                ))}
-              </ul>
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+          <header className="flex shrink-0 items-center justify-between gap-3 bg-ice-950 px-4 py-4 text-ice-50 sm:px-5">
+            <div className="min-w-0">
+              <h2 id="assistant-title" className="text-lg font-semibold tracking-tight">Ask about this claim</h2>
+              <p className="mt-0.5 text-sm wrap-anywhere text-ice-200" translate="no">{claimId}</p>
             </div>
-          )}
-        </div>
+            <Button type="button" variant="ghost" size="icon" autoFocus onClick={() => dialog.current?.close()} aria-label="Close the assistant" className="size-10 cursor-pointer text-ice-50 hover:bg-ice-800 focus-visible:border-ice-200 focus-visible:ring-ice-200">
+              <X aria-hidden="true" />
+            </Button>
+          </header>
 
-        <footer className="border-t border-line p-4">
-          {gemini && (
-            <fieldset className="mb-2 text-sm">
-              <legend className="sr-only">Answer with</legend>
-              <div className="grid grid-cols-2 gap-1 rounded-lg bg-desk p-1">
-                {[
-                  { value: true, label: "Gemini" },
-                  { value: false, label: "Records only" },
-                ].map((choice) => (
-                  <label key={choice.label} className="cursor-pointer rounded-md px-3 py-1 text-center font-medium has-checked:bg-paper has-checked:shadow-xs has-focus-visible:outline-2 has-focus-visible:outline-primary">
-                    <input type="radio" name="answer-with" className="sr-only" checked={useModel === choice.value} onChange={() => setUseModel(choice.value)} />
-                    {choice.label}
-                  </label>
-                ))}
-              </div>
-              <p className="mt-1 text-xs text-soft">{useModel ? "Written answers. The claim's records are sent to Google." : "Quotes from the records. Nothing leaves this server."}</p>
-            </fieldset>
-          )}
-          <form
-            className="mt-3 flex gap-2"
-            onSubmit={(event) => {
-              event.preventDefault();
-              ask(draft);
+          <div
+            className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-5"
+            onClick={(event) => {
+              // Closing the dialog first lets the source link move focus into the page.
+              if (event.target instanceof Element && event.target.closest('a[href^="#"]')) dialog.current?.close();
             }}
           >
-            <label htmlFor="question" className="sr-only">Your question</label>
-            <input ref={input} id="question" value={draft} maxLength={300} autoComplete="off" onChange={(e) => setDraft(e.target.value)} placeholder="Type a question…" className="h-10 min-w-0 flex-1 rounded-lg border border-input px-3" />
-            <button type="submit" disabled={busy || !draft.trim()} aria-label="Ask" className="grid size-10 cursor-pointer place-items-center rounded-lg bg-primary text-primary-foreground disabled:opacity-40">
-              <CornerDownLeft aria-hidden="true" className="size-4" />
-            </button>
-          </form>
-        </footer>
-      </aside>
+            <a href="#photos" className="mb-3 inline-flex min-h-8 items-center gap-1.5 rounded-md border border-line bg-ice-50 px-2.5 text-sm font-semibold hover:border-link">
+              Photo evidence <ArrowUpRight aria-hidden="true" className="size-4" />
+            </a>
+            {turns.map((turn, index) => (
+              <article key={index} ref={index === pendingIndex ? latest : undefined} className="mb-4 scroll-mt-4 last:mb-0">
+                <h3 className="rounded-lg bg-ice-50 px-3 py-2.5 text-sm font-semibold wrap-anywhere">{turn.question}</h3>
+                <div aria-live="polite">
+                  {pendingIndex === index ? (
+                    <p className="mt-3 flex items-center gap-2 text-sm font-medium text-soft">
+                      <LoaderCircle aria-hidden="true" className="size-4 animate-spin text-ice-600 motion-reduce:animate-none" />
+                      Reading claim records…
+                    </p>
+                  ) : !turn.answer ? (
+                    <p className="pt-3 text-sm text-flag">
+                      Couldn’t load an answer.{" "}
+                      <button type="button" disabled={working} onClick={() => ask(turn.question, index)} className="min-h-9 cursor-pointer font-semibold underline disabled:opacity-50">Retry</button>
+                    </p>
+                  ) : (
+                    <>
+                      <Quotes parts={turn.answer.parts} />
+                      {turn.answer.notice && <p className="mt-2 text-sm text-soft">{turn.answer.notice}</p>}
+                      {turn.answer.summary && (
+                        <details className="mt-2 rounded-lg border border-line px-3 py-2 text-sm">
+                          <summary className="min-h-7 cursor-pointer font-medium">Model summary</summary>
+                          <Quotes parts={turn.answer.summary.sentences} />
+                          <p className="mt-1 pb-1 text-sm text-soft">
+                            Written by {turn.answer.summary.model} {turn.answer.summary.local ? "on this machine" : "using records sent to Google"}. Check the sources before you rely on it.
+                          </p>
+                        </details>
+                      )}
+                    </>
+                  )}
+                </div>
+              </article>
+            ))}
+            {!working && suggestions.length > 0 && (
+              <div>
+                <h3 className="mb-1 text-sm font-semibold">{turns.length > 0 ? "Follow-up questions" : "Suggested questions"}</h3>
+                <ul className="divide-y divide-line">
+                  {suggestions.map((starter) => (
+                    <li key={starter}>
+                      <button type="button" onClick={() => ask(starter)} className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-sm py-2 text-left text-sm font-medium text-link hover:bg-band hover:underline">
+                        <span>{starter}</span><ArrowRight aria-hidden="true" className="size-4 shrink-0" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {turns.length === 0 && suggestions.length === 0 && (
+              <p className="text-sm leading-relaxed text-soft">Ask how the claim was routed, what amount is payable, or which policy clause applies.</p>
+            )}
+          </div>
+
+          <footer className="shrink-0 border-t border-line bg-band px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-5">
+            {gemini && (
+              <fieldset aria-describedby="answer-with-hint" className="mb-4 text-sm" disabled={working}>
+                <legend className="mb-1.5 font-semibold">Answer using</legend>
+                <div className="grid grid-cols-2 gap-1 rounded-lg border border-line bg-paper p-1">
+                  {MODES.map(({ model, label, icon: Icon }) => (
+                    <label key={label} className="flex min-h-10 cursor-pointer items-center justify-center gap-1.5 rounded-md px-2 text-center font-semibold text-ice-800 hover:bg-ice-50 has-checked:bg-primary has-checked:text-paper has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring">
+                      <input type="radio" name="answer-with" className="sr-only" checked={useModel === model} onChange={() => setUseModel(model)} />
+                      <Icon aria-hidden="true" className="size-4 shrink-0" />
+                      {label}
+                    </label>
+                  ))}
+                </div>
+                <p id="answer-with-hint" className="mt-2 text-sm text-soft">{useModel ? "Google’s Gemini receives claim records to write a summary." : "Answers quote the saved claim records."}</p>
+              </fieldset>
+            )}
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
+                ask(draft);
+              }}
+            >
+              <label htmlFor="question" className="mb-1.5 block text-sm font-semibold">Your question</label>
+              <div className="flex gap-2">
+                <Input id="question" value={draft} maxLength={300} autoComplete="off" onChange={(event) => setDraft(event.target.value)} placeholder="e.g. What is payable?" className="h-11 min-w-0 flex-1 bg-paper px-3 placeholder:text-soft" />
+                <Button type="submit" disabled={working || !draft.trim()} className="h-11 cursor-pointer px-4 disabled:border-line disabled:bg-ice-50 disabled:text-ice-800 disabled:opacity-100">Ask</Button>
+              </div>
+            </form>
+          </footer>
+        </div>
+      </dialog>
     </>
   );
 }

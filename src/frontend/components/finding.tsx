@@ -1,4 +1,4 @@
-import { ArrowRight, TriangleAlert } from "lucide-react";
+import { ArrowUpRight, TriangleAlert } from "lucide-react";
 import { Refs } from "@/components/evidence";
 import { evidenceLabel, evidenceValue, findingGuide, findingTitle } from "@/lib/describe";
 import type { Evidence, Finding } from "@/lib/types";
@@ -11,48 +11,39 @@ export function FindingRow({ finding, evidences, repeated }: { finding: Finding;
   const serious = finding.affects_payment;
 
   return (
-    <li className="p-5">
-      <div className="flex items-start gap-3">
-        <span className={`grid size-8 shrink-0 place-items-center rounded-full ${serious ? "bg-flag-bg text-flag" : "bg-wait-bg text-wait"}`}>
-          <TriangleAlert aria-hidden="true" className="size-4" />
-        </span>
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="font-semibold">{findingTitle(finding.code)}</h3>
-            {finding.kind === "contradiction" && (
-              <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${serious ? "bg-flag-bg text-flag" : "bg-desk text-soft"}`}>
-                {serious ? "Affects payment" : "Does not affect payment"}
-              </span>
-            )}
-          </div>
-          {/* The system explanation above may already say this sentence. */}
-          {!repeated && <p className="mt-1">{finding.message}</p>}
-          {guide && <p className="mt-0.5 text-sm text-soft">{guide.means}</p>}
+    <li className="flex items-start gap-3 px-5 py-4">
+      <TriangleAlert aria-hidden="true" className={`mt-0.5 size-4 shrink-0 ${serious ? "text-flag" : "text-wait"}`} />
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+          <h3 className="font-semibold">{findingTitle(finding.code)}</h3>
+          {finding.kind === "contradiction" && (
+            <span className={`text-sm font-medium ${serious ? "text-flag" : "text-soft"}`}>
+              {serious ? "Affects payment" : "Does not affect payment"}
+            </span>
+          )}
         </div>
+        {/* The system explanation above may already say this sentence. */}
+        {!repeated && <p className="mt-1 break-words">{finding.message}</p>}
+        {guide && <p className="mt-1 text-sm text-soft">{guide.means}</p>}
+        {compare ? (
+          <ul className="mt-3 grid gap-x-4 gap-y-2 border-y border-line py-2 sm:grid-cols-2">
+            {records.map((record) => (
+              <li key={record.evidence_id}>
+                <a href={`#${record.evidence_id}`} className="group flex min-h-11 items-start justify-between gap-2 py-1 hover:no-underline">
+                  <span className="min-w-0">
+                    <span className="block text-sm text-soft">{evidenceLabel(record.evidence_id)}</span>
+                    <span className="block font-semibold break-words tabular-nums group-hover:underline">{evidenceValue(record)}</span>
+                  </span>
+                  <ArrowUpRight aria-hidden="true" className="mt-1 size-4 shrink-0" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        ) : finding.evidence_ids.length > 0 ? (
+          <div className="mt-2"><Refs ids={finding.evidence_ids} /></div>
+        ) : null}
+        {guide && <p className="mt-3 text-sm">{guide.todo}</p>}
       </div>
-      {compare ? (
-        <div className="mt-3 grid grid-cols-2 gap-3 sm:pl-11">
-          {records.map((record) => (
-            <a key={record.evidence_id} href={`#${record.evidence_id}`} className="group rounded-lg border border-line px-4 py-3 text-ink hover:border-primary hover:no-underline">
-              <span className="block text-sm text-soft">{evidenceLabel(record.evidence_id)}</span>
-              <span className="block text-xl font-semibold tabular-nums">{evidenceValue(record)}</span>
-              <span className="mt-1 block text-xs font-medium text-link group-hover:underline">Show source</span>
-            </a>
-          ))}
-        </div>
-      ) : (
-        <div className="mt-2 sm:pl-11">
-          <Refs ids={finding.evidence_ids} />
-        </div>
-      )}
-      {guide && (
-        <p className="mt-3 flex gap-2 rounded-lg bg-desk px-4 py-2.5 text-sm sm:ml-11">
-          <ArrowRight aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-primary" />
-          <span>
-            <strong>What to do:</strong> {guide.todo}
-          </span>
-        </p>
-      )}
     </li>
   );
 }

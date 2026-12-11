@@ -1,15 +1,15 @@
-import { CircleCheck, Flag, UserRound } from "lucide-react";
+import { Flag, UserRound, Workflow } from "lucide-react";
 import type { CoverageDecision, FraudRisk, Result, Route } from "@/lib/types";
 import { formatEuros } from "@/lib/format";
 
-export const TONE: Record<Route, string> = {
-  automatic: "bg-ok-bg text-ok",
+const TONE: Record<Route, string> = {
+  automatic: "bg-selected text-primary",
   human_review: "bg-wait-bg text-wait",
   fraud_review: "bg-flag-bg text-flag",
 };
 
 const ROUTES = {
-  automatic: { label: "Automatic", Icon: CircleCheck },
+  automatic: { label: "Automatic", Icon: Workflow },
   human_review: { label: "Human review", Icon: UserRound },
   fraud_review: { label: "Fraud review", Icon: Flag },
 } satisfies Record<Route, object>;
@@ -29,8 +29,8 @@ export const payable = (result: Result) =>
 export function RouteBadge({ route }: { route: Route }) {
   const { label, Icon } = ROUTES[route];
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${TONE[route]}`}>
-      <Icon aria-hidden="true" className="size-3.5" />
+    <span className={`inline-flex min-h-6 items-center gap-1.5 rounded-md px-1.5 text-[0.8125rem] leading-snug font-semibold whitespace-nowrap sm:px-2 ${TONE[route]}`}>
+      <Icon aria-hidden="true" className="size-3.5 shrink-0" />
       {label}
     </span>
   );

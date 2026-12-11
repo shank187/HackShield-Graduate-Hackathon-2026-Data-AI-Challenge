@@ -4,23 +4,27 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme {
-  /* The Arctic Ice scale. Components use the roles below, not these steps. */
+  /* Arctic Ice palette from the supplied reference. */
   --color-ice-950: #0b2a3d;
   --color-ice-800: #104e6f;
   --color-ice-600: #1e7ea0;
   --color-ice-400: #4db6d6;
   --color-ice-200: #a9e4f7;
   --color-ice-50: #e6f8ff;
-  /* Roles */
-  --color-desk: #f2f7f9;
   --color-paper: #ffffff;
-  --color-ink: #0b2a3d;
-  --color-soft: #47626f;
-  --color-line: #d8e5eb;
-  --color-link: #14607f;
+  --color-ink: var(--color-ice-950);
+  --color-desk: color-mix(in srgb, var(--color-ice-50) 55%, var(--color-paper));
+  --color-soft: color-mix(in srgb, var(--color-ink) 76%, var(--color-ice-50));
+  --color-line: color-mix(in srgb, var(--color-ink) 9%, var(--color-ice-50));
+  --color-band: color-mix(in srgb, var(--color-ice-200) 26%, var(--color-ice-50));
+  --color-link: var(--color-ice-800);
+  --color-selected: var(--color-ice-50);
   --color-shell: var(--color-ice-950);
-  --color-shell-text: #d3e9f2;
-  --color-shell-soft: #94b9ca;
+  --color-shell-text: var(--color-ice-50);
+  --color-shell-soft: var(--color-ice-200);
+  --color-shell-accent: var(--color-ice-400);
+  --color-shell-hover: color-mix(in srgb, var(--color-ice-400) 13%, var(--color-shell));
+  --color-shell-active: var(--color-ice-800);
   /* Status colours stay apart from the brand: they carry meaning. */
   --color-ok: #067647;
   --color-ok-bg: #ecfdf3;
@@ -29,13 +33,12 @@
   --color-flag: #b42318;
   --color-flag-bg: #fef3f2;
   --color-mark: #fef7c3;
-  --color-accent-blue: var(--color-ice-800);
   --color-highlight: #facc15;
-  --color-highlight-2: #67e8f9;
+  --color-highlight-2: var(--color-ice-400);
   /* The names shadcn components use, pointed at the colors above. */
   --color-background: var(--color-paper);
   --color-foreground: var(--color-ink);
-  --color-primary: var(--color-accent-blue);
+  --color-primary: var(--color-ice-800);
   --color-primary-foreground: var(--color-paper);
   --color-secondary: var(--color-desk);
   --color-secondary-foreground: var(--color-ink);
@@ -43,14 +46,18 @@
   --color-muted-foreground: var(--color-soft);
   --color-destructive: var(--color-flag);
   --color-border: var(--color-line);
-  --color-input: #6f8a98;
-  --color-ring: var(--color-link);
-  --font-sans: system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --color-input: color-mix(in srgb, var(--color-ice-800) 65%, var(--color-ice-50));
+  --color-ring: var(--color-ice-600);
+  --spacing-control: 2.75rem;
+  --font-sans: var(--font-vericlaim), system-ui, "Segoe UI", Arial, sans-serif;
+  --font-display: var(--font-vericlaim-display), Georgia, serif;
 }
 
 @layer base {
   :root {
     color-scheme: light;
+    accent-color: var(--color-primary);
+    caret-color: var(--color-link);
   }
   body {
     @apply bg-desk text-ink font-sans antialiased;
@@ -63,37 +70,54 @@
     touch-action: manipulation;
   }
   :focus-visible {
-    outline: 2px solid var(--color-link);
+    outline: 2px solid var(--color-ring);
     outline-offset: 2px;
   }
+  ::selection {
+    background: var(--color-ice-200);
+    color: var(--color-ink);
+  }
+}
+
+.page-title {
+  @apply font-display text-[2rem] leading-[1.15] font-semibold tracking-[-0.025em] md:text-[2.5rem];
+}
+
+.page-intro {
+  @apply mt-3 max-w-[65ch] text-base/7 text-pretty text-soft sm:text-lg/7;
+}
+
+.brand-symbol {
+  @apply grid size-10 shrink-0 place-items-center rounded-lg border border-shell-accent/40 bg-shell-active text-shell-text;
+}
+
+.skip-link {
+  @apply sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-paper focus:px-4 focus:py-2 focus:font-semibold;
 }
 
 /* A followed reference marks the evidence or clause it points to. */
 .exhibit {
-  scroll-margin-top: 4rem;
+  scroll-margin-block: 5rem 2rem;
 }
 .exhibit:target {
-  background: var(--color-mark);
-  box-shadow: inset 4px 0 0 var(--color-ink);
-}
-
-@keyframes slide-in {
-  from {
-    transform: translateX(1.5rem);
-    opacity: 0;
-  }
+  background: var(--color-band);
+  outline: 2px solid var(--color-ring);
+  outline-offset: -2px;
 }
 
 /* The dark bars: a lighter focus ring, so it stays visible on petrol. */
 .shell :focus-visible {
-  outline-color: var(--color-ice-400);
+  outline-color: var(--color-shell-accent);
 }
-/* Primary buttons share one pressed edge, whether they are the shadcn button or a plain one. */
-button.bg-primary,
-a.bg-primary {
-  box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.22);
-}
-button.bg-primary:hover,
+button.bg-primary:not(:disabled):hover,
 a.bg-primary:hover {
   background-color: var(--color-ice-950);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

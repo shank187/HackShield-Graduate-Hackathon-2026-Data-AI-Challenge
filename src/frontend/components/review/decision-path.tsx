@@ -22,31 +22,28 @@ export function DecisionPath({ rule }: { rule: string }) {
   if (stop < 0) return null;
   const later = RULES.slice(stop + 1);
   return (
-    <Panel title="How the decision was reached" note={`Rule ${stop + 1} of ${RULES.length} answered`}>
-      <p className="mb-4 text-sm text-soft">Rules are checked in order. The first one that applies decides.</p>
-      <ol>
+    <Panel title="Rules checked" note={`Decided at rule ${stop + 1} of ${RULES.length}`}>
+      <ol className="divide-y divide-line">
         {RULES.slice(0, stop + 1).map(([name, label], index) => {
           const here = index === stop;
           const good = !here || name === "covered";
           const Icon = good ? Check : OctagonAlert;
           return (
-            <li key={name} className="relative flex gap-3 pb-3 last:pb-0">
-              {!here && <span aria-hidden="true" className="absolute top-7 bottom-0 left-[13px] w-px bg-line" />}
-              <span className={`grid size-7 shrink-0 place-items-center rounded-full ${good ? "bg-ok-bg text-ok" : "bg-wait-bg text-wait"}`}>
-                <Icon aria-hidden="true" className="size-4" />
-              </span>
-              <span className={`min-w-0 text-sm ${here ? "rounded-lg bg-wait-bg px-3 py-2 font-semibold" : "py-1"}`}>
+            <li key={name} className="flex gap-3 py-2.5 first:pt-0 last:pb-0">
+              <Icon aria-hidden="true" className={`mt-0.5 size-4 shrink-0 ${good ? "text-ok" : "text-wait"}`} />
+              <span className={`min-w-0 text-sm ${here ? "font-semibold" : ""}`}>
                 {label}
-                {here && <span className="block font-normal text-wait">{good ? "Decided here" : "This did not hold, so the claim stopped here"}</span>}
-                <span className="sr-only">: {here ? "Decided here" : "Passed"}</span>
+                {here ? (
+                  <span className={`mt-0.5 block font-normal ${good ? "text-ok" : "text-wait"}`}>{good ? "Coverage calculated here" : "Check failed. The system stopped here."}</span>
+                ) : <span className="sr-only">: Passed</span>}
               </span>
             </li>
           );
         })}
       </ol>
       {later.length > 0 && (
-        <details className="mt-4 text-sm text-soft">
-          <summary className="cursor-pointer">{later.length} later rules were not checked</summary>
+        <details className="mt-4 border-t border-line pt-3 text-sm text-soft">
+          <summary className="min-h-8 cursor-pointer">{later.length} later {later.length === 1 ? "rule" : "rules"} skipped</summary>
           <ul className="mt-2 space-y-1 pl-4">
             {later.map(([name, label]) => (
               <li key={name} className="flex gap-2">

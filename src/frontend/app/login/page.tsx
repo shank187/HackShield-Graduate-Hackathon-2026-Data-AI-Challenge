@@ -1,42 +1,51 @@
 import type { Metadata } from "next";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { ArrowRight, CircleAlert } from "lucide-react";
+import Link from "next/link";
+import { SubmitButton } from "@/components/submit-button";
 import { signIn } from "./actions";
+import { PasswordField } from "./password-field";
 
 export const metadata: Metadata = { title: "Reviewer sign in" };
 
 const PROBLEMS: Record<string, string> = {
-  "401": "That password is not right.",
+  "401": "Check your password and try again.",
   "401-session": "Your session ended. Sign in again.",
-  "422": "That password is not right.",
+  "422": "Check your password and try again.",
   "429": "Too many attempts. Wait five minutes, then try again.",
-  "503": "Reviewer access is not set up: set REVIEWER_PASSWORD (12 characters or more) in .env.",
-  "502": "The claim service cannot be reached.",
+  "503": "Reviewer access needs to be set up. Contact your VeriClaim administrator.",
+  "502": "We couldn’t reach the claim service. Try again in a moment.",
 };
 
 export default async function Login({ searchParams }: { searchParams: Promise<{ problem?: string }> }) {
   const { problem } = await searchParams;
-  const message = problem && Object.hasOwn(PROBLEMS, problem) ? PROBLEMS[problem] : null;
+  const message = problem ? (Object.hasOwn(PROBLEMS, problem) ? PROBLEMS[problem] : PROBLEMS["502"]) : null;
+  const invalidPassword = problem === "401" || problem === "422";
   return (
-    <div className="max-w-sm">
-      <h1 className="text-2xl font-semibold">Reviewer sign in</h1>
-      <p className="mt-1 text-soft">For claim handlers.</p>
-      {message && (
-        <p role="alert" className="mt-4 bg-flag-bg p-3 text-flag">
-          {message}
-        </p>
-      )}
-      <form action={signIn} className="mt-4 space-y-4">
-        <div>
-          <label htmlFor="password" className="mb-1 block text-sm font-medium">
-            Password
-          </label>
-          <Input id="password" name="password" type="password" required maxLength={200} autoComplete="current-password" className="h-10 bg-paper" />
-        </div>
-        <Button type="submit" size="lg" className="h-11 px-5 text-base">
-          Sign in
-        </Button>
-      </form>
+    <div className="mx-auto max-w-lg sm:mt-8">
+      <div className="rounded-xl border border-line bg-paper p-5 sm:p-8">
+        <h1 id="sign-in-title" className="page-title">Reviewer sign in</h1>
+        <p className="page-intro">Sign in to review claims and record decisions.</p>
+        <form action={signIn} aria-labelledby="sign-in-title" className="mt-6 space-y-5">
+          {message && (
+            <p
+              id="sign-in-message"
+              role="alert"
+              className="flex items-start gap-2 rounded-md bg-flag-bg px-3 py-2.5 text-sm text-flag"
+            >
+              <CircleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+              {message}
+            </p>
+          )}
+          <PasswordField invalid={invalidPassword} />
+          <SubmitButton label="Sign in" pendingLabel="Signing in…" className="h-11 w-full px-5" />
+        </form>
+      </div>
+      <p className="mt-4 flex flex-wrap items-center justify-center gap-x-2 text-sm text-soft">
+        Looking for your own claim?
+        <Link href="/claims/track" className="inline-flex min-h-11 items-center gap-1.5 font-semibold underline decoration-link/40">
+          Follow a claim <ArrowRight aria-hidden="true" className="size-4" />
+        </Link>
+      </p>
     </div>
   );
 }
