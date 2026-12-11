@@ -300,3 +300,4 @@ def test_a_mechanical_claim_that_describes_bodywork_damage_is_not_refused_alone(
     ]
     decision = decide_and_validate(case(4, records, findings=contradictions(False)))
     assert decision.route == route and decision.eligible_amount_eur == 0
+    assert decision.fraud_risk == ("low" if route == "automatic" else "unknown")

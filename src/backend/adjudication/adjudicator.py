@@ -181,6 +181,7 @@ def _excluded(ctx: RuleContext) -> Decision | None:
                 [*evidence, "ev-form-incident-description"],
                 "The claim says mechanical failure, but the description names damage to the "
                 "bodywork. A person must check before it is refused.",
+                risk="unknown",  # a mechanical claim is not scored, so "low" would say too much
             )
         reason, clause = "Mechanical failure is excluded from collision cover.", "C-02"
     elif category == "collision_damage" and not ctx.store.get("ev-policy-collision-coverage"):
