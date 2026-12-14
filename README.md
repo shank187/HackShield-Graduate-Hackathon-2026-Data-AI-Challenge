@@ -2,6 +2,12 @@
 
 Auto-claim triage prototype with a blind adjudicator. A claim goes from form, photo and repair estimate to a cited decision, a fraud score and a route to a person when in doubt. Fictional data, not a real insurance decision.
 
+## Watch the demo
+
+[![VeriClaim demo, 3.5 minutes with captions](docs/vericlaim-demo-preview.jpg)](docs/vericlaim-demo.mp4)
+
+A 3.5-minute captioned recording of the real app, no sound needed: the policy search and file check before a claim is sent, the local damage model and Gemini on the same photo, the cited claim assistant, four decisions, photo reuse, and the test results. Fictional data.
+
 ## Results
 
 | | Official (4, development) | Perturbed (10) | First held-out set (35), first run | Second set (30), written alongside the fix |
